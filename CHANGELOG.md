@@ -3,6 +3,18 @@
 > ⬆️ **Upgrading from 2.x?** The entries below list the commits of each release. What to change in a project, and
 > why, is in the wiki: [Upgrading to v3](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Upgrading-to-v3).
 
+## [3.4.1](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.4.0...v3.4.1) (2026-12-03)
+
+
+### Bug fixes
+
+* **generator:** a schema named like a type the project already sees is written fully qualified - a type of a global using namespace (Atc 4.3 adds SearchFilter, CalendarPeriod, Iso8601Duration, ...), a global alias, or a type of a namespace that encloses the generated code was ambiguous (CS0104, CS1929) or, for an alias or an enclosing namespace, bound the server's parameters and results to the project's type; output where nothing clashes is unchanged and an unrelated edit leaves it cached ([3c99c10](https://github.com/atc-net/atc-rest-api-source-generator/commit/3c99c10ec66e7400bb30260ee43f61066f4f59d9))
+
+
+### Code refactoring
+
+* use Atc's helpers instead of hand-written equivalents - CSharpKeywordHelper.IsValidIdentifier, InvariantCasingHelper.ToLowerFirst/ToUpperFirst, Dictionary.GetOrAdd, TruncateAt, GetAfter, ContainsAny, RemoveStart/RemoveEnd, IsAsciiDigit, EnsureEnvironmentNewLinesAndSplit and, in the CLI, FileHelper.WriteAllTextIfChanged/ReadAllText; only exact replacements, so the output is unchanged ([a512719](https://github.com/atc-net/atc-rest-api-source-generator/commit/a512719f20dde7ebecca2b721c8c459914234bf9))
+
 ## [3.4.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.3.2...v3.4.0) (2026-11-19)
 
 
