@@ -1650,14 +1650,17 @@ public partial class ErrorResponseBodyRuntimeTests
         string markerFileName,
         string markerContent,
         bool includeMinimalApi = false,
-        string? yaml = null)
+        string? yaml = null,
+        IReadOnlyList<string>? hostSources = null)
     {
         var additionalTexts = ImmutableArray.Create<AdditionalText>(
             new CompilationVerificationHarness.InMemoryAdditionalText($"{ProjectName}.yaml", Spec(yaml ?? Yaml)),
             new CompilationVerificationHarness.InMemoryAdditionalText(markerFileName, markerContent));
 
+        // The project's own code, which the generator sees (a consumer's global usings and types)
         var compilation = CSharpCompilation.Create(
             ProjectName,
+            syntaxTrees: (hostSources ?? []).Select(s => CSharpSyntaxTree.ParseText(s, cancellationToken: CancellationToken.None)),
             references: CompilationVerificationHarness.GetFullFrameworkReferences(includeMinimalApi),
             options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 

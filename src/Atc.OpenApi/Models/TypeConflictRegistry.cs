@@ -120,11 +120,17 @@ public sealed class TypeConflictRegistry
     /// <c>{Project}.Generated.Pet.*</c> the simple name <c>Pet</c> is that namespace, so a schema of the same
     /// name must be written fully qualified.
     /// </param>
+    /// <param name="visibleTypeNames">
+    /// Optional names of the types the generated code can already see by simple name - through the project's global
+    /// usings and aliases, or in a namespace that encloses the generated code. Such a name is found before (or beside)
+    /// the generated model, so a schema of the same name must be written fully qualified.
+    /// </param>
     /// <returns>Set of conflicting schema names.</returns>
     public static ISet<string> ScanForConflicts(
         OpenApiDocument doc,
         string? projectNamespace = null,
-        IEnumerable<string>? pathSegmentNamespaces = null)
+        IEnumerable<string>? pathSegmentNamespaces = null,
+        ISet<string>? visibleTypeNames = null)
     {
         var conflicts = new HashSet<string>(StringComparer.Ordinal);
 
@@ -159,6 +165,15 @@ public sealed class TypeConflictRegistry
                 ((namespaceSegments.Contains(schema.Key) || namespaceSegments.Contains(schema.Key + "Xml")) && IsGeneratedType(schema.Value)))
             {
                 conflicts.Add(schema.Key);
+            }
+            else if (visibleTypeNames is not null &&
+                     IsGeneratedType(schema.Value) &&
+                     OpenApiSchemaExtensions.SanitizeSchemaName(schema.Key) is var typeName &&
+                     visibleTypeNames.Contains(typeName))
+            {
+                // A library type, an alias or a type of an enclosing namespace of the same name
+                conflicts.Add(schema.Key);
+                conflicts.Add(typeName);
             }
         }
 
