@@ -42,11 +42,18 @@ public class ApiServerGenerator : IIncrementalGenerator
                 options.GlobalOptions.TryGetValue("build_property.EnableRequestDelegateGenerator", out var value) &&
                 string.Equals(value, "true", StringComparison.OrdinalIgnoreCase));
 
+        // The root namespaces the generated code can get, from the markers and the specifications' text
+        var candidateRoots = yamlFiles
+            .Combine(markerFiles)
+            .Select(static (pair, _) => VisibleTypeIndex.CandidateRoots(pair.Left, pair.Right));
+
         var packagesProvider = context.CompilationProvider
             .Combine(requestDelegateGenerator)
-            .Select(static (pair, _) => (Compilation: pair.Left, RequestDelegateGenerator: pair.Right))
-            .Select(static (project, _) => new ServerPackageReferences
+            .Combine(candidateRoots)
+            .Select(static (pair, _) => (Compilation: pair.Left.Left, RequestDelegateGenerator: pair.Left.Right, CandidateRoots: pair.Right))
+            .Select(static (project, cancellationToken) => new ServerPackageReferences
             {
+                VisibleTypes = VisibleTypeIndex.Collect(project.Compilation, project.CandidateRoots, cancellationToken),
                 RequestDelegateGenerator = project.RequestDelegateGenerator,
                 NamesFoundFirst = project.RequestDelegateGenerator ? NamesBesideRequestDelegates(project.Compilation) : string.Empty,
                 HasAspNetCore = project.Compilation.ReferencesAnyStartingWith("Microsoft.AspNetCore"),
@@ -96,6 +103,12 @@ public class ApiServerGenerator : IIncrementalGenerator
         /// <c>name=what it is</c>, one per line. Text, so the record compares by value.
         /// </summary>
         public string NamesFoundFirst { get; init; } = string.Empty;
+
+        /// <summary>
+        /// The names the generated code can see besides its own (<see cref="VisibleTypeIndex"/>). Text, so the record
+        /// compares by value.
+        /// </summary>
+        public string VisibleTypes { get; init; } = string.Empty;
     }
 
     // The public types and the namespaces of Microsoft.AspNetCore.Http, Microsoft.AspNetCore and Microsoft: a name
@@ -283,7 +296,8 @@ public class ApiServerGenerator : IIncrementalGenerator
         var conflicts = TypeConflictRegistry.ScanForConflicts(
             openApiDoc,
             projectName,
-            pathSegments.Select(s => PathSegmentHelper.ResolveEffectivePathSegment(openApiDoc, projectName, s) ?? string.Empty));
+            pathSegments.Select(s => PathSegmentHelper.ResolveEffectivePathSegment(openApiDoc, projectName, s) ?? string.Empty),
+            VisibleTypeIndex.NamesVisibleFrom(packages.VisibleTypes, projectName));
 
         // The component schemas' C# names, which an inline enum's generated name must not take
         var componentTypeNames = TypeConflictRegistry.ComponentTypeNamesOf(openApiDoc);

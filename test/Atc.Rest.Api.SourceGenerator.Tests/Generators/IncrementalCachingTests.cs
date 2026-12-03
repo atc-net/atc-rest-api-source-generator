@@ -80,6 +80,30 @@ public class IncrementalCachingTests
     }
 
     /// <summary>
+    /// A global using that brings in a type named like a schema - added while the project is open - runs the output
+    /// again, and the generated code names the model fully qualified from then on.
+    /// </summary>
+    [Theory]
+    [InlineData("server", ".atc-rest-api-server")]
+    [InlineData("client", ".atc-rest-api-client")]
+    public void GlobalUsingOfATypeNamedLikeASchema_RunsTheOutputAgain(
+        string generator,
+        string markerFileName)
+    {
+        var run = new TrackedRun(Create(generator), [Spec(Yaml), (markerFileName, "{}")]);
+        run.Run();
+        Assert.DoesNotContain(run.GeneratedSources(), s => s.Source.Contains("Generated.Models.Thing", StringComparison.Ordinal));
+
+        run.AddSource("global using Lib.Catalog; namespace Lib.Catalog { public sealed class Thing { } }");
+        run.Run();
+
+        var reasons = run.OutputStepReasons();
+        Assert.NotEmpty(reasons);
+        Assert.All(reasons, r => Assert.Equal(IncrementalStepRunReason.Modified, r.Reason));
+        Assert.Contains(run.GeneratedSources(), s => s.Source.Contains("Generated.Models.Thing", StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// The domain generator reads the project's types per declaration: an edit to one file reads that file's
     /// declarations again and the other files' stay cached - a keystroke does not walk every type of the compilation.
     /// </summary>
