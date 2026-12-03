@@ -40,13 +40,7 @@ public static class TypeScriptStringExtensions
                 return value;
             }
 
-            var pascalCase = value.ToPascalCase();
-            if (string.IsNullOrEmpty(pascalCase))
-            {
-                return pascalCase;
-            }
-
-            return Atc.Helpers.InvariantCasingHelper.ToLower(pascalCase[0]) + pascalCase.Substring(1);
+            return Atc.Helpers.InvariantCasingHelper.ToLowerFirst(value.ToPascalCase());
         }
 
         /// <summary>

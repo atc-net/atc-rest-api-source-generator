@@ -330,11 +330,7 @@ public static class TypeScriptOperationHelper
                 return;
             }
 
-            if (!armResponses.TryGetValue(discriminator, out var responses))
-            {
-                responses = [];
-                armResponses[discriminator] = responses;
-            }
+            var responses = armResponses.GetOrAdd(discriminator, _ => []);
 
             responses.Add(response);
         }
@@ -649,14 +645,9 @@ public static class TypeScriptOperationHelper
             return "Date";
         }
 
-        var tsType = param.Schema.ToTypeScriptTypeForModel(isRequired: true);
-
         // Strip "| null" from query/path parameter types — URL parameters are either
         // present (with a value) or absent (undefined), never null.
-        if (tsType.EndsWith(" | null", StringComparison.Ordinal))
-        {
-            tsType = tsType[..^" | null".Length];
-        }
+        var tsType = param.Schema.ToTypeScriptTypeForModel(isRequired: true).RemoveEnd(" | null", ignoreCaseSensitive: false);
 
         // Branded IDs: swap the inferred `string` for the resolved brand. Query params
         // get the brand too — the underlying URL serialization is unchanged but call

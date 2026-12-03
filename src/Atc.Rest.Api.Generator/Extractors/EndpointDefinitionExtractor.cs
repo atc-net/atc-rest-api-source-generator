@@ -369,11 +369,7 @@ public static class EndpointDefinitionExtractor
             // PathSegmentHelper returns PascalCase, pluralized name
             var segment = PathSegmentHelper.GetFirstPathSegment(pathKey);
 
-            if (!groups.TryGetValue(segment, out var operationList))
-            {
-                operationList = [];
-                groups[segment] = operationList;
-            }
+            var operationList = groups.GetOrAdd(segment, _ => []);
 
             // Get path-level parameters
             var pathParameters = pathItem.Parameters;
@@ -446,11 +442,7 @@ public static class EndpointDefinitionExtractor
                     continue;
                 }
 
-                if (!groups.TryGetValue(groupName, out var operationList))
-                {
-                    operationList = [];
-                    groups[groupName] = operationList;
-                }
+                var operationList = groups.GetOrAdd(groupName, _ => []);
 
                 operationList.Add((pathKey, httpMethod, op!, pathParameters));
             }

@@ -327,11 +327,7 @@ public static class PathSegmentHelper
             var usedSchemas = GetSchemasUsedBySegment(openApiDoc, segment);
             foreach (var schema in usedSchemas)
             {
-                if (!schemaSegmentMap.TryGetValue(schema, out var segments))
-                {
-                    segments = new HashSet<string>(StringComparer.Ordinal);
-                    schemaSegmentMap[schema] = segments;
-                }
+                var segments = schemaSegmentMap.GetOrAdd(schema, _ => new HashSet<string>(StringComparer.Ordinal));
 
                 segments.Add(segment);
             }

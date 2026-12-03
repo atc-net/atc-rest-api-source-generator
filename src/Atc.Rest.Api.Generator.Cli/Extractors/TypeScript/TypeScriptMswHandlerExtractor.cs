@@ -82,9 +82,7 @@ public static class TypeScriptMswHandlerExtractor
         sb.AppendLine("import { http, HttpResponse } from 'msw';");
         sb.AppendLine();
 
-        var segmentLower = segment.Length > 0
-            ? InvariantCasingHelper.ToLower(segment[0]) + segment.Substring(1)
-            : segment;
+        var segmentLower = InvariantCasingHelper.ToLowerFirst(segment);
 
         sb.Append("export const ").Append(segmentLower).AppendLine("Handlers = [");
 
@@ -171,9 +169,7 @@ public static class TypeScriptMswHandlerExtractor
         // Import each segment handler
         foreach (var (segmentName, _) in segments)
         {
-            var segmentLower = segmentName.Length > 0
-                ? InvariantCasingHelper.ToLower(segmentName[0]) + segmentName.Substring(1)
-                : segmentName;
+            var segmentLower = InvariantCasingHelper.ToLowerFirst(segmentName);
             var segmentKebab = InvariantCasingHelper.ToLowerFirst(segmentName);
             sb.Append("import { ").Append(segmentLower).Append("Handlers } from './").Append(segmentKebab).AppendLine("';");
         }
@@ -183,9 +179,7 @@ public static class TypeScriptMswHandlerExtractor
 
         for (var i = 0; i < segments.Count; i++)
         {
-            var segmentLower = segments[i].SegmentName.Length > 0
-                ? InvariantCasingHelper.ToLower(segments[i].SegmentName[0]) + segments[i].SegmentName.Substring(1)
-                : segments[i].SegmentName;
+            var segmentLower = InvariantCasingHelper.ToLowerFirst(segments[i].SegmentName);
             sb.Append("  ...").Append(segmentLower).Append("Handlers");
             sb.AppendLine(i < segments.Count - 1 ? "," : string.Empty);
         }

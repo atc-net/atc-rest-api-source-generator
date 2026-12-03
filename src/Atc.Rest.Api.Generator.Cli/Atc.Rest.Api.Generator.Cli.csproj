@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Atc" Version="4.1.0" />
+    <PackageReference Include="Atc" Version="4.3.0" />
     <PackageReference Include="Atc.Console.Spectre" Version="4.1.0" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
     <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />

@@ -442,11 +442,7 @@ public static class SpecificationService
             else if (owners.Count == 1)
             {
                 var owner = owners.First();
-                if (!partSchemas.TryGetValue(owner, out var ownSchemas))
-                {
-                    ownSchemas = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal);
-                    partSchemas[owner] = ownSchemas;
-                }
+                var ownSchemas = partSchemas.GetOrAdd(owner, _ => new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal));
 
                 ownSchemas[schema.Key] = schema.Value;
             }
@@ -1205,11 +1201,7 @@ public static class SpecificationService
                     $"Path '{path.Key}' has operations for {string.Join(", ", distinctGroups)}; a path cannot be split, so all of it goes to '{groupName}'"));
             }
 
-            if (!groups.TryGetValue(groupName, out var paths))
-            {
-                paths = [];
-                groups[groupName] = paths;
-            }
+            var paths = groups.GetOrAdd(groupName, _ => []);
 
             paths.Add(path.Key);
         }
@@ -1238,11 +1230,7 @@ public static class SpecificationService
             return groups;
         }
 
-        if (!groups.TryGetValue(otherGroup, out var otherPaths))
-        {
-            otherPaths = [];
-            groups[otherGroup] = otherPaths;
-        }
+        var otherPaths = groups.GetOrAdd(otherGroup, _ => []);
 
         foreach (var name in small)
         {
@@ -1337,11 +1325,7 @@ public static class SpecificationService
                     continue;
                 }
 
-                if (!owners.TryGetValue(name, out var schemaOwners))
-                {
-                    schemaOwners = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    owners[name] = schemaOwners;
-                }
+                var schemaOwners = owners.GetOrAdd(name, _ => new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
                 if (!schemaOwners.Add(owner))
                 {
@@ -1613,11 +1597,7 @@ public static class SpecificationService
                 var usedSchemas = GetUsedSchemas(operation);
                 foreach (var schema in usedSchemas)
                 {
-                    if (!schemaUsage.TryGetValue(schema, out var groups))
-                    {
-                        groups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                        schemaUsage[schema] = groups;
-                    }
+                    var groups = schemaUsage.GetOrAdd(schema, _ => new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
                     groups.Add(groupName);
                 }

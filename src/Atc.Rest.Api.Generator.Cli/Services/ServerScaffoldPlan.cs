@@ -54,6 +54,7 @@ public sealed record ServerScaffoldPlan(
     /// <summary>
     /// Gets the solution's source projects, in order: the host, the contracts, the domain, then the Aspire AppHost.
     /// </summary>
+    [SuppressMessage("Major Code Smell", "S2365:Properties should not make collection or array copies", Justification = "A small list computed from the plan's names, like the plan's other derived properties.")]
     public IReadOnlyList<string> SourceProjects
         => [
             .. (IsThreeProjects

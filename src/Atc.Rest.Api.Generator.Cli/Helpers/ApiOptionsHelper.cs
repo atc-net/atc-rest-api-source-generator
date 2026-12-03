@@ -144,14 +144,7 @@ public static class ApiOptionsHelper
             var defaultOptions = new ApiGeneratorOptions();
             var json = ConfigurationFileJsonHelper.Serialize(defaultOptions, Constants.JsonSchema.ApiGeneratorOptions, JsonOptions);
 
-            // Ensure directory exists
-            var directory = Path.GetDirectoryName(filePath);
-            if (!string.IsNullOrWhiteSpace(directory) && !Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            File.WriteAllText(filePath, json);
+            Atc.Helpers.FileHelper.WriteAllTextIfChanged(new FileInfo(filePath), json);
             return true;
         }
         catch

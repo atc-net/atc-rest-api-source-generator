@@ -163,8 +163,7 @@ public static class QueryObjectModelExtractor
         string parsed,
         bool extensibleEnum)
     {
-        var simple = type.Replace("global::", string.Empty);
-        simple = simple.StartsWith("System.", StringComparison.Ordinal) ? simple.Substring("System.".Length) : simple;
+        var simple = type.Replace("global::", string.Empty).RemoveStart("System.", ignoreCaseSensitive: false);
         return simple switch
         {
             _ when TextTypes.Contains(simple) => null,
@@ -186,8 +185,7 @@ public static class QueryObjectModelExtractor
         {
             var declaration = new StringBuilder();
             declaration.AppendTypeAndName(0, parameter.GenericTypeName, parameter.TypeName, isNullableType: false, parameter.Name, defaultValue);
-            var text = declaration.ToString();
-            return $"{local} ?? {text.Substring(text.IndexOf(" = ", StringComparison.Ordinal) + 3)}";
+            return $"{local} ?? {declaration.ToString().GetAfter(" = ", StringComparison.Ordinal)}";
         }
 
         if (parameter.IsNullableType || parameter.TypeName.EndsWith("?", StringComparison.Ordinal))
@@ -202,8 +200,7 @@ public static class QueryObjectModelExtractor
 
     private static bool IsReference(string type)
     {
-        var simple = type.Replace("global::", string.Empty);
-        simple = simple.StartsWith("System.", StringComparison.Ordinal) ? simple.Substring("System.".Length) : simple;
+        var simple = type.Replace("global::", string.Empty).RemoveStart("System.", ignoreCaseSensitive: false);
         return TextTypes.Contains(simple) || simple == "Uri";
     }
 

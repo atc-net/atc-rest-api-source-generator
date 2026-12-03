@@ -59,13 +59,7 @@ public sealed class SpecOverlayApplyCommand : Command<SpecOverlayApplyCommandSet
                 ? SpecificationService.SerializeToJson(document)
                 : SpecificationService.SerializeToYaml(document);
 
-            var directory = Path.GetDirectoryName(settings.OutputPath);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            File.WriteAllText(settings.OutputPath, output);
+            Atc.Helpers.FileHelper.WriteAllTextIfChanged(new FileInfo(settings.OutputPath), output);
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[green]✓[/] Written: {settings.OutputPath}");
             return 0;
         }

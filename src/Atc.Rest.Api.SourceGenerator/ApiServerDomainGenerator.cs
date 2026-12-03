@@ -271,11 +271,7 @@ public class ApiServerDomainGenerator : IIncrementalGenerator
         var implementedHandlers = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var handler in summary.ImplementedHandlers)
         {
-            if (!implementedHandlers.TryGetValue(handler.Name, out var namespaces))
-            {
-                namespaces = new List<string>();
-                implementedHandlers[handler.Name] = namespaces;
-            }
+            var namespaces = implementedHandlers.GetOrAdd(handler.Name, _ => new List<string>());
 
             if (!namespaces.Contains(handler.Namespace))
             {

@@ -68,6 +68,7 @@ public sealed class FakeHttpMessageHandler : HttpMessageHandler
     /// recorded). A request's body can be read with <see cref="HttpRequestMessageExtensions.ReadBodyAsync"/> even after
     /// the client disposed the request, as generated clients do.
     /// </summary>
+    [SuppressMessage("Major Code Smell", "S2365:Properties should not make collection or array copies", Justification = "A snapshot taken under the lock is the point: the handler records concurrent requests, and the property is public API.")]
     public IReadOnlyList<HttpRequestMessage> Requests
     {
         get

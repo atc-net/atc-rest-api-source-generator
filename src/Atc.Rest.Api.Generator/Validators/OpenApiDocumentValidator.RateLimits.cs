@@ -34,11 +34,7 @@ public static partial class OpenApiDocumentValidator
                 return;
             }
 
-            if (!namesByIdentifier.TryGetValue(identifier, out var names))
-            {
-                names = new SortedSet<string>(StringComparer.Ordinal);
-                namesByIdentifier[identifier] = names;
-            }
+            var names = namesByIdentifier.GetOrAdd(identifier, _ => new SortedSet<string>(StringComparer.Ordinal));
 
             names.Add(policyName!);
         }
@@ -406,11 +402,7 @@ public static partial class OpenApiDocumentValidator
             return;
         }
 
-        if (!sitesByPolicy.TryGetValue(policyName!, out var sites))
-        {
-            sites = [];
-            sitesByPolicy[policyName!] = sites;
-        }
+        var sites = sitesByPolicy.GetOrAdd(policyName!, _ => []);
 
         sites.Add((location, declared));
     }

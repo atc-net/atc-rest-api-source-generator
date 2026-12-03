@@ -79,13 +79,5 @@ public static class TypeScriptApiServiceExtractor
     /// and converting to camelCase. For example: "AccountsClient" → "accounts".
     /// </summary>
     private static string GetPropertyName(string className)
-    {
-        var name = className;
-        if (name.EndsWith("Client", StringComparison.Ordinal))
-        {
-            name = name[..^"Client".Length];
-        }
-
-        return name.ToCamelCase();
-    }
+        => className.RemoveEnd("Client", ignoreCaseSensitive: false).ToCamelCase();
 }

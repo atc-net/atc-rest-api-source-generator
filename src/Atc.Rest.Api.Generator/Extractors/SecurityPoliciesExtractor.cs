@@ -223,11 +223,7 @@ public static class SecurityPoliciesExtractor
                         continue;
                     }
 
-                    if (!schemeScopes.TryGetValue(requirement.SchemeName, out var scopeList))
-                    {
-                        scopeList = new List<string>();
-                        schemeScopes[requirement.SchemeName] = scopeList;
-                    }
+                    var scopeList = schemeScopes.GetOrAdd(requirement.SchemeName, _ => new List<string>());
 
                     foreach (var scope in requirement.Scopes)
                     {

@@ -1285,11 +1285,7 @@ public static partial class OpenApiDocumentValidator
             {
                 var method = operation.Key.Method.ToUpperInvariant();
                 var name = OperationIdHelper.Effective(operation.Value, method, path.Key).ToPascalCaseForDotNet();
-                if (!byName.TryGetValue(name, out var operations))
-                {
-                    operations = [];
-                    byName[name] = operations;
-                }
+                var operations = byName.GetOrAdd(name, _ => []);
 
                 operations.Add($"'{operation.Value?.OperationId ?? $"{method} {path.Key}"}' ({method} {path.Key})");
             }

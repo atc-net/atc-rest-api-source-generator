@@ -36,14 +36,22 @@ public class ApiClientGenerator : IIncrementalGenerator
         // Register a pipeline to collect ALL OpenAPI YAML files (for multi-parts support)
         var yamlFiles = SpecificationFileProvider.Create(context);
 
+        // The root namespaces the generated code can get, from the markers and the specifications' text
+        var candidateRoots = yamlFiles
+            .Combine(markerFiles)
+            .Select(static (pair, _) => VisibleTypeIndex.CandidateRoots(pair.Left, pair.Right));
+
         // Check for required package references
         var packageReferencesProvider = context.CompilationProvider
-            .Select(static (compilation, _) => new ClientPackageReferences
+            .Combine(candidateRoots)
+            .Select(static (pair, _) => (Compilation: pair.Left, CandidateRoots: pair.Right))
+            .Select(static (project, cancellationToken) => new ClientPackageReferences
             {
-                AtcRestClientVersion = compilation.VersionOf("Atc.Rest.Client"),
-                HasResilience = compilation.References("Microsoft.Extensions.Http.Resilience"),
-                HasHttpClientFactory = compilation.References("Microsoft.Extensions.Http"),
-                HasSignalRClient = compilation.References("Microsoft.AspNetCore.SignalR.Client"),
+                VisibleTypes = VisibleTypeIndex.Collect(project.Compilation, project.CandidateRoots, cancellationToken),
+                AtcRestClientVersion = project.Compilation.VersionOf("Atc.Rest.Client"),
+                HasResilience = project.Compilation.References("Microsoft.Extensions.Http.Resilience"),
+                HasHttpClientFactory = project.Compilation.References("Microsoft.Extensions.Http"),
+                HasSignalRClient = project.Compilation.References("Microsoft.AspNetCore.SignalR.Client"),
             });
 
         // Combine ALL YAML files (as collection) with marker files and compilation info
@@ -131,6 +139,12 @@ public class ApiClientGenerator : IIncrementalGenerator
         /// on its HubConnection.
         /// </summary>
         public bool HasSignalRClient { get; init; }
+
+        /// <summary>
+        /// The names the generated code can see besides its own (<see cref="VisibleTypeIndex"/>). Text, so the record
+        /// compares by value.
+        /// </summary>
+        public string VisibleTypes { get; init; } = string.Empty;
     }
 
     /// <summary>
@@ -261,7 +275,8 @@ public class ApiClientGenerator : IIncrementalGenerator
         var conflicts = TypeConflictRegistry.ScanForConflicts(
             openApiDoc,
             projectName,
-            pathSegments.Select(s => PathSegmentHelper.ResolveEffectivePathSegment(openApiDoc, projectName, s) ?? string.Empty));
+            pathSegments.Select(s => PathSegmentHelper.ResolveEffectivePathSegment(openApiDoc, projectName, s) ?? string.Empty),
+            VisibleTypeIndex.NamesVisibleFrom(packages.VisibleTypes, projectName));
 
         // The component schemas' C# names, which an inline enum's generated name must not take
         var componentTypeNames = TypeConflictRegistry.ComponentTypeNamesOf(openApiDoc);

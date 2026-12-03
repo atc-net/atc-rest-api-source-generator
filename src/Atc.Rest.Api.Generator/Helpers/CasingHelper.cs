@@ -250,7 +250,7 @@ public static class CasingHelper
         // If it's PascalCase, just lowercase the first character
         if (IsPascalCase(operationId))
         {
-            return InvariantCasingHelper.ToLower(operationId[0]) + operationId.Substring(1);
+            return InvariantCasingHelper.ToLowerFirst(operationId);
         }
 
         // Words split at a separator (-, _, a space, a dot): each keeps its own casing (gridOperatorID stays as it is,
@@ -285,7 +285,7 @@ public static class CasingHelper
         // If it's camelCase, just uppercase the first character
         if (IsCamelCase(value))
         {
-            return InvariantCasingHelper.ToUpper(value[0]) + value.Substring(1);
+            return InvariantCasingHelper.ToUpperFirst(value);
         }
 
         // If it contains separators, convert to PascalCase

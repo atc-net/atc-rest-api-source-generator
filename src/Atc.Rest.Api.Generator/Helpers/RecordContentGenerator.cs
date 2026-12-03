@@ -253,8 +253,7 @@ public static class RecordContentGenerator
     // "string Search," / "string Sort = "name")" - the identifier before the default, the comma or the parenthesis
     private static string? ParameterName(string line)
     {
-        var end = line.IndexOf(" = ", StringComparison.Ordinal);
-        var declaration = (end >= 0 ? line.Substring(0, end) : line).TrimEnd(',', ')').Trim();
+        var declaration = line.TruncateAt(" = ").TrimEnd(',', ')').Trim();
         var space = declaration.LastIndexOf(' ');
         return space < 0 ? null : declaration.Substring(space + 1);
     }

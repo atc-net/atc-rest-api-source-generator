@@ -112,9 +112,9 @@ internal sealed class JsonPathParser
         }
 
         position += width;
-        while (!AtEnd && (IsDigit(Current) || IsNameFirst(position, out width)))
+        while (!AtEnd && (Current.IsAsciiDigit() || IsNameFirst(position, out width)))
         {
-            position += IsDigit(Current) ? 1 : width;
+            position += Current.IsAsciiDigit() ? 1 : width;
         }
 
         return text.Substring(start, position - start);
@@ -203,7 +203,7 @@ internal sealed class JsonPathParser
 
         // An index or a slice
         long? start = null;
-        if (Current == '-' || IsDigit(Current))
+        if (Current == '-' || Current.IsAsciiDigit())
         {
             start = ParseInteger();
         }
@@ -222,7 +222,7 @@ internal sealed class JsonPathParser
         position++;
         SkipBlanks();
         long? end = null;
-        if (!AtEnd && (Current == '-' || IsDigit(Current)))
+        if (!AtEnd && (Current == '-' || Current.IsAsciiDigit()))
         {
             end = ParseInteger();
             SkipBlanks();
@@ -233,7 +233,7 @@ internal sealed class JsonPathParser
         {
             position++;
             SkipBlanks();
-            if (!AtEnd && (Current == '-' || IsDigit(Current)))
+            if (!AtEnd && (Current == '-' || Current.IsAsciiDigit()))
             {
                 step = ParseInteger();
             }
@@ -251,7 +251,7 @@ internal sealed class JsonPathParser
             position++;
         }
 
-        if (AtEnd || !IsDigit(Current))
+        if (AtEnd || !Current.IsAsciiDigit())
         {
             throw Error("a digit expected");
         }
@@ -264,7 +264,7 @@ internal sealed class JsonPathParser
                 throw Error("'-0' is no integer");
             }
 
-            if (!AtEnd && IsDigit(Current))
+            if (!AtEnd && Current.IsAsciiDigit())
             {
                 throw Error("an integer has no leading zero");
             }
@@ -272,7 +272,7 @@ internal sealed class JsonPathParser
             return 0;
         }
 
-        while (!AtEnd && IsDigit(Current))
+        while (!AtEnd && Current.IsAsciiDigit())
         {
             position++;
         }
@@ -464,7 +464,7 @@ internal sealed class JsonPathParser
             return new LiteralExpression(JsonValue.Create(ParseStringLiteral()));
         }
 
-        if (c == '-' || IsDigit(c))
+        if (c == '-' || c.IsAsciiDigit())
         {
             return new LiteralExpression(ParseNumberLiteral());
         }
@@ -582,7 +582,7 @@ internal sealed class JsonPathParser
             position++;
         }
 
-        if (AtEnd || !IsDigit(Current))
+        if (AtEnd || !Current.IsAsciiDigit())
         {
             throw Error("a digit expected");
         }
@@ -590,14 +590,14 @@ internal sealed class JsonPathParser
         if (Current == '0')
         {
             position++;
-            if (!AtEnd && IsDigit(Current))
+            if (!AtEnd && Current.IsAsciiDigit())
             {
                 throw Error("a number has no leading zero");
             }
         }
         else
         {
-            while (!AtEnd && IsDigit(Current))
+            while (!AtEnd && Current.IsAsciiDigit())
             {
                 position++;
             }
@@ -632,12 +632,12 @@ internal sealed class JsonPathParser
 
     private void RequireDigits()
     {
-        if (AtEnd || !IsDigit(Current))
+        if (AtEnd || !Current.IsAsciiDigit())
         {
             throw Error("a digit expected");
         }
 
-        while (!AtEnd && IsDigit(Current))
+        while (!AtEnd && Current.IsAsciiDigit())
         {
             position++;
         }
@@ -784,9 +784,6 @@ internal sealed class JsonPathParser
             position++;
         }
     }
-
-    private static bool IsDigit(char c)
-        => c is >= '0' and <= '9';
 
     private JsonPathException Error(string reason)
         => new($"Invalid JSONPath '{text}' at position {position}: {reason}.");

@@ -36,11 +36,7 @@ public static class SpecLocations
                 continue;
             }
 
-            if (!found.TryGetValue(scope, out var place))
-            {
-                place = Locate(scope, indexes);
-                found[scope] = place;
-            }
+            var place = found.GetOrAdd(scope, key => Locate(key, indexes));
 
             if (place is { } at)
             {
