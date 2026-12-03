@@ -67,7 +67,7 @@ internal static class EndpointInjectionExtractor
                 var interfaceName = $"I{operationName}Endpoint";
 
                 // Generate field name: {operationName}Endpoint in camelCase
-                var fieldName = ToCamelCase($"{operationName}Endpoint");
+                var fieldName = Atc.Helpers.InvariantCasingHelper.ToLowerFirst($"{operationName}Endpoint");
 
                 // The namespace the client generator declares the interface in: a path segment that resolves away
                 // (a specification with one segment, one named like the project) is no part of it
@@ -195,20 +195,5 @@ internal static class EndpointInjectionExtractor
         }
 
         return content + new string(' ', 4) + "}\n}\n";
-    }
-
-    /// <summary>
-    /// Converts a PascalCase string to camelCase.
-    /// </summary>
-    /// <param name="value">The PascalCase string.</param>
-    /// <returns>The camelCase string.</returns>
-    private static string ToCamelCase(string value)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return value;
-        }
-
-        return Atc.Helpers.InvariantCasingHelper.ToLowerFirst(value);
     }
 }

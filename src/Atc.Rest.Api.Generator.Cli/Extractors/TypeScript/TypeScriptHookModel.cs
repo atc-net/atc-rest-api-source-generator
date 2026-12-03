@@ -1095,11 +1095,7 @@ internal static class TypeScriptHookModel
 
     private static string NormalizeParameterName(string? name)
     {
-        var lower = (name ?? string.Empty).ToLowerInvariant();
-        if (lower.StartsWith("x-", StringComparison.Ordinal))
-        {
-            lower = lower[2..];
-        }
+        var lower = (name ?? string.Empty).ToLowerInvariant().RemoveStart("x-", ignoreCaseSensitive: false);
 
         return lower.Replace("-", string.Empty, StringComparison.Ordinal).Replace("_", string.Empty, StringComparison.Ordinal);
     }

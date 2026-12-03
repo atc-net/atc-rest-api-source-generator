@@ -1257,8 +1257,7 @@ public static class WireBindingHelper
         bool isArray,
         bool extensibleEnum = false)
     {
-        var simple = itemType.Replace("global::", string.Empty);
-        simple = simple.StartsWith("System.", StringComparison.Ordinal) ? simple.Substring("System.".Length) : simple;
+        var simple = itemType.Replace("global::", string.Empty).RemoveStart("System.", ignoreCaseSensitive: false);
         var factory = simple switch
         {
             "bool" or "Boolean" => "WireParameter.Boolean",

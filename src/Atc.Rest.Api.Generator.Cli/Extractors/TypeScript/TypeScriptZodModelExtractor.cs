@@ -424,11 +424,7 @@ public static class TypeScriptZodModelExtractor
         {
             foreach (var target in edges)
             {
-                if (!reverse.TryGetValue(target, out var bucket))
-                {
-                    bucket = new HashSet<string>(StringComparer.Ordinal);
-                    reverse[target] = bucket;
-                }
+                var bucket = reverse.GetOrAdd(target, _ => new HashSet<string>(StringComparer.Ordinal));
 
                 bucket.Add(node);
             }

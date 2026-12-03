@@ -151,7 +151,7 @@ internal static class GeneratedCodeCleaner
         }
 
         var content = File.ReadAllText(filePath);
-        return !GeneratedCodeMarkers.Any(marker => content.Contains(marker, StringComparison.Ordinal));
+        return !content.ContainsAny(GeneratedCodeMarkers, StringComparison.Ordinal);
     }
 
     private static void DeleteEmptyDirectories(string folderPath)

@@ -108,8 +108,5 @@ internal static class WireDisplayNameHelper
 
     // An attribute's name without the arguments the schema extractor writes into it ("ApiMaxLength(5)")
     private static string NameOf(AttributeParameters attribute)
-    {
-        var argumentsStart = attribute.Name.IndexOf('(');
-        return argumentsStart < 0 ? attribute.Name : attribute.Name.Substring(0, argumentsStart);
-    }
+        => attribute.Name.TruncateAt("(");
 }

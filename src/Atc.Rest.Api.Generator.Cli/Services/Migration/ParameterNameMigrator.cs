@@ -178,13 +178,8 @@ internal static class ParameterNameMigrator
     /// </remarks>
     private static string GetOldGeneratorParameterName(string parameterName)
     {
-        var name = parameterName;
-
         // Step 1: Strip "x-" prefix (case-insensitive)
-        if (name.StartsWith("x-", StringComparison.OrdinalIgnoreCase))
-        {
-            name = name[2..];
-        }
+        var name = parameterName.RemoveStart("x-", ignoreCaseSensitive: true);
 
         // Step 2: Convert to PascalCase treating hyphens as separators
         if (name.Contains('-', StringComparison.Ordinal))

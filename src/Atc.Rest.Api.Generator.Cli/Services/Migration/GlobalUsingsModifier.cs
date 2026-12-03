@@ -346,9 +346,7 @@ internal static class GlobalUsingsModifier
                 addNamespaceSeparator: !removeNamespaceGroupSeparator);
 
             // Read current content to compare
-            var currentContent = File.Exists(globalUsingsPath)
-                ? File.ReadAllText(globalUsingsPath)
-                : string.Empty;
+            var currentContent = Atc.Helpers.FileHelper.ReadAllText(new FileInfo(globalUsingsPath));
 
             var contentChanged = !string.Equals(currentContent, newContent, StringComparison.Ordinal);
 

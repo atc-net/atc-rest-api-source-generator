@@ -809,11 +809,7 @@ public static partial class OpenApiDocumentValidator
         foreach (var schemaName in document.Components.Schemas.Keys)
         {
             var sanitized = OpenApiSchemaExtensions.SanitizeSchemaName(schemaName);
-            if (!groupsByIdentifier.TryGetValue(sanitized, out var names))
-            {
-                names = new List<string>();
-                groupsByIdentifier[sanitized] = names;
-            }
+            var names = groupsByIdentifier.GetOrAdd(sanitized, _ => new List<string>());
 
             names.Add(schemaName);
         }

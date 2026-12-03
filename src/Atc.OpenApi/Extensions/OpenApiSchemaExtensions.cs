@@ -39,17 +39,7 @@ public static class OpenApiSchemaExtensions
                 : "_" + schemaName;
         }
 
-        var needsChange = char.IsDigit(schemaName[0]);
-        foreach (var c in schemaName)
-        {
-            if (!char.IsLetterOrDigit(c) && c != '_')
-            {
-                needsChange = true;
-                break;
-            }
-        }
-
-        if (!needsChange)
+        if (CSharpKeywordHelper.IsValidIdentifier(schemaName))
         {
             return schemaName;
         }

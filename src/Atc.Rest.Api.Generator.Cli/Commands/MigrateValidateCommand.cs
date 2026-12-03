@@ -289,14 +289,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
 
             var json = JsonSerializer.Serialize(report, options);
             var fullPath = Path.GetFullPath(outputPath);
-            var directory = Path.GetDirectoryName(fullPath);
-
-            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            File.WriteAllText(fullPath, json);
+            Atc.Helpers.FileHelper.WriteAllTextIfChanged(new FileInfo(fullPath), json);
             AnsiConsole.WriteLine();
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[green]✓[/] Report saved to: {fullPath}");
         }

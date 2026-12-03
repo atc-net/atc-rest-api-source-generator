@@ -35,9 +35,7 @@ public static class TypeScriptStringBuilderExtensions
             int indentSpaces,
             string content)
         {
-            var lines = content
-                .EnsureEnvironmentNewLines()
-                .Split(new[] { Environment.NewLine }, StringSplitOptions.None);
+            var lines = content.EnsureEnvironmentNewLinesAndSplit();
 
             var linesLength = lines.Length;
             if (string.IsNullOrEmpty(lines[lines.Length - 1]))

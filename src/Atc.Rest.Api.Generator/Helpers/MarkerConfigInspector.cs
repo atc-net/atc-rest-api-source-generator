@@ -80,9 +80,7 @@ public static class MarkerConfigInspector
         }
 
         // "... Path: $.x | LineNumber: 0 | BytePositionInLine: 12." says where, which the diagnostic does better
-        var message = exception.Message;
-        var position = message.IndexOf(" Path: ", StringComparison.Ordinal);
-        return (position > 0 ? message.Substring(0, position) : message).TrimEnd('.', ' ');
+        return exception.Message.TruncateAt(" Path: ", StringComparison.Ordinal).TrimEnd('.', ' ');
     }
 
     /// <summary>
