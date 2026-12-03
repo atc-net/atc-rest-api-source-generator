@@ -622,8 +622,7 @@ public static partial class HttpClientExtractor
         // doc-wide StreamReadersExtractor.DocumentRequiresStreamReaders would over-inject the using
         // into a sibling segment client that has no SSE op. Until a per-segment framing signal is
         // threaded through, the content scan keeps the using precisely scoped to where it is used.
-        if (contentForAnalysis.IndexOf("StreamReaders", StringComparison.Ordinal) >= 0 ||
-            contentForAnalysis.IndexOf(StreamedRequestContentExtractor.TypeName, StringComparison.Ordinal) >= 0)
+        if (contentForAnalysis.ContainsAny(["StreamReaders", StreamedRequestContentExtractor.TypeName], StringComparison.Ordinal))
         {
             usings.Add($"{projectName}.Generated.Streaming");
         }

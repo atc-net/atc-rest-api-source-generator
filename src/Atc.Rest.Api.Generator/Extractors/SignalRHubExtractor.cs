@@ -363,7 +363,7 @@ public static class SignalRHubExtractor
         foreach (var argument in member.Arguments)
         {
             var pascal = CSharpKeywordHelper.EnsureIdentifierStart(argument.Name.ToPascalCaseForDotNet(), "Argument");
-            var name = UniqueNameHelper.Claim(taken, InvariantCasingHelper.ToLower(pascal[0]) + pascal.Substring(1));
+            var name = UniqueNameHelper.Claim(taken, InvariantCasingHelper.ToLowerFirst(pascal));
             parameters.Add((CSharpType(argument.Payload, models), CSharpKeywordHelper.EscapeIfReservedKeyword(name)));
         }
 
@@ -397,9 +397,9 @@ public static class SignalRHubExtractor
         var named = new List<NamedMember>();
         foreach (var member in members)
         {
-            var isIdentifier = IsIdentifier(member.Name);
+            var isIdentifier = CSharpKeywordHelper.IsValidIdentifier(member.Name);
             var identifier = isIdentifier ? member.Name : member.Name.ToPascalCaseForDotNet();
-            if (!IsIdentifier(identifier))
+            if (!CSharpKeywordHelper.IsValidIdentifier(identifier))
             {
                 identifier = "Member" + identifier;
             }
@@ -409,12 +409,6 @@ public static class SignalRHubExtractor
 
         return named;
     }
-
-    private static bool IsIdentifier(string name)
-        => name.Length > 0 &&
-           (char.IsLetter(name[0]) || name[0] == '_') &&
-           name.All(c => char.IsLetterOrDigit(c) || c == '_') &&
-           !CSharpKeywordHelper.IsReservedKeyword(name);
 
     private sealed record NamedMember(
         SignalRHubMember Member,

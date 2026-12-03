@@ -57,11 +57,7 @@ public static class SingleClientCollisionValidator
                 continue;
             }
 
-            if (!byGeneratedName.TryGetValue(generatedName, out var contributors))
-            {
-                contributors = [];
-                byGeneratedName[generatedName] = contributors;
-            }
+            var contributors = byGeneratedName.GetOrAdd(generatedName, _ => []);
 
             contributors.Add(schemaKey);
         }

@@ -114,17 +114,9 @@ internal sealed class TypeScriptDiscriminatorLiterals
         string propertyName,
         List<string> values)
     {
-        if (!literalsByVariant.TryGetValue(variantName, out var byProperty))
-        {
-            byProperty = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-            literalsByVariant[variantName] = byProperty;
-        }
+        var byProperty = literalsByVariant.GetOrAdd(variantName, _ => new Dictionary<string, List<string>>(StringComparer.Ordinal));
 
-        if (!byProperty.TryGetValue(propertyName, out var existing))
-        {
-            existing = [];
-            byProperty[propertyName] = existing;
-        }
+        var existing = byProperty.GetOrAdd(propertyName, _ => []);
 
         foreach (var value in values.Where(v => !existing.Contains(v, StringComparer.Ordinal)))
         {

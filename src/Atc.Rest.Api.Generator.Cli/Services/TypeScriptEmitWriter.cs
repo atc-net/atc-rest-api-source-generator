@@ -36,12 +36,6 @@ public static class TypeScriptEmitWriter
                     continue;
                 }
 
-                var directory = Path.GetDirectoryName(filePath);
-                if (!string.IsNullOrEmpty(directory))
-                {
-                    Directory.CreateDirectory(directory);
-                }
-
                 CodeGeneration.TypeScript.Helpers.FileHelper.WriteTextFile(filePath, file.Content);
                 written.Add(filePath);
                 continue;

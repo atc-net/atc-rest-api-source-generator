@@ -453,18 +453,9 @@ public static class SpecVersionMigrationValidator
             }
 
             var key = raw.Substring(position, separator - position).Trim();
-            var value = StripComment(raw.Substring(separator + 1)).Trim();
+            var value = raw.Substring(separator + 1).TruncateAt(" #").Trim();
 
             return new YamlLine(raw, number, contentIndent, isSequenceItem, isIgnorable: false, key, value);
-        }
-
-        private static string StripComment(string value)
-        {
-            var hash = value.IndexOf(" #", StringComparison.Ordinal);
-
-            return hash < 0
-                ? value
-                : value.Substring(0, hash);
         }
     }
 }

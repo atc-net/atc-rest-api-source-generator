@@ -204,14 +204,7 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
                 ? SpecificationService.SerializeToJson(mergeResult.Document)
                 : SpecificationService.SerializeToYaml(mergeResult.Document);
 
-            // Ensure output directory exists
-            var outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir) && !Directory.Exists(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
-
-            File.WriteAllText(outputPath, outputContent);
+            Atc.Helpers.FileHelper.WriteAllTextIfChanged(new FileInfo(outputPath), outputContent);
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[green]✓ Merged specification written to:[/] {outputPath}");
         }
 

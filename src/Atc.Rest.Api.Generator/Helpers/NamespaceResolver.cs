@@ -95,7 +95,7 @@ public static class NamespaceResolver
         var segments = trimmed.Split('.');
         foreach (var segment in segments)
         {
-            if (!IsValidIdentifier(segment))
+            if (!CSharpKeywordHelper.IsValidIdentifier(segment))
             {
                 return null;
             }
@@ -104,44 +104,16 @@ public static class NamespaceResolver
         return trimmed;
     }
 
-    private static bool IsValidIdentifier(string segment)
-    {
-        if (segment.Length == 0 ||
-            CSharpKeywordHelper.IsReservedKeyword(segment))
-        {
-            return false;
-        }
-
-        var first = segment[0];
-        if (first != '_' &&
-            !char.IsLetter(first))
-        {
-            return false;
-        }
-
-        for (var i = 1; i < segment.Length; i++)
-        {
-            var current = segment[i];
-            if (current != '_' &&
-                !char.IsLetterOrDigit(current))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     private static string ToValidSegment(string segment)
     {
-        if (IsValidIdentifier(segment))
+        if (CSharpKeywordHelper.IsValidIdentifier(segment))
         {
             return segment;
         }
 
         if (CSharpKeywordHelper.IsReservedKeyword(segment))
         {
-            return InvariantCasingHelper.ToUpper(segment[0]) + segment.Substring(1);
+            return InvariantCasingHelper.ToUpperFirst(segment);
         }
 
         var sb = new StringBuilder(segment.Length + 1);

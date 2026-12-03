@@ -73,14 +73,7 @@ public static class StreamingMediaType
             return false;
         }
 
-        var baseType = mediaType!;
-        var semicolon = baseType.IndexOf(';');
-        if (semicolon >= 0)
-        {
-            baseType = baseType.Substring(0, semicolon);
-        }
-
-        baseType = baseType.Trim();
+        var baseType = mediaType!.TruncateAt(";").Trim();
 
         if (baseType.Equals("text/event-stream", StringComparison.OrdinalIgnoreCase))
         {

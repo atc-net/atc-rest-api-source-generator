@@ -878,7 +878,7 @@ public static class ResponseHeaderFactoryHelper
         HashSet<string> taken)
     {
         var pascal = CSharpKeywordHelper.EnsureIdentifierStart(headerName.ToPascalCaseForDotNet(), "Header");
-        var name = InvariantCasingHelper.ToLower(pascal[0]) + pascal.Substring(1);
+        var name = InvariantCasingHelper.ToLowerFirst(pascal);
         if (CSharpKeywordHelper.IsReservedKeyword(name) || taken.Contains(name))
         {
             name += "Header";
