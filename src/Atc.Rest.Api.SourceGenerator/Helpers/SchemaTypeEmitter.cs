@@ -32,6 +32,7 @@ internal static class SchemaTypeEmitter
         }
 
         var enumsNamespace = NamespaceBuilder.ForModels(projectName, pathSegment);
+
         foreach (var enumParams in enumParametersList)
         {
             var generatedContent = EnumExtractor.GenerateEnumContent(enumParams, extensibleEnums, stringOnTheWire: stringOnTheWire, enumWireConverter: context.EnumWireConverter, readMemberNames: context.ReadEnumMemberNames);
@@ -65,6 +66,7 @@ internal static class SchemaTypeEmitter
         }
 
         var ns = NamespaceBuilder.ForModels(projectName, pathSegment);
+
         foreach (var tupleParams in tupleParametersList)
         {
             // The file name mirrors the namespace the tuple is emitted into

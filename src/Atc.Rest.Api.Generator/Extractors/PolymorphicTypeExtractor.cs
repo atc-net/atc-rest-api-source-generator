@@ -87,6 +87,7 @@ public static class PolymorphicTypeExtractor
         var compositionType = config.IsOneOf ? "oneOf" : "anyOf";
         sb.AppendLine("/// <summary>");
         sb.AppendLine($"/// Polymorphic base type ({compositionType}) with discriminator property '{config.DiscriminatorPropertyName}'.");
+
         if (!config.IsDiscriminatorExplicit)
         {
             sb.AppendLine("/// Note: Discriminator was auto-detected from common properties.");
@@ -115,6 +116,7 @@ public static class PolymorphicTypeExtractor
         else
         {
             sb.AppendLine($"[JsonPolymorphic(TypeDiscriminatorPropertyName = \"{config.DiscriminatorPropertyName}\")]");
+
             foreach (var variant in config.Variants)
             {
                 sb.AppendLine($"[JsonDerivedType(typeof({variant.TypeName}), \"{variant.DiscriminatorValue}\")]");
@@ -158,6 +160,7 @@ public static class PolymorphicTypeExtractor
 
         sb.AppendLine("/// <summary>");
         sb.AppendLine($"/// Discriminator-based JSON converter for <see cref=\"{config.BaseTypeName}\"/>.");
+
         if (config.DefaultVariantTypeName is not null)
         {
             sb.AppendLine($"/// Dispatches on property '{config.DiscriminatorPropertyName}' and falls back to");

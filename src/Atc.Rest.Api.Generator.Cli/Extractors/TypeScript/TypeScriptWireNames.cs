@@ -67,9 +67,11 @@ public sealed class TypeScriptWireNames
         }
 
         bool changed;
+
         do
         {
             changed = false;
+
             foreach (var (name, properties) in models)
             {
                 if (!mapped.Contains(name) && properties.Exists(p => ShapeOf(p.Schema) is not null))
@@ -109,6 +111,7 @@ public sealed class TypeScriptWireNames
         bool isDownload)
     {
         ArgumentNullException.ThrowIfNull(operation);
+
         if (!HasRenames)
         {
             return null;
@@ -134,6 +137,7 @@ public sealed class TypeScriptWireNames
         }
 
         var errors = new List<string>();
+
         foreach (var (status, response) in operation.Responses ?? new OpenApiResponses())
         {
             var isDefault = string.Equals(status, "default", StringComparison.OrdinalIgnoreCase);
@@ -195,9 +199,11 @@ public sealed class TypeScriptWireNames
         sb.AppendLine();
         sb.AppendLine("/** Per model: the wire name of each property to rename, its TypeScript name and the shape of its value. */");
         sb.AppendLine("const wireModels: WireModels = {");
+
         foreach (var name in mapped.OrderBy(n => n, StringComparer.Ordinal))
         {
             sb.Append("  ").Append(Key(name)).AppendLine(": {");
+
             foreach (var property in models[name])
             {
                 var shape = ShapeOf(property.Schema);
@@ -207,6 +213,7 @@ public sealed class TypeScriptWireNames
                 }
 
                 sb.Append("    ").Append(Key(property.Wire)).Append(": [").Append(Quote(property.Ts));
+
                 if (shape is not null)
                 {
                     sb.Append(", ").Append(shape);
@@ -463,6 +470,7 @@ public sealed class TypeScriptWireNames
         var mapping = schema.GetDiscriminatorMapping();
         var entries = new List<string>();
         string? ts = null;
+
         foreach (var branch in branches)
         {
             if (RefId(branch) is not { } member)
@@ -509,6 +517,7 @@ public sealed class TypeScriptWireNames
         HashSet<string> visiting)
     {
         var properties = new List<WireProperty>();
+
         foreach (var member in schema.AllOf ?? [])
         {
             if (RefId(member) is { } baseName)

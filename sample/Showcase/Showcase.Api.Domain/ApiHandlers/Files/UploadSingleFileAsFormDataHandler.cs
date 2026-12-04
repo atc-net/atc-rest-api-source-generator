@@ -19,6 +19,7 @@ public sealed class UploadSingleFileAsFormDataHandler : IUploadSingleFileAsFormD
         CancellationToken cancellationToken = default)
     {
         using var activity = ActivitySource.StartActivity("UploadSingleFileAsFormData");
+
         if (parameters.File is null)
         {
             return UploadSingleFileAsFormDataResult.Ok();

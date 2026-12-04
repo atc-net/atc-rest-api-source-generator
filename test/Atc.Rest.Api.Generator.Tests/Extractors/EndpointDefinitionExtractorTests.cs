@@ -755,6 +755,7 @@ public class EndpointDefinitionExtractorTests
         Assert.NotNull(classes);
         var content = string.Join("\n", classes.SelectMany(c => c.Methods ?? []).Select(m => m.Content ?? string.Empty));
         Assert.Equal(2, inlineSchemas.Count);
+
         foreach (var typeName in inlineSchemas.Keys)
         {
             Assert.Contains(typeName, content, StringComparison.Ordinal);

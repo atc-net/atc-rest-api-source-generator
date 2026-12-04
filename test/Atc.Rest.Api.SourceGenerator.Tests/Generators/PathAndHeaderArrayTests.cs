@@ -132,6 +132,7 @@ public sealed class PathAndHeaderArrayTests
         get
         {
             var data = new TheoryData<bool, string, string?, string?, int, string>();
+
             foreach (var useRequestDelegateGenerator in new[] { false, true })
             {
                 data.Add(useRequestDelegateGenerator, "/things/1,2,3", "a,b", "available,busy-blocked", 200, "ids=1|2|3 tags=a|b colors=Available|BusyBlocked");
@@ -162,6 +163,7 @@ public sealed class PathAndHeaderArrayTests
             useRequestDelegateGenerator: useRequestDelegateGenerator);
         using var client = new HttpClient { BaseAddress = host.BaseAddress };
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
+
         if (tags is not null)
         {
             request.Headers.TryAddWithoutValidation("X-Tags", tags);
@@ -176,6 +178,7 @@ public sealed class PathAndHeaderArrayTests
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         Assert.True((int)response.StatusCode == expectedStatus, $"{(int)response.StatusCode}: {body}");
+
         if (expectedStatus == 200)
         {
             Assert.Equal(expected, body);

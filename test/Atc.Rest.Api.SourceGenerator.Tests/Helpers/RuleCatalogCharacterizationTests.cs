@@ -32,6 +32,7 @@ public sealed class RuleCatalogCharacterizationTests
     {
         var root = Generators.GeneratorSnapshotHarness.GetScenariosRoot();
         var lines = new List<string>();
+
         foreach (var scenario in Directory.GetDirectories(root).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal))
         {
             var specPath = Path.Combine(root, scenario!, scenario + ".yaml");
@@ -41,6 +42,7 @@ public sealed class RuleCatalogCharacterizationTests
             }
 
             var content = await File.ReadAllTextAsync(specPath, TestContext.Current.CancellationToken);
+
             foreach (var strategy in new[] { ValidateSpecificationStrategy.Standard, ValidateSpecificationStrategy.Strict })
             {
                 // The specification as every generator reads it; a path per strategy, as a parsed document is normalized

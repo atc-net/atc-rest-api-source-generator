@@ -512,16 +512,19 @@ public static partial class HttpClientExtractor
         List<MethodParameters> methods)
     {
         var contentPreview = new StringBuilder();
+
         foreach (var method in methods)
         {
             contentPreview.AppendLine(method.ReturnTypeName);
             contentPreview.AppendLine(method.ReturnGenericTypeName);
             contentPreview.AppendLine(method.Content);
+
             if (method.Parameters is not null)
             {
                 foreach (var param in method.Parameters)
                 {
                     contentPreview.AppendLine(param.TypeName);
+
                     if (param.Attributes is not null)
                     {
                         foreach (var attr in param.Attributes)
@@ -735,6 +738,7 @@ public static partial class HttpClientExtractor
         OpenApiOperation operation)
     {
         IOpenApiResponse? response = null;
+
         if (operation.Responses is not null)
         {
             var successStatus = operation.Responses.ContainsKey("200")

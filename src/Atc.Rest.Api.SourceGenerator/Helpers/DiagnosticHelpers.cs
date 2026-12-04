@@ -1137,6 +1137,7 @@ internal static class DiagnosticHelpers
         OpenApiDocument openApiDoc)
     {
         var operations = new List<string>();
+
         foreach (var path in openApiDoc.Paths)
         {
             if (path.Value?.Operations is null)

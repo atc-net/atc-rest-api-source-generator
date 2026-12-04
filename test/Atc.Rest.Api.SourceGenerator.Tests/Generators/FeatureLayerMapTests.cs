@@ -17,6 +17,7 @@ public class FeatureLayerMapTests
     {
         var classes = FeatureLayerMap.Projects.ToDictionary(p => p.Key, p => DeclaredClasses(p.Value), StringComparer.Ordinal);
         var problems = new List<string>();
+
         foreach (var area in FeatureLayerMap.Areas)
         {
             foreach (var selector in area.Classes)
@@ -53,6 +54,7 @@ public class FeatureLayerMapTests
             .Select(File.ReadAllText));
 
         var problems = new List<string>();
+
         foreach (var area in FeatureLayerMap.Areas)
         {
             problems.AddRange(area.Scenarios

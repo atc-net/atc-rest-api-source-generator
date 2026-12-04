@@ -24,6 +24,7 @@ public partial class UserForm
     protected override async Task OnInitializedAsync()
     {
         UseModel(model);
+
         if (IsEdit)
         {
             await LoadUserAsync();
@@ -80,6 +81,7 @@ public partial class UserForm
     private async Task LoadUserAsync()
     {
         isLoading = true;
+
         try
         {
             var user = await Gateway.GetUserByIdAsync(UserId!);
@@ -126,6 +128,7 @@ public partial class UserForm
     {
         serverErrors.Clear();
         isLoading = true;
+
         try
         {
             var address = new AddressRequest(

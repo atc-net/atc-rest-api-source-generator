@@ -542,6 +542,7 @@ public static class SchemaExtractor
 
         // Return record with generic type parameter <T>
         var declarationModifier = DeclarationModifiers.PublicSealedRecord;
+
         if (isAllOfBase)
         {
             // A component extends this page (AccountPage : PaginatedResult<Account>), so it cannot be sealed
@@ -764,6 +765,7 @@ public static class SchemaExtractor
         OpenApiSchema schema)
     {
         var bases = new List<string>();
+
         if (!string.IsNullOrEmpty(baseTypeName))
         {
             bases.Add(baseTypeName!);
@@ -803,6 +805,7 @@ public static class SchemaExtractor
         IEnumerable<ParameterBaseParameters> parameters)
     {
         var docs = new Dictionary<string, string>(StringComparer.Ordinal);
+
         if (propertyDocs.Count == 0)
         {
             return docs;
@@ -1259,6 +1262,7 @@ public static class SchemaExtractor
         };
 
         merged.Properties ??= new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal);
+
         foreach (var prop in mergedProperties)
         {
             merged.Properties.Add(prop.Key, prop.Value);

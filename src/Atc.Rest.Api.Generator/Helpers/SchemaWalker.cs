@@ -59,6 +59,7 @@ public static class SchemaWalker
                 }
 
                 PushContent(operation.RequestBody?.Content);
+
                 foreach (var response in operation.Responses?.Values ?? Enumerable.Empty<IOpenApiResponse>())
                 {
                     PushContent(response?.Content);
@@ -86,6 +87,7 @@ public static class SchemaWalker
 
             Push(schema.Items);
             Push(schema.AdditionalProperties);
+
             foreach (var part in (schema.AllOf ?? []).Concat(schema.OneOf ?? []).Concat(schema.AnyOf ?? []))
             {
                 Push(part);

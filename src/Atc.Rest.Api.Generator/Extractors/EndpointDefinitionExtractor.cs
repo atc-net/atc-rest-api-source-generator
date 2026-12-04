@@ -98,6 +98,7 @@ public static class EndpointDefinitionExtractor
 
         // Generate IEndpointDefinition interface (only if not using package)
         InterfaceParameters? interfaceParams = null;
+
         if (!useMinimalApiPackage)
         {
             interfaceParams = GenerateInterface(projectName, effectiveNamespaceSegment);
@@ -105,6 +106,7 @@ public static class EndpointDefinitionExtractor
 
         // Generate endpoint definition classes for each group
         var classes = new List<ClassParameters>();
+
         foreach (var kvp in operationsByGroup)
         {
             var groupName = kvp.Key;
@@ -149,6 +151,7 @@ public static class EndpointDefinitionExtractor
             .ToArray();
 
         var commonSegments = new List<string>();
+
         for (var i = 0; i < firstSegments.Length; i++)
         {
             var segment = firstSegments[i];
@@ -161,6 +164,7 @@ public static class EndpointDefinitionExtractor
 
             // Check if this segment exists in all other paths at the same position
             var allMatch = true;
+
             foreach (var path in paths.Skip(1))
             {
                 var pathSegments = path
@@ -207,6 +211,7 @@ public static class EndpointDefinitionExtractor
 
             // A field of many files: its own files out of the form's (an absent field is no files)
             var fieldFiles = $"{field.ParamName}?.GetFiles({CSharpLiteralHelper.ToStringLiteral(field.WireName)}).ToList()";
+
             if (!field.IsRequired)
             {
                 return cleanTypeName == "IFormFileCollection"
@@ -695,6 +700,7 @@ using Microsoft.AspNetCore.Builder;
     {
         // Get server base path if enabled (e.g., "/api/v1" from servers[0].url)
         string? serverBasePath = null;
+
         if (useServersBasePath)
         {
             serverBasePath = ServerUrlHelper.GetServersBasePath(openApiDoc);
@@ -803,6 +809,7 @@ using Microsoft.AspNetCore.Builder;
 
             // Find the PathItem for this path
             IOpenApiPathItem? pathItem = null;
+
             if (openApiDoc.Paths.TryGetValue(path, out var pathItemInterface) && pathItemInterface is IOpenApiPathItem item)
             {
                 pathItem = item;
@@ -828,6 +835,7 @@ using Microsoft.AspNetCore.Builder;
         // Get security config for first operation to check if all operations share the same security
         var firstOp = operations[0];
         IOpenApiPathItem? firstPathItem = null;
+
         if (openApiDoc.Paths.TryGetValue(firstOp.Path, out var firstPathItemInterface) && firstPathItemInterface is IOpenApiPathItem item)
         {
             firstPathItem = item;
@@ -850,6 +858,7 @@ using Microsoft.AspNetCore.Builder;
         foreach (var (path, _, operation, _) in operations.Skip(1))
         {
             IOpenApiPathItem? pathItem = null;
+
             if (openApiDoc.Paths.TryGetValue(path, out var pathItemInterface) && pathItemInterface is IOpenApiPathItem pi)
             {
                 pathItem = pi;
@@ -887,6 +896,7 @@ using Microsoft.AspNetCore.Builder;
         // Get rate limit config for first operation to check if all operations share the same policy
         var firstOp = operations[0];
         IOpenApiPathItem? firstPathItem = null;
+
         if (openApiDoc.Paths.TryGetValue(firstOp.Path, out var firstPathItemInterface) && firstPathItemInterface is IOpenApiPathItem item)
         {
             firstPathItem = item;
@@ -909,6 +919,7 @@ using Microsoft.AspNetCore.Builder;
         foreach (var (path, _, operation, _) in operations.Skip(1))
         {
             IOpenApiPathItem? pathItem = null;
+
             if (openApiDoc.Paths.TryGetValue(path, out var pathItemInterface) && pathItemInterface is IOpenApiPathItem pi)
             {
                 pathItem = pi;
@@ -957,6 +968,7 @@ using Microsoft.AspNetCore.Builder;
         // Get output cache config for first GET operation to check if all GET operations share the same policy
         var firstOp = getOperations[0];
         IOpenApiPathItem? firstPathItem = null;
+
         if (openApiDoc.Paths.TryGetValue(firstOp.Path, out var firstPathItemInterface) && firstPathItemInterface is IOpenApiPathItem item)
         {
             firstPathItem = item;
@@ -985,6 +997,7 @@ using Microsoft.AspNetCore.Builder;
         foreach (var (path, _, operation, _) in getOperations.Skip(1))
         {
             IOpenApiPathItem? pathItem = null;
+
             if (openApiDoc.Paths.TryGetValue(path, out var pathItemInterface) && pathItemInterface is IOpenApiPathItem pi)
             {
                 pathItem = pi;
@@ -1131,6 +1144,7 @@ using Microsoft.AspNetCore.Builder;
         {
             var contentType = operation.GetFileUploadContentType();
             builder.AppendLine();
+
             if (OpenApiOperationExtensions.IsRawFileUploadContentType(contentType))
             {
                 // A raw file body of its declared media types (octet-stream, PDF, PNG, an Office document, ...): every one
@@ -1168,6 +1182,7 @@ using Microsoft.AspNetCore.Builder;
             var (formSchemaName, _, _) = operation.GetFormBodySchemaInfo();
             builder.AppendLine();
             builder.Append($"    .Accepts<{(formSchemaName is null ? "object" : OpenApiSchemaExtensions.SanitizeSchemaName(formSchemaName))}>({string.Join(", ", formMediaTypes.Select(m => $"\"{m}\""))})");
+
             if (!useAntiforgery)
             {
                 builder.AppendLine();
@@ -1580,11 +1595,13 @@ using Microsoft.AspNetCore.Builder;
         var negotiatedMediaTypes = string.Empty;
         var fileAlternatives = statusCode == "200" ? ResponseBodyClassifier.FileAlternatives(openApiResponse.Content) : [];
         var fileMediaTypes = string.Concat(fileAlternatives.Select(m => $", \"{m}\""));
+
         if (openApiResponse.Content is not null && openApiResponse.Content.JsonBody is { } mediaType)
         {
             // A JSON body under another JSON media type (application/hal+json, a vendor +json) is advertised with it
             contentType = typeOf(mediaType.Schema);
             var jsonMediaType = $", \"{openApiResponse.Content.JsonBodyMediaType}\"";
+
             if (openApiResponse.Content.XmlAlternative?.AlternativeMediaTypes is { } xmlMediaTypes)
             {
                 negotiatedMediaTypes = jsonMediaType + string.Concat(xmlMediaTypes.Select(m => $", \"{m}\"")) + fileMediaTypes;
@@ -1980,6 +1997,7 @@ using Microsoft.AspNetCore.Builder;
         var allNonFormParameters = operation.EffectiveParameters(pathParameters);
 
         var propertyNames = ParameterPropertyNames.For(operation, pathParameters);
+
         foreach (var paramOrRef in allNonFormParameters)
         {
             var resolved = paramOrRef.Resolve();

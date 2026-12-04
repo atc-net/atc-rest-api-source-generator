@@ -89,6 +89,7 @@ public sealed class ProjectRenamerTests : IDisposable
 
         var oldDirectory = CreateProject("Demo.Api.Generated", "Demo.Api.Generated.csproj", "Extensions/MyExtensions.cs");
         RenameResult result;
+
         using (new FileStream(Path.Combine(oldDirectory, "Extensions", "MyExtensions.cs"), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             result = ProjectRenamer.RenameProject(oldDirectory, "Demo.Api.Generated", "Demo.Api.Contracts", wait: _ => { });
@@ -115,6 +116,7 @@ public sealed class ProjectRenamerTests : IDisposable
     {
         var directory = Path.Combine(root, name);
         Directory.CreateDirectory(directory);
+
         foreach (var file in files)
         {
             var path = Path.Combine(directory, file.Replace('/', Path.DirectorySeparatorChar));

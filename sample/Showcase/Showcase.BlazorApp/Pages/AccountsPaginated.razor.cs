@@ -19,6 +19,7 @@ public partial class AccountsPaginated
     private async Task LoadPaginatedAsync()
     {
         isLoading = true;
+
         try
         {
             result = await Gateway.ListPaginatedAccountsAsync(pageSize, pageIndex, queryString, continuation);

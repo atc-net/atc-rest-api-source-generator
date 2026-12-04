@@ -16,6 +16,7 @@ internal static class SpecificationValidator
 
         // Check file exists
         result.FileExists = File.Exists(specificationPath);
+
         if (!result.FileExists)
         {
             result.ValidationErrors.Add($"Specification file not found: {specificationPath}");
@@ -31,6 +32,7 @@ internal static class SpecificationValidator
             if (openApiDoc is null)
             {
                 result.IsValid = false;
+
                 if (diagnostic?.Errors is not null)
                 {
                     foreach (var error in diagnostic.Errors)

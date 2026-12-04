@@ -165,6 +165,7 @@ public partial class ErrorResponseBodyRuntimeTests
     private static JsonArray AssessLossyCells(JsonArray cases)
     {
         var used = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var node in cases)
         {
             var item = node!.AsObject();

@@ -32,6 +32,7 @@ internal static class TypeScriptApiClientRuntime
         sb.AppendLine("  onEvent?: (event: ServerSentEventInfo) => void;");
         TypeScriptModelOrFileExtractor.AppendRequestOption(sb, hasModelOrFile);
         TypeScriptOperationHelper.AppendXmlRequestOption(sb, hasXml);
+
         if (hasSequenceBodies)
         {
             TypeScriptRequestRecords.AppendRequestOption(sb);
@@ -185,6 +186,7 @@ internal static class TypeScriptApiClientRuntime
         // With renaming, `body` is the declared error model under the models' names, while the message, the
         // ProblemDetails fields and the validation errors (keyed by the field names sent) come from the wire body.
         var errorBodyArguments = "errorBody";
+
         if (hasWireNames)
         {
             sb.AppendLine("    const shape = wire?.errors?.[String(response.status)] ?? wire?.errors?.['default'];");

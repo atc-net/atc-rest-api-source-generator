@@ -30,6 +30,7 @@ public class SchemaWithoutRequiredEmptyListTests
 
         Assert.NotNull(result.Document);
         var filter = Assert.IsType<OpenApiSchema>(result.Document!.Components!.Schemas!["ThingFilter"]);
+
         if (required is null)
         {
             Assert.Null(filter.Required);

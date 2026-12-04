@@ -51,6 +51,7 @@ public static class TypeScriptErrorExtractor
         sb.AppendLine("  readonly detail?: string;");
         sb.AppendLine("  readonly instance?: string;");
         sb.AppendLine();
+
         if (hasWireNames)
         {
             sb.AppendLine("  /**");
@@ -170,6 +171,7 @@ public static class TypeScriptErrorExtractor
         sb.AppendLine("    errors: Record<string, string[]>,");
         sb.Append("    response?: ").Append(responseType).AppendLine(",");
         sb.AppendLine("    body?: TBody,");
+
         if (hasWireNames)
         {
             sb.AppendLine("    wireBody: unknown = body,");

@@ -39,6 +39,7 @@ public static class HandlerScaffoldPlanner
         }
 
         var plans = new List<HandlerPlan>();
+
         foreach (var (path, method, operation) in openApiDoc.GetAllOperations())
         {
             if (operation is null || (!config.IncludeDeprecated && operation.Deprecated))
@@ -58,6 +59,7 @@ public static class HandlerScaffoldPlanner
             // or the endpoint would answer with the stub (HTTP 501)
             string? implementedNamespace = null;
             var shadowsStub = false;
+
             if (implementedHandlers.TryGetValue(handlerName, out var namespaces) && namespaces.Count > 0)
             {
                 implementedNamespace = namespaces.FirstOrDefault(ns => !string.Equals(ns, scaffoldNamespace, StringComparison.Ordinal))
@@ -68,6 +70,7 @@ public static class HandlerScaffoldPlanner
             }
 
             var outputDirectory = Path.Combine(markerDirectory ?? string.Empty, config.GenerateHandlersOutput);
+
             if (subFolder.Length > 0)
             {
                 outputDirectory = Path.Combine(outputDirectory, subFolder);

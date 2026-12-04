@@ -110,6 +110,7 @@ public class ScenarioTests
 
         // Every file is verified, so one run writes every .received file and names every mismatch - not only the first
         var mismatches = new List<string>();
+
         foreach (var type in types)
         {
             if (await MismatchOfAsync(type, baseDir, isTypeScript) is { } mismatch)
@@ -177,6 +178,7 @@ public class ScenarioTests
         bool isTypeScript)
     {
         var file = Path.Combine(type.SubFolder ?? string.Empty, SafeFileName(type.TypeName));
+
         try
         {
             await VerifyGeneratedTypeAsync(type, baseDir, isTypeScript);
@@ -324,6 +326,7 @@ public class ScenarioTests
             sb.Append("Errors (");
             sb.Append(errors.Count);
             sb.AppendLine("):");
+
             foreach (var error in errors)
             {
                 sb.Append("  [");
@@ -340,6 +343,7 @@ public class ScenarioTests
             sb.Append("Warnings (");
             sb.Append(warnings.Count);
             sb.AppendLine("):");
+
             foreach (var warning in warnings)
             {
                 sb.Append("  [");

@@ -33,6 +33,7 @@ internal sealed class JsonPathParser
 
         position++;
         var segments = ParseSegments();
+
         if (!AtEnd)
         {
             throw Error($"unexpected '{Current}'");
@@ -44,10 +45,12 @@ internal sealed class JsonPathParser
     private JsonPathSegment[] ParseSegments()
     {
         var segments = new List<JsonPathSegment>();
+
         while (true)
         {
             var start = position;
             SkipBlanks();
+
             if (!AtEnd && (Current == '[' || Current == '.'))
             {
                 segments.Add(ParseSegment());
@@ -68,9 +71,11 @@ internal sealed class JsonPathParser
 
         // '.'
         position++;
+
         if (!AtEnd && Current == '.')
         {
             position++;
+
             if (AtEnd)
             {
                 throw Error("a descendant segment needs a selector");
@@ -106,6 +111,7 @@ internal sealed class JsonPathParser
     private string ParseMemberNameShorthand()
     {
         var start = position;
+
         if (AtEnd || !IsNameFirst(position, out var width))
         {
             throw Error("a member name must follow '.'");
@@ -153,9 +159,11 @@ internal sealed class JsonPathParser
         var selectors = new List<JsonPathSelector>();
         SkipBlanks();
         selectors.Add(ParseSelector());
+
         while (true)
         {
             SkipBlanks();
+
             if (AtEnd)
             {
                 throw Error("']' expected");
@@ -203,12 +211,14 @@ internal sealed class JsonPathParser
 
         // An index or a slice
         long? start = null;
+
         if (Current == '-' || Current.IsAsciiDigit())
         {
             start = ParseInteger();
         }
 
         SkipBlanks();
+
         if (AtEnd || Current != ':')
         {
             if (start is null)
@@ -222,6 +232,7 @@ internal sealed class JsonPathParser
         position++;
         SkipBlanks();
         long? end = null;
+
         if (!AtEnd && (Current == '-' || Current.IsAsciiDigit()))
         {
             end = ParseInteger();
@@ -229,10 +240,12 @@ internal sealed class JsonPathParser
         }
 
         long? step = null;
+
         if (!AtEnd && Current == ':')
         {
             position++;
             SkipBlanks();
+
             if (!AtEnd && (Current == '-' || Current.IsAsciiDigit()))
             {
                 step = ParseInteger();
@@ -246,6 +259,7 @@ internal sealed class JsonPathParser
     private long ParseInteger()
     {
         var start = position;
+
         if (Current == '-')
         {
             position++;
@@ -259,6 +273,7 @@ internal sealed class JsonPathParser
         if (Current == '0')
         {
             position++;
+
             if (position - start > 1)
             {
                 throw Error("'-0' is no integer");
@@ -290,6 +305,7 @@ internal sealed class JsonPathParser
     private JsonPathExpression ParseOr(bool allowBare)
     {
         var left = ParseAnd(allowBare);
+
         while (TryOperator("||"))
         {
             left = new OrExpression(ToLogical(left), ToLogical(ParseAnd(allowBare: false)));
@@ -301,6 +317,7 @@ internal sealed class JsonPathParser
     private JsonPathExpression ParseAnd(bool allowBare)
     {
         var left = ParseBasic(allowBare);
+
         while (TryOperator("&&"))
         {
             left = new AndExpression(ToLogical(left), ToLogical(ParseBasic(allowBare: false)));
@@ -313,6 +330,7 @@ internal sealed class JsonPathParser
     {
         var start = position;
         SkipBlanks();
+
         if (string.CompareOrdinal(text, position, op, 0, op.Length) == 0)
         {
             position += op.Length;
@@ -336,6 +354,7 @@ internal sealed class JsonPathParser
         {
             position++;
             SkipBlanks();
+
             if (!AtEnd && Current == '(')
             {
                 return new NotExpression(ParseParenthesized());
@@ -381,6 +400,7 @@ internal sealed class JsonPathParser
         var inner = ToLogical(ParseOr(allowBare: false));
         depth--;
         SkipBlanks();
+
         if (AtEnd || Current != ')')
         {
             throw Error("')' expected");
@@ -490,12 +510,14 @@ internal sealed class JsonPathParser
     private JsonPathExpression ParseFunction()
     {
         var start = position;
+
         while (!AtEnd && IsFunctionNameChar(Current))
         {
             position++;
         }
 
         var name = text.Substring(start, position - start);
+
         if (AtEnd || Current != '(')
         {
             throw Error($"'(' expected after {name}");
@@ -504,10 +526,12 @@ internal sealed class JsonPathParser
         position++;
         SkipBlanks();
         var arguments = new List<JsonPathExpression>();
+
         if (!AtEnd && Current != ')')
         {
             arguments.Add(ParseOr(allowBare: true));
             SkipBlanks();
+
             while (!AtEnd && Current == ',')
             {
                 position++;
@@ -577,6 +601,7 @@ internal sealed class JsonPathParser
     private JsonNode ParseNumberLiteral()
     {
         var start = position;
+
         if (Current == '-')
         {
             position++;
@@ -590,6 +615,7 @@ internal sealed class JsonPathParser
         if (Current == '0')
         {
             position++;
+
             if (!AtEnd && Current.IsAsciiDigit())
             {
                 throw Error("a number has no leading zero");
@@ -612,6 +638,7 @@ internal sealed class JsonPathParser
         if (!AtEnd && Current is 'e' or 'E')
         {
             position++;
+
             if (!AtEnd && Current is '+' or '-')
             {
                 position++;
@@ -648,6 +675,7 @@ internal sealed class JsonPathParser
         var quote = Current;
         position++;
         var sb = new StringBuilder();
+
         while (true)
         {
             if (AtEnd)
@@ -657,6 +685,7 @@ internal sealed class JsonPathParser
 
             var c = Current;
             position++;
+
             if (c == quote)
             {
                 return sb.ToString();
@@ -703,6 +732,7 @@ internal sealed class JsonPathParser
 
         var c = Current;
         position++;
+
         switch (c)
         {
             case 'b': return "\b";
@@ -759,6 +789,7 @@ internal sealed class JsonPathParser
         }
 
         var value = 0;
+
         for (var i = 0; i < 4; i++)
         {
             var c = text[position + i];

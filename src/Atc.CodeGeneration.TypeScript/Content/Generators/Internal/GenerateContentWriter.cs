@@ -79,12 +79,14 @@ public class GenerateContentWriter
         }
 
         sb.Append(IndentSize, string.Empty);
+
         if (parameters.IsReadonly)
         {
             sb.Append("readonly ");
         }
 
         sb.Append(parameters.Name);
+
         if (parameters.IsOptional)
         {
             sb.Append('?');
@@ -165,6 +167,7 @@ public class GenerateContentWriter
         }
 
         sb.Append(IndentSize, string.Empty);
+
         if ((parameters.Modifiers & TypeScriptModifiers.Async) == TypeScriptModifiers.Async)
         {
             sb.Append("async ");
@@ -234,6 +237,7 @@ public class GenerateContentWriter
             if (hasShorthandParams || parameters.Parameters.Count > 2)
             {
                 sb.AppendLine();
+
                 for (var i = 0; i < parameters.Parameters.Count; i++)
                 {
                     var param = parameters.Parameters[i];
@@ -251,6 +255,7 @@ public class GenerateContentWriter
                     }
 
                     sb.Append(param.Name);
+
                     if (param.IsOptional)
                     {
                         sb.Append('?');
@@ -314,6 +319,7 @@ public class GenerateContentWriter
         {
             var param = parameters[i];
             sb.Append(param.Name);
+
             if (param.IsOptional && string.IsNullOrEmpty(param.DefaultValue))
             {
                 sb.Append('?');
@@ -341,6 +347,7 @@ public class GenerateContentWriter
         {
             var param = parameters[i];
             sb.Append(param.Name);
+
             if (param.IsOptional && string.IsNullOrEmpty(param.DefaultValue))
             {
                 sb.Append('?');

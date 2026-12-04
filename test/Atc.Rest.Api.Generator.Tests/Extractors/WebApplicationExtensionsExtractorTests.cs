@@ -216,6 +216,7 @@ public class WebApplicationExtensionsExtractorTests
         var use = MethodBody(result, "public static WebApplication UseTestApiMiddleware(");
         var hook = use.IndexOf("options.AfterErrorHandling?.Invoke(app);", StringComparison.Ordinal);
         Assert.True(hook >= 0, use);
+
         foreach (var before in new[] { "app.UseGlobalErrorHandler(", "app.UseStatusCodePages();" })
         {
             Assert.True(use.IndexOf(before, StringComparison.Ordinal) < hook, $"{before} after the hook:\n{use}");
@@ -247,6 +248,7 @@ public class WebApplicationExtensionsExtractorTests
         // Assert
         var handler = result.IndexOf(errorHandler, StringComparison.Ordinal);
         Assert.True(handler >= 0, result);
+
         foreach (var middleware in new[] { "app.UseStatusCodePages();", "app.UseAuthentication();", "app.UseRateLimiter();", "app.MapEndpoints();" })
         {
             var index = result.IndexOf(middleware, StringComparison.Ordinal);
@@ -324,6 +326,7 @@ public class WebApplicationExtensionsExtractorTests
 
         // One paragraph per item with a typed bullet: Visual Studio's tooltip renders a <list> as one run-on line
         Assert.DoesNotContain("<list", result, StringComparison.Ordinal);
+
         foreach (var item in new[] { "Global error handler", "Status code pages", "AfterErrorHandling", "Rate limiter", "Authentication and authorization" })
         {
             Assert.Contains(lines, line => line.Contains("/// <para>• ", StringComparison.Ordinal) && line.Contains(item, StringComparison.Ordinal) && line.TrimEnd().EndsWith("</para>", StringComparison.Ordinal));

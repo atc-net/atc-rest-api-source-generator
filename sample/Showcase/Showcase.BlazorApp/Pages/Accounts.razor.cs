@@ -23,6 +23,7 @@ public partial class Accounts
     private async Task LoadAccountsAsync()
     {
         isLoading = true;
+
         try
         {
             accounts = await Gateway.ListAccountsAsync(limit) ?? [];
@@ -47,6 +48,7 @@ public partial class Accounts
         }
 
         isLoading = true;
+
         try
         {
             var account = new Account(0, newAccountName, newAccountTag ?? string.Empty);
@@ -85,6 +87,7 @@ public partial class Accounts
         }
 
         isLoading = true;
+
         try
         {
             var updated = await Gateway.UpdateAccountByIdAsync(
@@ -129,6 +132,7 @@ public partial class Accounts
         }
 
         isLoading = true;
+
         try
         {
             await Gateway.DeleteAccountByIdAsync(id);

@@ -416,6 +416,7 @@ public static partial class OpenApiDocumentValidator
         IDictionary<string, IOpenApiExtension>? extensions)
     {
         var declared = new Dictionary<string, string>(StringComparer.Ordinal);
+
         if (extensions is null)
         {
             return declared;

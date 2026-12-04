@@ -124,6 +124,7 @@ public static class ReportService
         sb.AppendLine("# ATC REST API Generation Report");
         sb.AppendLine();
         sb.AppendLine(CultureInfo.InvariantCulture, $"**Generated:** {stats.GeneratedAt:O}");
+
         if (stats.Duration > TimeSpan.Zero)
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"**Duration:** {stats.Duration.TotalSeconds:F2}s");
@@ -142,6 +143,7 @@ public static class ReportService
         sb.AppendLine("|----------|-------|");
         sb.AppendLine(CultureInfo.InvariantCulture, $"| File | {stats.SpecificationName} |");
         sb.AppendLine(CultureInfo.InvariantCulture, $"| OpenAPI Version | {stats.OpenApiVersion} |");
+
         if (!string.IsNullOrEmpty(stats.ApiTitle))
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"| API Title | {stats.ApiTitle} |");
@@ -162,6 +164,7 @@ public static class ReportService
         sb.AppendLine("| Generator | Atc.Rest.Api.SourceGenerator |");
         sb.AppendLine(CultureInfo.InvariantCulture, $"| Version | {stats.GeneratorVersion} |");
         sb.AppendLine(CultureInfo.InvariantCulture, $"| Type | {stats.GeneratorType} |");
+
         if (!string.IsNullOrEmpty(stats.ProjectStructure))
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"| Project Structure | {stats.ProjectStructure} |");
@@ -207,6 +210,7 @@ public static class ReportService
         sb.AppendLine("## Validation Summary");
         sb.AppendLine();
         sb.AppendLine(CultureInfo.InvariantCulture, $"- **Errors:** {stats.ErrorCount}");
+
         if (stats.ErrorRuleIds.Count > 0)
         {
             foreach (var ruleId in stats.ErrorRuleIds)
@@ -216,6 +220,7 @@ public static class ReportService
         }
 
         sb.AppendLine(CultureInfo.InvariantCulture, $"- **Warnings:** {stats.WarningCount}");
+
         if (stats.WarningRuleIds.Count > 0)
         {
             foreach (var ruleId in stats.WarningRuleIds)
@@ -235,6 +240,7 @@ public static class ReportService
         {
             sb.AppendLine("## Projects Created");
             sb.AppendLine();
+
             foreach (var project in stats.ProjectsCreated)
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"- `{project}`");

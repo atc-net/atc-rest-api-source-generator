@@ -33,6 +33,7 @@ public partial class Users
     private async Task LoadUsersAsync()
     {
         isLoading = true;
+
         try
         {
             users = await Gateway.ListUsersAsync(
@@ -88,6 +89,7 @@ public partial class Users
         }
 
         isLoading = true;
+
         try
         {
             await Gateway.DeleteUserByIdAsync(id);

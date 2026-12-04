@@ -140,6 +140,7 @@ public sealed class TypeConflictRegistry
         }
 
         var namespaceSegments = new HashSet<string>(GeneratedNamespaceSegments, StringComparer.Ordinal);
+
         if (!string.IsNullOrEmpty(projectNamespace))
         {
             namespaceSegments.UnionWith(projectNamespace!.Split('.'));

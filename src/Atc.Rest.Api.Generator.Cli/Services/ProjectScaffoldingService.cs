@@ -351,6 +351,7 @@ public sealed class ProjectScaffoldingService
             if (run.ExitCode != 0)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]![/] atc-coding-rules-updater exited with code {run.ExitCode}");
+
                 if (!string.IsNullOrWhiteSpace(error))
                 {
                     AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[dim]{error.Trim()}[/]");
@@ -388,6 +389,7 @@ public sealed class ProjectScaffoldingService
     {
         // A path ending in a backslash would escape the closing quote of its argument
         var arguments = $"run -p \"{repoPath.TrimEnd('\\', '/')}\" --optionsPath \"{optionsPath.TrimEnd('\\', '/')}\" --verbose";
+
         if (includeNames)
         {
             arguments += $" --organizationName \"{organizationName}\" --repositoryName \"{repositoryName}\"";
@@ -704,6 +706,7 @@ public sealed class ProjectScaffoldingService
         sb.AppendLine();
 
         sb.AppendLine(2, "<ItemGroup>");
+
         foreach (var reference in projectReferences)
         {
             sb.AppendLine(4, $"<ProjectReference Include=\"{reference}\" />");

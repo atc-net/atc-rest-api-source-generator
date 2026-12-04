@@ -442,6 +442,7 @@ public sealed class NamespaceResolutionTests : IDisposable
                 if (markerPath is null)
                 {
                     var siblingMarkers = new List<string>();
+
                     foreach (var siblingDir in Directory.GetDirectories(parentDirectory))
                     {
                         if (siblingDir == markerDirectory)

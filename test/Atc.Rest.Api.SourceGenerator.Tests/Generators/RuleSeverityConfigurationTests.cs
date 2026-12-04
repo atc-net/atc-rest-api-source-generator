@@ -105,6 +105,7 @@ public class RuleSeverityConfigurationTests
         var diagnostics = Run($$"""{ "validateSpecificationStrategy": "Strict", "ruleSeverities": { "{{Generator.RuleIdentifiers.GetOperationIdPrefix}}": "{{severity}}" } }""");
 
         var reported = diagnostics.Where(d => d.Id == Generator.RuleIdentifiers.GetOperationIdPrefix).ToList();
+
         if (expected is null)
         {
             Assert.Empty(reported);

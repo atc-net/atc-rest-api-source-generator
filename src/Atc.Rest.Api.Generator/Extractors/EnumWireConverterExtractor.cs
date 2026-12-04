@@ -51,6 +51,7 @@ public static class EnumWireConverterExtractor
             : string.Join($"{Environment.NewLine}           || ", distinct.Select(e => $"typeToConvert == typeof({e.FullName})"));
 
         var createConverter = new StringBuilder();
+
         foreach (var e in distinct)
         {
             var converter = e.IsInteger

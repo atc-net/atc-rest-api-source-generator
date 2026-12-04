@@ -10,6 +10,11 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
 
+  <!-- Atc.CodeGeneration.CSharp.Tests is kept as it is: the blank-line-before-block rule (ATC231) does not apply to it -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Atc.CodeGeneration.CSharp.Tests'">
+    <NoWarn>$(NoWarn);ATC231</NoWarn>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Atc.Test" Version="3.1.1" />
     <PackageReference Include="NSubstitute.Analyzers.CSharp" Version="1.0.17" />

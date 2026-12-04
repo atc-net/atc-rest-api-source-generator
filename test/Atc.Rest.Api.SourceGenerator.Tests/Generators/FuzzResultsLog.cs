@@ -41,6 +41,7 @@ public sealed class FuzzResultsLog : IDisposable
     public void AddMarker(IEnumerable<string> crashes)
     {
         Interlocked.Increment(ref markers);
+
         foreach (var crash in crashes)
         {
             markerCrashes.Add(crash);
@@ -50,6 +51,7 @@ public sealed class FuzzResultsLog : IDisposable
     public void AddOverlay(IEnumerable<string> crashes)
     {
         Interlocked.Increment(ref overlays);
+
         foreach (var crash in crashes)
         {
             overlayCrashes.Add(crash);
@@ -101,6 +103,7 @@ public sealed class FuzzResultsLog : IDisposable
         if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject previous)
         {
             previous.Remove("generatedAt");
+
             if (JsonNode.DeepEquals(previous, data))
             {
                 return;
@@ -108,6 +111,7 @@ public sealed class FuzzResultsLog : IDisposable
         }
 
         var written = new JsonObject { ["generatedAt"] = DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture) };
+
         foreach (var (key, value) in data.ToList())
         {
             data.Remove(key);

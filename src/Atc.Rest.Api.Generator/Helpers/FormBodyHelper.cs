@@ -54,6 +54,7 @@ public static class FormBodyHelper
 
             builder.AppendLine($"if ({requestAccess}?.{propertyName} is {{ }} {variable})");
             builder.AppendLine("{");
+
             if (csharpType.StartsWith("List<", StringComparison.Ordinal))
             {
                 var itemType = csharpType.Substring("List<".Length, csharpType.Length - "List<".Length - 1);
@@ -522,6 +523,7 @@ public static class FormBodyHelper
                 // The model's fields as a URL-encoded body of it has them, at this part's indent
                 var fieldStatements = new StringBuilder();
                 AppendUrlEncodedFields(fieldStatements, model, value, fields);
+
                 foreach (var line in fieldStatements.ToString().TrimEnd().Split('\n'))
                 {
                     var text = line.TrimEnd('\r');

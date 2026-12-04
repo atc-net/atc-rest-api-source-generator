@@ -23,9 +23,11 @@ public sealed class ImportPricesHandler : IImportPricesHandler
         var symbols = new List<string>();
         var lowest = double.MaxValue;
         var highest = double.MinValue;
+
         await foreach (var tick in parameters.Request.WithCancellation(cancellationToken))
         {
             count++;
+
             if (!symbols.Contains(tick.Symbol, StringComparer.Ordinal))
             {
                 symbols.Add(tick.Symbol);

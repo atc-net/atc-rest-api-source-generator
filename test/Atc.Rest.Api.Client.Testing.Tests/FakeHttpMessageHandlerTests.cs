@@ -74,6 +74,7 @@ public sealed class FakeHttpMessageHandlerTests
         using var client = handler.CreateClient();
 
         var statuses = new List<HttpStatusCode>();
+
         for (var i = 0; i < 3; i++)
         {
             using var response = await client.GetAsync(new Uri("/x", UriKind.Relative), TestContext.Current.CancellationToken);

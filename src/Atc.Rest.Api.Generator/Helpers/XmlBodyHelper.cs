@@ -346,6 +346,7 @@ public static class XmlBodyHelper
         }
 
         var xmlMediaTypes = bodies.SelectMany(b => b.AlternativeMediaTypes ?? [b.MediaType]).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
         if (bodies.Any(b => b.IsAlternative))
         {
             return preferXml
@@ -418,6 +419,7 @@ public static class XmlBodyHelper
         XmlBody body)
     {
         var model = typeName.TrimEnd('?');
+
         if (body.IsList)
         {
             var open = model.IndexOf('<');

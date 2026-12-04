@@ -317,6 +317,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectGuardMatrixAsync();
+
         if (Environment.GetEnvironmentVariable("GUARD_E2E_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -354,6 +355,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var matrix = await CollectGuardMatrixAsync(openApi31: true);
         Assert.Equal("3.1.0", (string?)matrix["openApi"]);
+
         if (Environment.GetEnvironmentVariable("GUARD_E2E_31_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -715,6 +717,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var problems = new List<string>();
         var observed = calls.Select(c => c!.AsObject()).ToList();
         var summary = string.Join(", ", observed.Select(c => $"{(int?)c["status"]}{((string?)c["retryAfter"] is { } ra ? " RA=" + ra : string.Empty)}"));
+
         if (observed.Count != guardCase.Statuses.Length || !observed.Select(c => (int?)c["status"] ?? 0).SequenceEqual(guardCase.Statuses))
         {
             problems.Add($"statuses [{string.Join(", ", observed.Select(c => (int?)c["status"]))}], expected [{string.Join(", ", guardCase.Statuses)}]");
@@ -727,6 +730,7 @@ public partial class ErrorResponseBodyRuntimeTests
             var status = guardCase.Statuses[i];
             var isTs = client.Id.StartsWith("ts-", StringComparison.Ordinal);
             var isThrow = client.Id.EndsWith("Throw", StringComparison.Ordinal);
+
             if (isTs)
             {
                 var expectedArm = status switch { 200 => "ok", 401 => "unauthorized", 403 => "forbidden", 429 => "tooManyRequests", _ => "?" };
@@ -755,6 +759,7 @@ public partial class ErrorResponseBodyRuntimeTests
             else
             {
                 var accessor = (string?)call["accessor"] ?? "(none)";
+
                 if (status < 400)
                 {
                     if ((bool?)call["success"] != true || (!client.Typed && !accessor.StartsWith("OkContent => Thing ", StringComparison.Ordinal)))
@@ -868,6 +873,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 var original = context.Response.Body;
                 using var buffer = new MemoryStream();
                 context.Response.Body = buffer;
+
                 try
                 {
                     await next(context);
@@ -879,6 +885,7 @@ public partial class ErrorResponseBodyRuntimeTests
                     buffer.Position = 0;
                     await buffer.CopyToAsync(original, context.RequestAborted);
                     context.Response.Body = original;
+
                     if (context.Request.Headers.TryGetValue("X-Probe", out var probe))
                     {
                         log.Enqueue((probe.ToString(), new GuardLogEntry(
@@ -897,6 +904,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 .AddScheme<AuthenticationSchemeOptions, GuardApiKeyHandler>("api_key", _ => { }));
 
         var rows = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+
         foreach (var client in GuardClients.Where(c => c.Marker.Length > 0))
         {
             var sources = Generate(new ApiClientGenerator(), ".atc-rest-api-client", client.Marker, includeMinimalApi: false, Spec(GuardYaml));
@@ -916,9 +924,11 @@ public partial class ErrorResponseBodyRuntimeTests
         var typeScript = RunGuardTypeScriptClients(host.BaseAddress, cases);
 
         var casesArray = new JsonArray();
+
         foreach (var guardCase in cases)
         {
             var clients = new JsonObject();
+
             foreach (var client in GuardClients)
             {
                 var tsRecord = client.Id.StartsWith("ts-", StringComparison.Ordinal) ? typeScript[client.Id].GetValueOrDefault(guardCase.Name) : null;
@@ -973,12 +983,14 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-guard-e2e", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             var yamlPath = Path.Combine(work, "ErrorBodies.yaml");
             File.WriteAllText(yamlPath, Spec(GuardYaml));
 
             var cli = FindCliExecutable();
+
             foreach (var client in (string[])["Fetch", "Axios"])
             {
                 var output = Path.Combine(work, client.ToLowerInvariant());
@@ -993,6 +1005,7 @@ public partial class ErrorResponseBodyRuntimeTests
             NodeWorkspace.Link(work);
 
             var result = new Dictionary<string, Dictionary<string, JsonObject>>(StringComparer.Ordinal);
+
             foreach (var client in (string[])["fetch", "axios"])
             {
                 File.WriteAllText(Path.Combine(work, "cases.json"), new JsonObject { ["baseUrl"] = baseAddress.ToString().TrimEnd('/'), ["cases"] = GuardCasesJson(cases, "ts-" + client) }.ToJsonString());
@@ -1040,6 +1053,7 @@ public partial class ErrorResponseBodyRuntimeTests
             }
 
             var claims = new List<Claim>();
+
             foreach (var part in header["Bearer ".Length..].Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
                 var separator = part.IndexOf('=', StringComparison.Ordinal);

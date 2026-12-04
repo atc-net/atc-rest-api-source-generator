@@ -72,6 +72,7 @@ public sealed class MigrateExecuteCommandSettings : CommandSettings
         var error = MigrationPathResolver.Resolve(ref specificationPath, LegacySpecificationPath, ref solutionPath, PathNotes);
         SolutionPath = solutionPath;
         SpecificationPath = specificationPath;
+
         if (error is not null)
         {
             return ValidationResult.Error(error);

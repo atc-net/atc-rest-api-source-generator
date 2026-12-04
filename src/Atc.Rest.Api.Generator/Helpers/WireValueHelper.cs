@@ -91,6 +91,7 @@ public static class WireValueHelper
         }
 
         string? format;
+
         if (actualSchema.IsOfType(JsonSchemaType.String))
         {
             format = actualSchema.Format?.ToLowerInvariant() switch

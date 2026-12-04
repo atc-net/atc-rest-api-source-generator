@@ -159,6 +159,7 @@ public class StringBuilderExtensionsTests
     private static int CountNewlines(string value)
     {
         var count = 0;
+
         foreach (var ch in value)
         {
             if (ch == '\n')

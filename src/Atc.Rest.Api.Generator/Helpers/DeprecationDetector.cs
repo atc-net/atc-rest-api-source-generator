@@ -69,6 +69,7 @@ public static class DeprecationDetector
         }
 
         var filtered = new OpenApiPaths();
+
         foreach (var path in paths)
         {
             if (path.Value is not OpenApiPathItem { Operations: { } operations } pathItem ||

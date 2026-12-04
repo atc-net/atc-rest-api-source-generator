@@ -18,6 +18,7 @@ public sealed class ConfigurationSchemaTests
     public static TheoryData<string> MarkerFiles()
     {
         var data = new TheoryData<string>();
+
         foreach (var file in new[] { "sample", Path.Combine("test", "Scenarios") }
                      .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Root, folder), ".atc-rest-api-*", SearchOption.AllDirectories))
                      .Where(file => SchemaFileOf(file) is not null &&
@@ -133,6 +134,7 @@ public sealed class ConfigurationSchemaTests
         }
 
         var spellings = values.Spellings.Select(s => (JsonNode?)JsonValue.Create(s)).ToList();
+
         if (values.AcceptsBooleans)
         {
             spellings.Add(JsonValue.Create(true));
@@ -147,6 +149,7 @@ public sealed class ConfigurationSchemaTests
         object value)
     {
         var options = new JsonSerializerOptions(JsonHelper.ConfigOptions);
+
         if (setting.GetCustomAttribute<JsonConverterAttribute>()?.ConverterType is { } converterType)
         {
             options.Converters.Add((JsonConverter)Activator.CreateInstance(converterType)!);

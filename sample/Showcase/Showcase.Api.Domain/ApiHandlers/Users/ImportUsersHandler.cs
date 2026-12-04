@@ -21,6 +21,7 @@ public sealed class ImportUsersHandler : IImportUsersHandler
         ArgumentNullException.ThrowIfNull(parameters);
 
         var users = new List<User>();
+
         foreach (var request in parameters.Request)
         {
             users.Add(await CreateUserHandler.CreateOrGetAsync(repository, request));

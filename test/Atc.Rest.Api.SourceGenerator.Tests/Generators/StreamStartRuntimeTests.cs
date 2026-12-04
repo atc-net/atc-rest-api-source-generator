@@ -166,6 +166,7 @@ public class StreamStartRuntimeTests
             // Headers within twenty seconds (room for a busy runner), where the first item takes a minute
             using var headersTimeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
             headersTimeout.CancelAfter(TimeSpan.FromSeconds(20));
+
             try
             {
                 using var response = await client.GetAsync(new Uri(path, UriKind.Relative), HttpCompletionOption.ResponseHeadersRead, headersTimeout.Token);

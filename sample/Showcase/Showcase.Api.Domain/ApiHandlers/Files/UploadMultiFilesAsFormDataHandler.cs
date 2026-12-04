@@ -19,6 +19,7 @@ public sealed class UploadMultiFilesAsFormDataHandler : IUploadMultiFilesAsFormD
         CancellationToken cancellationToken = default)
     {
         using var activity = ActivitySource.StartActivity("UploadMultiFilesAsFormData");
+
         if (parameters.File is null || parameters.File.Count == 0)
         {
             return UploadMultiFilesAsFormDataResult.Ok();

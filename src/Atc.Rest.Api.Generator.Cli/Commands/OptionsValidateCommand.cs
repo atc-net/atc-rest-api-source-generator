@@ -45,6 +45,7 @@ public sealed class OptionsValidateCommand : Command<OptionsCommandSettings>
                 if (result.Errors.Count > 0)
                 {
                     AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]✗[/] Validation failed with {result.Errors.Count} error(s):");
+
                     foreach (var error in result.Errors)
                     {
                         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]{error}[/]");
@@ -56,6 +57,7 @@ public sealed class OptionsValidateCommand : Command<OptionsCommandSettings>
                 if (result.Warnings.Count > 0)
                 {
                     AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]![/] Validation passed with {result.Warnings.Count} warning(s):");
+
                     foreach (var warning in result.Warnings)
                     {
                         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]{warning}[/]");

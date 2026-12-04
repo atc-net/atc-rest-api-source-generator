@@ -51,6 +51,7 @@ public static class ServerUrlHelper
         }
 
         var resolved = serverUrl;
+
         foreach (var kvp in variables)
         {
             var placeholder = $"{{{kvp.Key}}}";

@@ -45,6 +45,7 @@ public static class OpenApiSchemaExtensions
         }
 
         var sb = new System.Text.StringBuilder(schemaName.Length + 1);
+
         if (char.IsDigit(schemaName[0]))
         {
             sb.Append('_');
@@ -372,12 +373,14 @@ public static class OpenApiSchemaExtensions
         public List<string> GetOneOfReferenceIds()
         {
             var result = new List<string>();
+
             if (schema is not OpenApiSchema openApiSchema)
             {
                 return result;
             }
 
             Collect(openApiSchema.OneOf);
+
             if (result.Count == 0)
             {
                 Collect(openApiSchema.AnyOf);
@@ -929,6 +932,7 @@ public static class OpenApiSchemaExtensions
 
             var schemaType = actualSchema.Type ?? JsonSchemaType.Null;
             attributes.AddRange(RangeAttributes(actualSchema, schemaType));
+
             if (schemaType.HasFlag(JsonSchemaType.String))
             {
                 attributes.AddRange(StringAttributes(actualSchema));
@@ -1246,6 +1250,7 @@ public static class OpenApiSchemaExtensions
 
             // Convert to dictionary, extracting just the schema name from the schema reference
             var result = new Dictionary<string, string>(StringComparer.Ordinal);
+
             foreach (var kvp in mapping)
             {
                 // kvp.Value is OpenApiSchemaReference - extract the reference ID
@@ -1337,6 +1342,7 @@ public static class OpenApiSchemaExtensions
 
             // The string properties of each variant (a pinned const without a type is a string too)
             var variants = new List<OpenApiSchema>();
+
             foreach (var variantName in variantNames)
             {
                 if (document.Components?.Schemas is not null &&
@@ -1362,6 +1368,7 @@ public static class OpenApiSchemaExtensions
 
             // Find common properties across all variants
             var commonProps = StringProperties(variants[0]);
+
             foreach (var variant in variants.Skip(1))
             {
                 commonProps.IntersectWith(StringProperties(variant));
@@ -1781,6 +1788,7 @@ public static class OpenApiSchemaExtensions
             var result = new List<TupleItemInfo>();
 
             var index = 0;
+
             foreach (var item in jsonArray)
             {
                 if (item is JsonObject schemaObj)
@@ -1988,6 +1996,7 @@ public static class OpenApiSchemaExtensions
             var (maximum, maximumIsExclusive) = Bound(actualSchema.Maximum, actualSchema.ExclusiveMaximum);
             var flags = (minimumIsExclusive ? ", MinimumIsExclusive = true" : string.Empty) +
                         (maximumIsExclusive ? ", MaximumIsExclusive = true" : string.Empty);
+
             if (schemaType.HasFlag(JsonSchemaType.Integer))
             {
                 // A bound may be written as a decimal or in exponent form (minimum: 1.0, maximum: 1e3):

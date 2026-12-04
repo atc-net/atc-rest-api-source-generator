@@ -37,6 +37,7 @@ public class ProblemDetailsHostWiringRuntimeTests
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
+
         if (addProblemDetails)
         {
             builder.Services.AddProblemDetails();
@@ -44,6 +45,7 @@ public class ProblemDetailsHostWiringRuntimeTests
 
         var app = builder.Build();
         app.Urls.Add("http://127.0.0.1:0");
+
         if (useStatusCodePages)
         {
             app.UseStatusCodePages();
@@ -57,6 +59,7 @@ public class ProblemDetailsHostWiringRuntimeTests
         app.MapGet("/problem-422", () => TypedResults.Problem("reason is not allowed", statusCode: 422));
 
         await app.StartAsync(TestContext.Current.CancellationToken);
+
         try
         {
             using var client = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
@@ -78,6 +81,7 @@ public class ProblemDetailsHostWiringRuntimeTests
             foreach (var (name, method, requestPath, requestBody) in cases)
             {
                 using var request = new HttpRequestMessage(new HttpMethod(method), requestPath);
+
                 if (requestBody is not null)
                 {
                     request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");

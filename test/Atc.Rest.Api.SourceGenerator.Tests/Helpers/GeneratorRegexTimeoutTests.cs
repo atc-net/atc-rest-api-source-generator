@@ -30,11 +30,13 @@ public sealed class GeneratorRegexTimeoutTests
         var assembly = Assembly.Load(new AssemblyName(assemblyName));
 
         var limited = new List<string>();
+
         foreach (var type in assembly.GetTypes().Where(t => !t.ContainsGenericParameters))
         {
             foreach (var field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
             {
                 var name = $"{type.FullName}.{field.Name}";
+
                 foreach (var (key, regex) in RegexesOf(field))
                 {
                     if (regex.MatchTimeout != Regex.InfiniteMatchTimeout &&
@@ -57,6 +59,7 @@ public sealed class GeneratorRegexTimeoutTests
         // A file the size of a large generated one, naming a List only at its end
         var body = new StringBuilder();
         body.Append("namespace Sample;\n\npublic static class Big\n{\n");
+
         for (var i = 0; i < 20_000; i++)
         {
             body.Append("    public static int Value").Append(i).Append(" => ").Append(i).Append(";\n");

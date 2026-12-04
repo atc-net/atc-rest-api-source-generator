@@ -83,6 +83,7 @@ public static partial class HttpClientExtractor
             // Offered as JSON and XML: the model read by the response's Content-Type
             builder.AppendLine("if (response.IsSuccessStatusCode && XmlModelSupport.IsXmlMediaType(response.Content.Headers.ContentType?.MediaType))");
             builder.AppendLine("{");
+
             if (resultStyle == TypedClientResultStyleType.Result)
             {
                 builder.AppendLine(4, "var xmlBytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);");
@@ -144,6 +145,7 @@ public static partial class HttpClientExtractor
             // declares none, an empty answer is not the model it declares: a JsonException that says so, not a null
             // through the non-nullable return type
             builder.AppendLine("var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);");
+
             if (emptyBodyIsNull)
             {
                 AppendStatement(builder, $"return json.Length == 0 ? default! : JsonSerializer.Deserialize(json, jsonSerializerOptions.TypeInfo<{returnType}>())!;", isLastStatement);
@@ -213,12 +215,14 @@ public static partial class HttpClientExtractor
 
         // The Throw style has checked the status already
         var modelBody = model.ToString();
+
         if (resultStyle != TypedClientResultStyleType.Result)
         {
             modelBody = modelBody.Replace("await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);" + Environment.NewLine, string.Empty);
         }
 
         builder.AppendLine("{");
+
         foreach (var line in modelBody.Split('\n'))
         {
             var text = line.TrimEnd('\r');

@@ -28,6 +28,7 @@ internal static class OverlayFileHelper
     {
         var specifications = ImmutableArray.CreateBuilder<YamlFileInfo>();
         var overlays = ImmutableArray.CreateBuilder<YamlFileInfo>();
+
         foreach (var file in files)
         {
             if (OverlayDocumentReader.IsOverlay(file.Content))
@@ -100,6 +101,7 @@ internal static class OverlayFileHelper
         foreach (var marker in markers)
         {
             List<string>? listed = null;
+
             try
             {
                 // Read as the generators read a marker: the setting's name in any casing, the last one when it is there

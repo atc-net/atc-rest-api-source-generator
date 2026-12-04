@@ -67,6 +67,7 @@ internal static class RetrySettingValidator
 
         var hasPolicy = seen.Count > 0;
         Report(document.Extensions, read.Contains(document), "the document", timeoutRead: false);
+
         foreach (var (path, pathItem) in paths)
         {
             // A not-retried operation without a timeout of its own keeps its path's (when the path names no policy)

@@ -59,6 +59,7 @@ public static class TypeScriptApiResultExtractor
         sb.Append("  | { status: 'clientError'; error: ApiError; response: ").Append(responseType).AppendLine(" }");
         sb.Append("  | { status: 'serverError'; error: ApiError; response: ").Append(responseType).AppendLine(" }");
         sb.Append("  | { status: 'parseError'; error: Error; response: ").Append(responseType);
+
         if (zodRuntimeValidate)
         {
             sb.AppendLine(" }");

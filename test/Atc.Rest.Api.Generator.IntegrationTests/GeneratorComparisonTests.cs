@@ -75,6 +75,7 @@ public class GeneratorComparisonTests
         if (missing.Count > 0)
         {
             sb.AppendLine("Missing files:");
+
             foreach (var file in missing)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"  [-] {file}");
@@ -85,6 +86,7 @@ public class GeneratorComparisonTests
         if (extra.Count > 0)
         {
             sb.AppendLine("Extra files:");
+
             foreach (var file in extra)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"  [+] {file}");
@@ -148,6 +150,7 @@ public class GeneratorComparisonTests
         if (missingFolders.Count > 0)
         {
             sb.AppendLine("Missing folders:");
+
             foreach (var folder in missingFolders)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"  [-] {folder}");
@@ -158,6 +161,7 @@ public class GeneratorComparisonTests
         if (extraFolders.Count > 0)
         {
             sb.AppendLine("Extra folders:");
+
             foreach (var folder in extraFolders)
             {
                 sb.Append(CultureInfo.InvariantCulture, $"  [+] {folder}");

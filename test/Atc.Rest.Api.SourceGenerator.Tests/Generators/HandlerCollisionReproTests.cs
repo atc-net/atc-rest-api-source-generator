@@ -124,6 +124,7 @@ public class HandlerCollisionReproTests
     {
         var tempDir = Path.Combine(Path.GetTempPath(), "atc-handler-repro", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
+
         try
         {
             var trees = handlerSources

@@ -31,6 +31,7 @@ public static class SchemaNameNormalizer
 
         var usedNames = new HashSet<string>(schemas.Keys, StringComparer.Ordinal);
         var renames = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var name in schemas.Keys)
         {
             var sanitized = OpenApiSchemaExtensions.SanitizeSchemaName(name);
@@ -41,6 +42,7 @@ public static class SchemaNameNormalizer
 
             var uniqueName = sanitized;
             var suffix = 1;
+
             while (!usedNames.Add(uniqueName))
             {
                 suffix++;
@@ -82,10 +84,12 @@ public static class SchemaNameNormalizer
         var reserved = new HashSet<string>(reservedNames, StringComparer.Ordinal);
         var usedNames = new HashSet<string>(schemas.Keys, StringComparer.Ordinal);
         var renames = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var name in schemas.Keys.Where(reserved.Contains))
         {
             var uniqueName = name + suffix;
             var counter = 1;
+
             while (!usedNames.Add(uniqueName) || reserved.Contains(uniqueName))
             {
                 counter++;
@@ -116,6 +120,7 @@ public static class SchemaNameNormalizer
         // The schema keys, in their original order
         var entries = schemasNode.ToList();
         schemasNode.Clear();
+
         foreach (var entry in entries)
         {
             schemasNode[renames.TryGetValue(entry.Key, out var renamed) ? renamed : entry.Key] = entry.Value;

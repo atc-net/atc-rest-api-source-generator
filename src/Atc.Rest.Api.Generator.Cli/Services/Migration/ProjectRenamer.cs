@@ -98,6 +98,7 @@ internal static class ProjectRenamer
             // The folder first: it is the step something else can block (an open file in it), and a folder that did
             // not move leaves the project exactly as it was - not half renamed
             var moveDirectory = !projectDirectory.Equals(newDirectory, StringComparison.OrdinalIgnoreCase);
+
             try
             {
                 if (moveDirectory)
@@ -113,6 +114,7 @@ internal static class ProjectRenamer
 
             var movedDirectory = moveDirectory ? newDirectory : projectDirectory;
             var movedCsprojPath = Path.Combine(movedDirectory, $"{oldName}.csproj");
+
             try
             {
                 if (File.Exists(movedCsprojPath))

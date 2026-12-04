@@ -11,6 +11,7 @@ public sealed class TypedClientWithoutAtcRestClientTests
     public static TheoryData<string> Scenarios()
     {
         var data = new TheoryData<string>();
+
         foreach (var directory in new DirectoryInfo(GeneratorSnapshotHarness.GetScenariosRoot()).GetDirectories().OrderBy(d => d.Name, StringComparer.Ordinal))
         {
             if (File.Exists(Path.Combine(directory.FullName, directory.Name + ".yaml")) &&
@@ -46,6 +47,7 @@ public sealed class TypedClientWithoutAtcRestClientTests
             File.ReadAllText(Path.Combine(scenarioFolder, ".atc-rest-api-client")).Contains("\"Result\"", StringComparison.Ordinal);
         var reported = diagnostics.Where(d => d.Id == "ATC_API_DEP014").ToList();
         Assert.Equal(needsPackage, reported.Count > 0);
+
         if (needsPackage)
         {
             Assert.Contains("Atc.Rest.Client", reported[0].GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);

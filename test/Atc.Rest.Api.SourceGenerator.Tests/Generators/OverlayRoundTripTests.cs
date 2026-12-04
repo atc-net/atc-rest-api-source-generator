@@ -34,6 +34,7 @@ public sealed class OverlayRoundTripTests
         Assert.NotEmpty(without.Sources);
         Assert.Contains(with.Diagnostics, d => d.Id == "ATC_API_GEN017");
         Assert.Equal(without.Sources.Select(s => s.HintName), with.Sources.Select(s => s.HintName), StringComparer.Ordinal);
+
         foreach (var (hintName, source) in without.Sources)
         {
             Assert.True(

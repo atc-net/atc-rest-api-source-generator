@@ -56,6 +56,7 @@ internal static class CompilationVerificationHarness
     {
         var yamlPath = GetScenarioPath(scenarioName, yamlFileName);
         var yamlContent = File.ReadAllText(yamlPath);
+
         if (yamlTransform is not null)
         {
             yamlContent = yamlTransform(yamlContent.Replace("\r\n", "\n", StringComparison.Ordinal));
@@ -66,6 +67,7 @@ internal static class CompilationVerificationHarness
             masterFolder,
             markerFileName);
         var markerContent = File.Exists(markerPath) ? File.ReadAllText(markerPath) : defaultMarkerContent ?? "{}";
+
         if (markerTransform is not null)
         {
             markerContent = markerTransform(markerContent);
@@ -371,6 +373,7 @@ internal static class CompilationVerificationHarness
         }
 
         var source = new StringBuilder();
+
         foreach (var ns in namespaces)
         {
             foreach (var root in FrameworkRootNamespaces)

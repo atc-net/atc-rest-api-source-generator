@@ -146,6 +146,7 @@ public static class ResilienceDependencyInjectionExtractor
         builder.AppendLine(4, "private static bool IsKnownPolicy(string policyName)");
         builder.AppendLine(8, "=> policyName switch");
         builder.AppendLine(8, "{");
+
         foreach (var policyKvp in sortedPolicies)
         {
             builder.AppendLine(12, $"ResiliencePolicies.{ResiliencePoliciesExtractor.GenerateConstantName(policyKvp.Key)} => true,");
@@ -162,6 +163,7 @@ public static class ResilienceDependencyInjectionExtractor
         builder.AppendLine(8, "var (policyName, retry, timeoutSeconds) = ApiResilienceRequest.ParsePipelineKey(pipelineKey);");
         builder.AppendLine(8, "switch (policyName)");
         builder.AppendLine(8, "{");
+
         foreach (var policyKvp in sortedPolicies)
         {
             var constantName = ResiliencePoliciesExtractor.GenerateConstantName(policyKvp.Key);
@@ -235,6 +237,7 @@ public static class ResilienceDependencyInjectionExtractor
         builder.AppendLine(16, "ShouldHandle = new PredicateBuilder<HttpResponseMessage>()");
         builder.AppendLine(20, ".HandleResult(response => (response.StatusCode >= HttpStatusCode.InternalServerError ||");
         builder.AppendLine(47, config.Handle429 ? "response.StatusCode == HttpStatusCode.RequestTimeout ||" : "response.StatusCode == HttpStatusCode.RequestTimeout) &&");
+
         if (config.Handle429)
         {
             builder.AppendLine(47, "response.StatusCode == HttpStatusCode.TooManyRequests) &&");

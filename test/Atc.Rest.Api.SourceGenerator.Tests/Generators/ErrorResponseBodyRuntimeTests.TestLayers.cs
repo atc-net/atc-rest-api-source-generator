@@ -22,6 +22,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
         // Every test class of the run, with its project's short name and its layer
         var shortProject = FeatureLayerMap.Projects.ToDictionary(p => p.Value, p => p.Key, StringComparer.Ordinal);
         var classes = new List<(string Project, string Area, JsonObject Node)>();
+
         foreach (var suite in matrix["testSuites"]?["suites"]?.AsArray() ?? [])
         {
             var project = shortProject.GetValueOrDefault((string?)suite!["project"] ?? string.Empty);
@@ -62,6 +63,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
         var emptyMatrixSelectors = new List<string>();
 
         var areas = new JsonArray();
+
         foreach (var area in FeatureLayerMap.Areas)
         {
             var layers = TestLayers.ToDictionary(l => l.Key, _ => (Tests: 0, Failed: 0, Items: new JsonArray()), StringComparer.Ordinal);
@@ -80,6 +82,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
 
             // Test classes, each in the layer of its project and area
             var notInRun = new JsonArray();
+
             foreach (var selector in area.Classes)
             {
                 var (project, glob) = FeatureLayerMap.Split(selector);

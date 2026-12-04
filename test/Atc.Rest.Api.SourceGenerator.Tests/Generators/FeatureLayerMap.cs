@@ -304,6 +304,7 @@ internal static class FeatureLayerMap
         }
 
         var position = parts[0].Length;
+
         for (var i = 1; i < parts.Length - 1; i++)
         {
             var found = className.IndexOf(parts[i], position, StringComparison.Ordinal);

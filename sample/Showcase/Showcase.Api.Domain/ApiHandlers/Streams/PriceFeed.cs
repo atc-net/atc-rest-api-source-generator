@@ -19,6 +19,7 @@ public static class PriceFeed
         long firstSequence = 1)
     {
         var prices = new Dictionary<string, double>(StringComparer.Ordinal);
+
         foreach (var symbol in Symbols)
         {
             prices[symbol] = 100;

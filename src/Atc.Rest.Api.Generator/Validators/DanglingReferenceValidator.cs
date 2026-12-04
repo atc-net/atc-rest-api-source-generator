@@ -16,6 +16,7 @@ internal static class DanglingReferenceValidator
         string sourceFilePath)
     {
         var walk = new Walk(sourceFilePath);
+
         foreach (var path in document.Paths ?? [])
         {
             walk.PathItem(path.Value, $"paths/{path.Key}");
@@ -112,6 +113,7 @@ internal static class DanglingReferenceValidator
             }
 
             Parameters(item.Parameters, path);
+
             foreach (var operation in item.Operations ?? [])
             {
                 Operation(operation.Value, $"{path}/{operation.Key.Method.ToLowerInvariant()}");
@@ -141,6 +143,7 @@ internal static class DanglingReferenceValidator
                     Schemas(concrete.AllOf, $"{path}/allOf");
                     Schemas(concrete.OneOf, $"{path}/oneOf");
                     Schemas(concrete.AnyOf, $"{path}/anyOf");
+
                     foreach (var property in concrete.Properties ?? new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal))
                     {
                         Schema(property.Value, $"{path}/properties/{property.Key}");
@@ -261,6 +264,7 @@ internal static class DanglingReferenceValidator
 
             Parameters(operation.Parameters, path);
             RequestBody(operation.RequestBody, $"{path}/requestBody");
+
             foreach (var response in operation.Responses ?? [])
             {
                 Response(response.Value, $"{path}/responses/{response.Key}");

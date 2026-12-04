@@ -125,6 +125,7 @@ public partial class LiveStreams : IDisposable
             }
 
             status = "Streaming…";
+
             await foreach (var tick in call.Response.Content.WithCancellation(cts.Token))
             {
                 if (tick is null)
@@ -171,6 +172,7 @@ public partial class LiveStreams : IDisposable
             quotes.TryGetValue(tick.Symbol, out var quote) ? quote.Ticks + 1 : 1);
 
         arrivals.Insert(0, new PriceArrival(elapsedMilliseconds, tick));
+
         if (arrivals.Count > MaxArrivals)
         {
             arrivals.RemoveAt(arrivals.Count - 1);
@@ -251,6 +253,7 @@ public partial class LiveStreams : IDisposable
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         string[] symbols = ["ATC", "MSFT", "NOVO", "MAERSK"];
+
         for (var i = 1; i <= 25; i++)
         {
             await Task.Delay(10, cancellationToken).ConfigureAwait(false);
@@ -263,6 +266,7 @@ public partial class LiveStreams : IDisposable
     {
         isImporting = true;
         importStatus = "Importing...";
+
         try
         {
             var result = await Gateway.ImportPricesAsync(PricesToImport(withAnInvalidPrice, CancellationToken.None), CancellationToken.None).ConfigureAwait(true);

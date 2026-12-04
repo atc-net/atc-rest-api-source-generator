@@ -53,6 +53,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
             .ToDictionary(g => g.Key, g => g.Select(x => x.Rule).OrderBy(r => r, StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
 
         var suites = new JsonArray();
+
         foreach (var (project, covers) in TestSuiteProjects)
         {
             var trx = Directory
@@ -122,12 +123,15 @@ public sealed partial class ErrorResponseBodyRuntimeTests
         }
 
         var areas = new JsonArray();
+
         foreach (var area in results.GroupBy(r => AreaOf(r.Test.Class), StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var classes = new JsonArray();
+
             foreach (var testClass in area.GroupBy(r => r.Test.Class, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
                 var classMethods = new JsonArray();
+
                 foreach (var method in testClass.GroupBy(r => r.Test.Name, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
                 {
                     classMethods.Add(Tally(method.Select(m => (m.Outcome, m.Milliseconds)), new JsonObject { ["name"] = method.Key }));
@@ -146,6 +150,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
                 if (FeatureLayerMap.PerScenarioClasses.Contains(shortName))
                 {
                     var perScenario = new JsonObject();
+
                     foreach (var scenario in testClass
                         .Select(m => (Scenario: ScenarioOf(m.Test.Case), m.Outcome, m.Milliseconds))
                         .Where(m => m.Scenario is not null)

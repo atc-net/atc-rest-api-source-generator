@@ -102,6 +102,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
                 // Step 2: Initialize repository structure (always)
                 ctx.Status("Initializing repository structure...");
+
                 if (!scaffoldingService.CreateDirectoryStructure(outputPath))
                 {
                     return 1;
@@ -116,6 +117,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
                 // Step 3: Generate contracts project (TwoProjects: the domain project, which holds the contracts too)
                 ctx.Status("Setting up contracts project...");
+
                 if (!GenerateContractsProject(ctx, specPath, contractsOutputPath, contractsProjectName, outputPath, serverConfig, sourceGeneratorVersion))
                 {
                     return 1;
@@ -131,6 +133,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
                 if (plan.HasSeparateDomain)
                 {
                     ctx.Status("Setting up domain project...");
+
                     if (!GenerateDomainProject(ctx, specPath, domainOutputPath, domainProjectName, contractsProjectName, contractsOutputPath, outputPath, domainConfig, sourceGeneratorVersion))
                     {
                         return 1;
@@ -143,6 +146,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
                 if (plan.HasSeparateDomain)
                 {
                     ctx.Status("Setting up API host project...");
+
                     if (!scaffoldingService.GenerateHostProject(
                         srcPath,
                         hostProjectName,
@@ -167,6 +171,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
                 if (plan.AspireProjectName is { } aspireProjectName)
                 {
                     ctx.Status("Setting up Aspire AppHost project...");
+
                     if (!scaffoldingService.GenerateAspireProject(
                         srcPath,
                         aspireProjectName,
@@ -189,6 +194,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
                 // Step 7: Generate solution file
                 ctx.Status("Creating solution file...");
+
                 if (!scaffoldingService.GenerateSolutionFile(outputPath, plan.BaseName, [.. plan.SourceProjects], [.. plan.TestProjects]))
                 {
                     return 1;
@@ -198,6 +204,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
                 if (!scaffoldingConfig.NoCodingRules)
                 {
                     ctx.Status("Adding coding rules files...");
+
                     if (!scaffoldingService.AddCodingRulesFiles(outputPath))
                     {
                         return 1;
@@ -520,6 +527,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
         // Create output directory if it doesn't exist
         ctx.Status("Creating contracts output directory...");
+
         try
         {
             if (!Directory.Exists(outputPath))
@@ -569,6 +577,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
         // Create or update marker file with server config
         ctx.Status("Creating contracts marker file...");
+
         if (!CreateOrUpdateContractsMarkerFile(outputPath, config))
         {
             return false;
@@ -576,6 +585,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
         // Create or update project file with relative paths
         ctx.Status("Creating contracts project file...");
+
         if (!CreateOrUpdateContractsProjectFile(outputPath, projectName, relativeSpecPaths, sourceGeneratorVersion))
         {
             return false;
@@ -603,6 +613,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
         // Create output directory if it doesn't exist
         ctx.Status("Creating domain output directory...");
+
         try
         {
             if (!Directory.Exists(outputPath))
@@ -652,6 +663,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
         // Create or update marker file with domain config
         ctx.Status("Creating domain marker file...");
+
         if (!CreateOrUpdateDomainMarkerFile(outputPath, config))
         {
             return false;
@@ -757,11 +769,13 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
         string projectDirectory)
     {
         var relativePaths = new List<string>();
+
         foreach (var overlay in overlays ?? [])
         {
             var source = Path.GetFullPath(overlay);
             var fileName = Path.GetFileName(source);
             var destination = Path.Combine(specBasePath, fileName);
+
             try
             {
                 if (!string.Equals(source, Path.GetFullPath(destination), StringComparison.OrdinalIgnoreCase))
@@ -1004,6 +1018,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
         sb.AppendLine(4, "<FrameworkReference Include=\"Microsoft.AspNetCore.App\" />");
         sb.AppendLine(2, "</ItemGroup>");
         sb.AppendLine();
+
         if (contractsReference is not null)
         {
             sb.AppendLine(2, "<ItemGroup>");

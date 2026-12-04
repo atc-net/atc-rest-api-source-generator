@@ -102,6 +102,7 @@ public sealed class ConsumerTypeNameClashTests
     public static TheoryData<string, string, string, string> Scenarios()
     {
         var data = new TheoryData<string, string, string, string>();
+
         foreach (var (name, host, rootNamespace) in new[]
                  {
                      ("global using", GlobalUsingOfALibrary, string.Empty),
@@ -187,9 +188,11 @@ public sealed class ConsumerTypeNameClashTests
 
         // Compiling is not enough: an alias or a type of an enclosing namespace is found first and binds silently
         var misbound = new List<string>();
+
         foreach (var tree in compilation.SyntaxTrees.Where(t => t.FilePath.EndsWith(".g.cs", StringComparison.Ordinal)))
         {
             var semanticModel = compilation.GetSemanticModel(tree);
+
             foreach (var name in tree.GetRoot(TestContext.Current.CancellationToken).DescendantNodes().OfType<SimpleNameSyntax>())
             {
                 if (name.Identifier.ValueText is "SearchFilter" or "Period" &&

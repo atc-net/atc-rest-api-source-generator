@@ -107,6 +107,7 @@ public sealed class MarkupEscapingTests : IDisposable
     public async Task SpecMerge_WithBracketsInPaths_Succeeds()
     {
         var basePath = Path.Combine(specDirectory, "MultiParts.yaml");
+
         foreach (var part in Directory.GetFiles(Path.Combine(CliTestHelper.GetScenariosPath(), "MultiParts"), "MultiParts*.yaml"))
         {
             File.Copy(part, Path.Combine(specDirectory, Path.GetFileName(part)));

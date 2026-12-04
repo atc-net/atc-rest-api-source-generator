@@ -66,6 +66,7 @@ public class ModelPropertyNameWireTests
         var constructor = type.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
         var arguments = constructor.GetParameters().Select(p => SampleValue(p.ParameterType)).ToArray();
         var instance = constructor.Invoke(arguments);
+
         foreach (var property in type.GetProperties().Where(p => p.CanWrite && p.GetSetMethod() is not null))
         {
             property.SetValue(instance, SampleValue(property.PropertyType));

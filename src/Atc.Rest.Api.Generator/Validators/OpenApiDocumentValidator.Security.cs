@@ -273,6 +273,7 @@ public static partial class OpenApiDocumentValidator
         }
 
         Check(document.Security, "the document");
+
         foreach (var path in document.Paths ?? [])
         {
             foreach (var operation in path.Value?.Operations ?? [])

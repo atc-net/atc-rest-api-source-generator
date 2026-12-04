@@ -330,6 +330,7 @@ public class StreamingWireFramingTests
         var items = (IAsyncEnumerable<JsonElement>)read.Invoke(null, [stream, new JsonSerializerOptions(), CancellationToken.None])!;
 
         var numbers = new List<int>();
+
         await foreach (var item in items)
         {
             numbers.Add(item.GetInt32());
@@ -763,6 +764,7 @@ public class StreamingWireFramingTests
         var currentProperty = enumeratorInterface.GetProperty("Current");
 
         var items = new List<T>();
+
         try
         {
             while (true)

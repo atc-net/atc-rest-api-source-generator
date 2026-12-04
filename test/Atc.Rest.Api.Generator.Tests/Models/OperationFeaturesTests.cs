@@ -58,6 +58,7 @@ public class OperationFeaturesTests
         string[] answeredByTheHost = ["400", "401", "403", "404", "429", "500", "504"];
 
         Assert.All(features.ImplicitErrorStatuses([], hasDefaultResponse: false), status => Assert.Contains(status, answeredByTheHost, StringComparer.Ordinal));
+
         for (var code = 100; code <= 599; code++)
         {
             var declared = code.ToString(System.Globalization.CultureInfo.InvariantCulture);

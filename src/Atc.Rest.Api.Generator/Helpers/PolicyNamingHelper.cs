@@ -30,6 +30,7 @@ public static class PolicyNamingHelper
         if (result.Length == 0)
         {
             result.Append("Policy");
+
             foreach (var c in policyName)
             {
                 result.Append('U').Append(((int)c).ToString("X4", System.Globalization.CultureInfo.InvariantCulture));

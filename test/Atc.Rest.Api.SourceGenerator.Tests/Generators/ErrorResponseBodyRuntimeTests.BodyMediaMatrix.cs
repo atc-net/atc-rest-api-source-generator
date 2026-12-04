@@ -710,9 +710,11 @@ public partial class ErrorResponseBodyRuntimeTests
     internal static List<BodyMediaCase> BodyMediaCases()
     {
         var cases = new List<BodyMediaCase>();
+
         foreach (var file in BodyMediaFiles.Where(f => f.Kind is not ("statement" or "document")))
         {
             var group = file.Kind == "pdf-stream" ? "download (x-return-stream)" : "download";
+
             foreach (var (id, label) in ((int, string)[])[(1, "bytes + file name"), (2, "stream, inline"), (404, "404 handler"), (500, "500 exception"), (502, "502 proxy HTML")])
             {
                 cases.Add(new BodyMediaCase($"{file.Kind} {label}", group, "files", file.Operation, "GET", $"/files/{file.Kind}/{id}", Id: id));

@@ -29,6 +29,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
 
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Solution:[/]      {solutionPath}");
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Specification:[/] {specPath}");
+
         foreach (var note in settings.PathNotes)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]Note:[/]          {note}");
@@ -82,10 +83,12 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         AnsiConsole.MarkupLine("[blue]OpenAPI Specification[/]");
         DisplayCheck(report.Specification.FileExists, "Specification file exists");
         DisplayCheck(report.Specification.IsValid, $"Valid OpenAPI {report.Specification.OpenApiVersion ?? "3.x"} document");
+
         if (report.Specification.IsValid)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [dim]•[/] Title: {report.Specification.ApiTitle ?? "N/A"}");
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [dim]•[/] Endpoints: {report.Specification.OperationCount} operations");
+
             if (report.Specification.HasMultiPartFiles)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [dim]•[/] Multi-part files detected: {report.Specification.MultiPartFiles.Count}");
@@ -100,6 +103,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
 
         // Generator Configuration
         AnsiConsole.MarkupLine("[blue]Generator Configuration[/]");
+
         if (report.GeneratorOptions.Found)
         {
             DisplayCheck(true, $"Options file found: {Path.GetFileName(report.GeneratorOptions.FilePath)}");
@@ -117,6 +121,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         // Package References
         AnsiConsole.MarkupLine("[blue]Package References[/]");
         DisplayCheck(report.PackageReferences.HasAtcPackages, $"Atc packages detected (version {report.PackageReferences.AtcVersion ?? "unknown"})");
+
         if (!string.IsNullOrEmpty(report.PackageReferences.AtcRestMinimalApiVersion))
         {
             DisplayCheck(true, $"Atc.Rest.MinimalApi detected (version {report.PackageReferences.AtcRestMinimalApiVersion})");
@@ -132,6 +137,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         // Generated Code Analysis
         AnsiConsole.MarkupLine("[blue]Generated Code Analysis[/]");
         DisplayCheck(report.GeneratedCode.HasGeneratedCode, $"Generated files detected: {report.GeneratedCode.ServerFileCount} server, {report.GeneratedCode.ClientFileCount} client");
+
         if (!string.IsNullOrEmpty(report.GeneratedCode.GeneratorVersion))
         {
             DisplayCheck(true, $"Generator version: {report.GeneratedCode.GeneratorVersion}");
@@ -140,6 +146,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         if (report.GeneratedCode.HasApiContractMarker || report.GeneratedCode.HasDomainMarker)
         {
             var markers = new List<string>();
+
             if (report.GeneratedCode.HasApiContractMarker)
             {
                 markers.Add("IApiContractAssemblyMarker");
@@ -158,6 +165,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         // Handler Analysis
         AnsiConsole.MarkupLine("[blue]Handler Analysis[/]");
         DisplayCheck(report.Handlers.HasHandlers, $"Handler implementations found: {report.Handlers.HandlerCount}");
+
         if (verbose && report.Handlers.HasHandlers)
         {
             foreach (var handler in report.Handlers.Handlers)
@@ -220,6 +228,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         {
             AnsiConsole.WriteLine();
             AnsiConsole.MarkupLine("[red]Blocking issues:[/]");
+
             foreach (var issue in report.BlockingIssues)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]✗[/] {issue}");
@@ -231,6 +240,7 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         {
             AnsiConsole.WriteLine();
             AnsiConsole.MarkupLine("[yellow]Warnings:[/]");
+
             foreach (var warning in report.Warnings)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]![/] {warning}");

@@ -105,6 +105,7 @@ public sealed class EscaperPropertyTests
     {
         var types = new[] { "DateOnly", "TimeOnly", "DateTime", "DateTimeOffset", "double", "float", "decimal", "int", "long" };
         var source = new StringBuilder("namespace WireProbe; public static class Wire {");
+
         foreach (var type in types)
         {
             source.Append(CultureInfo.InvariantCulture, $" public static string? Format_{type}({type} value) => {WireValueHelper.TryBuildWireExpression("value", type)};");
@@ -121,6 +122,7 @@ public sealed class EscaperPropertyTests
         {
             var previous = CultureInfo.CurrentCulture;
             CultureInfo.CurrentCulture = culture;
+
             try
             {
                 return (string)wire.GetMethod("Format_" + type)!.Invoke(null, [value])!;

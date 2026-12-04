@@ -40,6 +40,7 @@ public static class CustomErrorResponseExtractor
 
                 // Create documentation tags if description is provided
                 CodeDocumentationTags? docTags = null;
+
                 if (!string.IsNullOrEmpty(prop.Value.Description))
                 {
                     docTags = new CodeDocumentationTags(prop.Value.Description!);
@@ -69,6 +70,7 @@ public static class CustomErrorResponseExtractor
 
         // Create documentation tags if description is provided
         CodeDocumentationTags? classDocTags = null;
+
         if (!string.IsNullOrEmpty(config.Description))
         {
             classDocTags = new CodeDocumentationTags(config.Description!);

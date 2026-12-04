@@ -55,6 +55,7 @@ public sealed partial class MarkupInterpolationGuardTests
         Assert.True(Directory.Exists(sourceDirectory), $"CLI source directory not found: {sourceDirectory}");
 
         var offenders = new List<string>();
+
         foreach (var file in Directory.EnumerateFiles(sourceDirectory, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal) ||

@@ -45,6 +45,7 @@ internal static class TargetFrameworkValidator
             foreach (var projectFile in projectFiles)
             {
                 ExtractFromFile(projectFile, result, Path.GetFileName(projectFile));
+
                 if (!string.IsNullOrEmpty(result.CurrentTargetFramework))
                 {
                     break;

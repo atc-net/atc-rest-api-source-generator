@@ -54,6 +54,7 @@ public sealed class GenerateClientTypeScriptCommand : Command<GenerateClientType
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Branded IDs:[/] {config.BrandedIds}");
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Enum runtime values:[/] {config.EnumRuntimeValues}");
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Extensible enums:[/] {config.ExtensibleEnums}");
+
         if (config.DryRun)
         {
             AnsiConsole.MarkupLine("[blue]Dry run:[/] True");
@@ -101,6 +102,7 @@ public sealed class GenerateClientTypeScriptCommand : Command<GenerateClientType
                 if (!config.DryRun)
                 {
                     ctx.Status("Creating output directory...");
+
                     try
                     {
                         if (!Directory.Exists(outputPath))
@@ -118,6 +120,7 @@ public sealed class GenerateClientTypeScriptCommand : Command<GenerateClientType
 
                 // Step 3: Generate TypeScript files
                 ctx.Status("Generating TypeScript client...");
+
                 try
                 {
                     generationResult = TypeScriptClientGenerationService.Generate(
@@ -177,6 +180,7 @@ public sealed class GenerateClientTypeScriptCommand : Command<GenerateClientType
         if (generationResult.Warnings.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]![/] Generation completed with {generationResult.Warnings.Count} warning(s):");
+
             foreach (var warning in generationResult.Warnings)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]{warning}[/]");
@@ -188,6 +192,7 @@ public sealed class GenerateClientTypeScriptCommand : Command<GenerateClientType
         if (generationResult.KeptFiles.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]![/] {generationResult.KeptFiles.Count} file(s) kept as they are - no generated header, so they are somebody's own:");
+
             foreach (var file in generationResult.KeptFiles)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]{file}[/]");
@@ -225,6 +230,7 @@ public sealed class GenerateClientTypeScriptCommand : Command<GenerateClientType
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]Change detected at {DateTime.Now:HH:mm:ss}[/]");
 
             var stopwatch = Stopwatch.StartNew();
+
             try
             {
                 RunGeneration(specPath, outputPath, config, stopwatch);

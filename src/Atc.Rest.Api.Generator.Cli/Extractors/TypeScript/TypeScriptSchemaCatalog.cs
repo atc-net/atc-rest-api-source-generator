@@ -85,6 +85,7 @@ public static class TypeScriptSchemaCatalog
         }
 
         var result = new List<string>();
+
         foreach (var enumValue in enumValues)
         {
             if (enumValue is null || JsonNullSentinel.IsJsonNullSentinel(enumValue))

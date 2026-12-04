@@ -86,6 +86,7 @@ public static class ResponseRangeNormalizer
         var declared = responses.ToList();
         var statuses = new HashSet<string>(declared.Select(e => e.Key).Where(k => FirstStatusOf(k) is null), StringComparer.Ordinal);
         responses.Clear();
+
         foreach (var entry in declared)
         {
             var status = FirstStatusOf(entry.Key);

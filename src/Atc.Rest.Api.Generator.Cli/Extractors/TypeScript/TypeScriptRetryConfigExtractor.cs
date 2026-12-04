@@ -151,6 +151,7 @@ public static class TypeScriptRetryConfigExtractor
         // Handle kebab-case: "accounts-fast" -> "accountsFast"
         var parts = name.Split('-');
         var sb = new StringBuilder();
+
         for (var i = 0; i < parts.Length; i++)
         {
             if (parts[i].Length == 0)

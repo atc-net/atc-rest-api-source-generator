@@ -29,6 +29,7 @@ public static class TypeScriptEmitWriter
         foreach (var file in plan.Files)
         {
             var filePath = Path.GetFullPath(Path.Combine(outputPath, file.RelativePath));
+
             if (file.IsScaffold)
             {
                 if (File.Exists(filePath))

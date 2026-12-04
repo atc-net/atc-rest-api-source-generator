@@ -15,9 +15,11 @@ internal static class JsonPathEvaluator
         JsonNode? root)
     {
         var current = new List<JsonPathMatch> { start };
+
         foreach (var segment in segments)
         {
             var next = new List<JsonPathMatch>();
+
             foreach (var input in current)
             {
                 if (segment.IsDescendant)
@@ -130,6 +132,7 @@ internal static class JsonPathEvaluator
         JsonNode? root)
     {
         ApplySelectors(input, selectors, output, root);
+
         foreach (var child in Children(input))
         {
             VisitDescendants(child, selectors, output, root);
@@ -364,6 +367,7 @@ internal static class JsonPathEvaluator
         bool fullMatch)
     {
         var key = (fullMatch ? "m:" : "s:") + pattern;
+
         lock (RegexCache)
         {
             if (RegexCache.TryGetValue(key, out var cached))
@@ -372,6 +376,7 @@ internal static class JsonPathEvaluator
             }
 
             Regex? regex;
+
             try
             {
                 var translated = TranslateIRegexp(pattern);
@@ -455,6 +460,7 @@ internal static class JsonPathEvaluator
                 case '[':
                     inClass = true;
                     sb.Append(c);
+
                     if (i + 1 < pattern.Length && pattern[i + 1] == '^')
                     {
                         sb.Append('^');
@@ -595,6 +601,7 @@ internal static class JsonPathEvaluator
         ref int index)
     {
         int value;
+
         if (char.IsHighSurrogate(s[index]) && index + 1 < s.Length && char.IsLowSurrogate(s[index + 1]))
         {
             value = char.ConvertToUtf32(s[index], s[index + 1]);

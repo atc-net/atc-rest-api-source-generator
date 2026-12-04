@@ -81,6 +81,7 @@ public static class SpecVersionMigrationValidator
             }
 
             string companionKey;
+
             if (string.Equals(line.Key, "exclusiveMaximum", StringComparison.Ordinal))
             {
                 companionKey = "maximum";
@@ -154,6 +155,7 @@ public static class SpecVersionMigrationValidator
             }
 
             count++;
+
             if (firstLine == 0)
             {
                 firstLine = line.Number;
@@ -427,11 +429,13 @@ public static class SpecVersionMigrationValidator
             }
 
             var isSequenceItem = false;
+
             if (raw[position] == '-' &&
                 (position + 1 >= raw.Length || raw[position + 1] == ' '))
             {
                 isSequenceItem = true;
                 position++;
+
                 while (position < raw.Length && raw[position] == ' ')
                 {
                     position++;

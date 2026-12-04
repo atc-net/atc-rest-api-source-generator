@@ -108,6 +108,7 @@ public class RuleCoverageTests
             BindingFlags.FlattenHierarchy);
 
         var rules = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var field in fields)
         {
             if (field.IsLiteral &&
@@ -149,6 +150,7 @@ public class RuleCoverageTests
         }
 
         var ruleIds = GetAllRuleIdentifiers();
+
         foreach (var testClass in typeof(RuleCoverageTests).Assembly.GetTypes().Where(t => t.IsClass && !t.IsAbstract && t != typeof(RuleCoverageTests)))
         {
             foreach (var method in testClass.GetMethods().Where(m => m.IsDefined(typeof(FactAttribute), inherit: false) || m.IsDefined(typeof(TheoryAttribute), inherit: false)))
@@ -171,6 +173,7 @@ public class RuleCoverageTests
     {
         var testRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
         var separator = Path.DirectorySeparatorChar;
+
         foreach (var project in TestProjects)
         {
             var files = Directory
@@ -185,6 +188,7 @@ public class RuleCoverageTests
                 }
 
                 var ns = Regex.Match(source, @"(?m)^namespace (?<ns>[\w.]+);", RegexOptions.ExplicitCapture, RegexTimeout).Groups["ns"].Value;
+
                 foreach (Match attribute in Regex.Matches(source, @"\[RuleTest\(""(?<id>ATC_API_\w+)""\)\]", RegexOptions.ExplicitCapture, RegexTimeout))
                 {
                     var declaration = Regex.Match(source[attribute.Index..], @"\b(class|void|Task)\s+\w+", RegexOptions.ExplicitCapture, RegexTimeout);

@@ -48,6 +48,7 @@ public static class ResilienceRequestHelper
             }
 
             var streamedArguments = new List<string> { requestVariable };
+
             if (retry.PolicyName is not null)
             {
                 streamedArguments.Add("ResiliencePolicies." + ResiliencePoliciesExtractor.GenerateConstantName(retry.PolicyName));
@@ -67,6 +68,7 @@ public static class ResilienceRequestHelper
         }
 
         var arguments = new List<string> { requestVariable };
+
         if (retry.PolicyName is not null)
         {
             arguments.Add("ResiliencePolicies." + ResiliencePoliciesExtractor.GenerateConstantName(retry.PolicyName));

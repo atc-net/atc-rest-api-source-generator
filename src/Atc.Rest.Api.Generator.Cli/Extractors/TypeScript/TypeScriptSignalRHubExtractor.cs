@@ -43,10 +43,12 @@ public static class TypeScriptSignalRHubExtractor
         ArgumentNullException.ThrowIfNull(openApiDoc);
 
         var results = new List<(string FileName, string Content)>();
+
         foreach (var hub in ParseHubs(openApiDoc))
         {
             var hubPascal = hub.Key.ToPascalCase();
             results.Add((InvariantCasingHelper.ToLowerFirst(hubPascal) + "Hub", GenerateConnectionFile(openApiDoc, hub, hubPascal, headerContent, wireNames)));
+
             if (includeReactHooks)
             {
                 results.Add(("use" + hubPascal + "Hub", GenerateHookFile(hub, hubPascal, headerContent)));
@@ -73,6 +75,7 @@ public static class TypeScriptSignalRHubExtractor
     {
         var taken = new HashSet<string>(StringComparer.Ordinal);
         var named = new List<HubMember>();
+
         foreach (var member in members)
         {
             named.Add(new HubMember(member.Name, UniqueNameHelper.Claim(taken, identifier(ToIdentifier(member.Name))), ArgumentsOf(member), member.Returns));
@@ -92,6 +95,7 @@ public static class TypeScriptSignalRHubExtractor
     {
         var taken = new HashSet<string>(["connection", "callbacks", "event", "answer"], StringComparer.Ordinal);
         var arguments = new List<HubArgument>();
+
         foreach (var argument in member.Arguments)
         {
             var name = InvariantCasingHelper.ToLowerFirst(ToIdentifier(argument.Name));
@@ -136,9 +140,11 @@ public static class TypeScriptSignalRHubExtractor
         var usesToWire = hub.Methods.Any(m => m.Arguments.Any(a => ShapeOf(a.Payload) is not null));
 
         sb.AppendLine("import { HubConnectionBuilder, HubConnection } from '@microsoft/signalr';");
+
         if (usesFromWire || usesToWire)
         {
             var helpers = new List<string>();
+
             if (usesFromWire)
             {
                 helpers.Add("fromWire");
@@ -165,6 +171,7 @@ public static class TypeScriptSignalRHubExtractor
         sb.AppendLine();
 
         sb.Append("export interface ").Append(hubPascal).AppendLine("HubCallbacks {");
+
         foreach (var ev in hub.Events)
         {
             var parameters = ev.Arguments.Count == 0
@@ -189,6 +196,7 @@ public static class TypeScriptSignalRHubExtractor
         sb.AppendLine("    .withAutomaticReconnect()");
         sb.AppendLine("    .build();");
         sb.AppendLine();
+
         foreach (var ev in hub.Events)
         {
             if (ev.Arguments.Count > 1 || (ev.Arguments.Count == 1 && !IsShortForm(ev)))
@@ -205,6 +213,7 @@ public static class TypeScriptSignalRHubExtractor
             }
 
             var payload = ev.Arguments.Count == 0 ? "unknown" : TypeOf(ev.Arguments[0].Payload) ?? "unknown";
+
             if (ev.Arguments.Count == 1 && ShapeOf(ev.Arguments[0].Payload) is { } shape)
             {
                 sb.Append("  connection.on(").Append(Literal(ev.Name)).AppendLine(", (event: unknown) => {");
@@ -230,6 +239,7 @@ public static class TypeScriptSignalRHubExtractor
 
         sb.AppendLine();
         sb.Append("export interface ").Append(hubPascal).AppendLine("HubMethods {");
+
         foreach (var method in hub.Methods)
         {
             sb.Append("  ").Append(method.Identifier).Append('(').Append(ParameterList(method))
@@ -244,11 +254,13 @@ public static class TypeScriptSignalRHubExtractor
         sb.AppendLine(" */");
         sb.Append("export function ").Append(InvariantCasingHelper.ToLowerFirst(hubPascal)).Append("HubMethods(connection: Pick<HubConnection, 'invoke'>): ").Append(hubPascal).AppendLine("HubMethods {");
         sb.AppendLine("  return {");
+
         foreach (var method in hub.Methods)
         {
             var returns = TypeOf(method.Returns) ?? "void";
             var argument = string.Concat(method.Arguments.Select(a => ", " + (ShapeOf(a.Payload) is { } inShape ? $"toWire({a.Identifier}, {inShape})" : a.Identifier)));
             var call = $"connection.invoke<{(ShapeOf(method.Returns) is null ? returns : "unknown")}>({Literal(method.Name)}{argument})";
+
             if (ShapeOf(method.Returns) is { } outShape)
             {
                 call += $".then((answer) => fromWire<{returns}>(answer, {outShape}))";
@@ -313,6 +325,7 @@ public static class TypeScriptSignalRHubExtractor
         sb.AppendLine("import type { HubConnection } from '@microsoft/signalr';");
         sb.AppendLine("import { useApiService } from '../hooks/useApiService';");
         sb.Append("import { create").Append(hubPascal).Append("HubConnection, ");
+
         if (hasMethods)
         {
             sb.Append(hubModule).Append("Methods, ");
@@ -405,6 +418,7 @@ public static class TypeScriptSignalRHubExtractor
         sb.AppendLine("    };");
         sb.AppendLine("  }, []);");
         sb.AppendLine();
+
         if (!hasMethods)
         {
             sb.AppendLine("  return { connectionState, isConnected, connect, disconnect };");
@@ -434,6 +448,7 @@ public static class TypeScriptSignalRHubExtractor
     {
         var sb = new StringBuilder();
         var upperNext = true;
+
         foreach (var c in name)
         {
             if (!char.IsLetterOrDigit(c) && c != '_')

@@ -333,6 +333,7 @@ public static class CasingHelper
         // This prevents "IoT" from becoming "io-t" (should be "iot")
         // and ensures "MyAPI" becomes "my-api" (not "myapi")
         var processed = value;
+
         foreach (var acronym in KnownAcronyms)
         {
             var index = processed.IndexOf(acronym, StringComparison.OrdinalIgnoreCase);
@@ -576,6 +577,7 @@ public static class CasingHelper
         }
 
         var previousWasUnderscore = false;
+
         for (var i = 0; i < value.Length; i++)
         {
             var c = value[i];
@@ -592,6 +594,7 @@ public static class CasingHelper
             }
 
             previousWasUnderscore = false;
+
             if (!isLetterOfTheCase(c) && !char.IsDigit(c))
             {
                 return false;

@@ -119,6 +119,7 @@ public static class SecurityPoliciesExtractor
         var result = new StringBuilder();
         var part = new StringBuilder();
         var joiner = string.Empty;
+
         foreach (var character in policyName + ":")
         {
             if (character is not (':' or '+' or '|'))
@@ -268,6 +269,7 @@ public static class SecurityPoliciesExtractor
                     if (!policies.ContainsKey(policyName))
                     {
                         policies[policyName] = sortedScopes;
+
                         if (isSchemeDeprecated)
                         {
                             deprecatedPolicies.Add(policyName);
@@ -283,6 +285,7 @@ public static class SecurityPoliciesExtractor
                             if (!policies.ContainsKey(singleScopePolicyName))
                             {
                                 policies[singleScopePolicyName] = new List<string> { scope };
+
                                 if (isSchemeDeprecated)
                                 {
                                     deprecatedPolicies.Add(singleScopePolicyName);

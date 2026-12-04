@@ -46,6 +46,7 @@ public partial class UsersImport
     private async Task ImportAsync()
     {
         isImporting = true;
+
         try
         {
             // The edited document, read by the generated mapping and sent by the generated endpoint

@@ -35,6 +35,7 @@ internal static class TypeScriptResponseHeaders
         declaration.Append("/** The headers the '").Append(discriminator).AppendLine("' result reads: undefined when one is absent or is not a value of its type. */");
         declaration.Append("export interface ").Append(typeName).AppendLine(" {");
         var reader = new List<string> { "(header): " + typeName + " => ({" };
+
         foreach (var header in declared)
         {
             var (type, expression) = Read(header, SchemaOf(responses, header.Name), options, imports);
@@ -276,12 +277,14 @@ internal static class TypeScriptResponseHeaders
     {
         var name = TypeScriptLiteralHelper.ToStringLiteral(header.Name);
         var valueSchema = header.IsArray && schema is OpenApiSchema { Items: { } items } ? items : schema;
+
         if (header.Kind == ResponseHeaderValueKind.Model)
         {
             return ObjectRead(header, valueSchema, name, options, imports);
         }
 
         var (type, parser) = ValueOf(header.Kind, header.Type, valueSchema, options, imports);
+
         if (header.IsArray)
         {
             var itemType = type.Contains(' ', StringComparison.Ordinal) ? "(" + type + ")" : type;
@@ -347,6 +350,7 @@ internal static class TypeScriptResponseHeaders
     private static string ValuesOf(OpenApiSchema schema)
     {
         var values = new List<string>();
+
         foreach (var value in schema.Enum ?? [])
         {
             if (value is not JsonValue jsonValue)
@@ -382,6 +386,7 @@ internal static class TypeScriptResponseHeaders
         var keys = properties.Keys.ToList();
         var parts = new List<string>();
         var required = new List<string>();
+
         foreach (var field in header.Fields)
         {
             var propertySchema = properties[field.WireName];
@@ -407,6 +412,7 @@ internal static class TypeScriptResponseHeaders
             }
 
             parts.Add(TypeScriptPropertyNames.ToMemberSyntax(propertyName) + ": " + value);
+
             if (target.Required?.Contains(field.WireName) == true)
             {
                 required.Add(TypeScriptLiteralHelper.ToStringLiteral(propertyName));

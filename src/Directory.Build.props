@@ -25,9 +25,9 @@
     <NoWarn>1573,1712,CA1014</NoWarn>
   </PropertyGroup>
 
-  <!-- Atc.CodeGeneration.CSharp is kept as it is: the documentation rule does not apply to it -->
+  <!-- Atc.CodeGeneration.CSharp is kept as it is: the documentation and blank-line-before-block (ATC231) rules do not apply to it -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Atc.CodeGeneration.CSharp'">
-    <NoWarn>$(NoWarn);1591</NoWarn>
+    <NoWarn>$(NoWarn);1591;ATC231</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Label="Build instructions">

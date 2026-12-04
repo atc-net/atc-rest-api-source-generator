@@ -55,6 +55,7 @@ public partial class UserDetails
     private async Task LoadUserAsync()
     {
         isLoading = true;
+
         try
         {
             user = await Gateway.GetUserByIdAsync(UserId);
@@ -131,6 +132,7 @@ public partial class UserDetails
         }
 
         isUploading = true;
+
         try
         {
             // For now, we'll convert to base64 and update avatar URL

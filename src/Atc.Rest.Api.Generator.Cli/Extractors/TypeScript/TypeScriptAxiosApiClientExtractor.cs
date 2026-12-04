@@ -40,6 +40,7 @@ public static class TypeScriptAxiosApiClientExtractor
         sb.Append(headerContent);
 
         AppendImports(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml);
+
         if (convertDates)
         {
             TypeScriptOperationHelper.AppendDateOnlyHelper(sb);
@@ -49,6 +50,7 @@ public static class TypeScriptAxiosApiClientExtractor
         AppendApiClientOptionsInterface(sb, hasRetry);
         TypeScriptApiClientRuntime.AppendRequestOptionsInterface(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasModelOrFile, hasResponseHeaders, hasSequenceBodies);
         TypeScriptOperationHelper.AppendParseEventStreamHelper(sb);
+
         if (hasResponseHeaders)
         {
             TypeScriptResponseHeaders.AppendRuntime(sb, axios: true);
@@ -76,6 +78,7 @@ public static class TypeScriptAxiosApiClientExtractor
         sb.AppendLine("import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';");
         sb.AppendLine("import { ApiError, decodeText, errorMessage } from '../errors/ApiError';");
         sb.AppendLine("import { ValidationError } from '../errors/ValidationError';");
+
         if (hasXml)
         {
             sb.AppendLine("import { isXmlMediaType, parseXml, readProblemXml, xmlSuccessArm, type XmlOptions } from '../helpers/xmlRuntime';");
@@ -196,6 +199,7 @@ public static class TypeScriptAxiosApiClientExtractor
         }
 
         AppendRequestMethod(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasModelOrFile, hasResponseHeaders, hasSequenceBodies);
+
         if (hasWireNames)
         {
             TypeScriptOperationHelper.AppendRenamingRequestStream(sb);
@@ -298,6 +302,7 @@ public static class TypeScriptAxiosApiClientExtractor
         sb.AppendLine("    const headers: Record<string, string> = { ...this.requestHeaders };");
         sb.AppendLine();
         sb.AppendLine("    if (options?.body !== undefined) {");
+
         if (hasSequenceBodies)
         {
             // A body of records, sent in one piece
@@ -317,6 +322,7 @@ public static class TypeScriptAxiosApiClientExtractor
         sb.AppendLine("      } else if (options.body instanceof URLSearchParams) {");
         sb.AppendLine("        headers['Content-Type'] = 'application/x-www-form-urlencoded';");
         sb.AppendLine("        data = options.body;");
+
         if (hasXml)
         {
             sb.AppendLine("      } else if (options.xml?.write) {");
@@ -351,6 +357,7 @@ public static class TypeScriptAxiosApiClientExtractor
         sb.AppendLine("        }");
         sb.AppendLine("      }");
         sb.AppendLine("    }");
+
         if (hasXml)
         {
             sb.AppendLine();
@@ -509,6 +516,7 @@ public static class TypeScriptAxiosApiClientExtractor
 
         // A streamed search (POST or QUERY) sends its criteria as JSON, renamed to the API's property names
         sb.AppendLine("    let data: unknown;");
+
         if (hasSequenceBodies)
         {
             // A body of records streamed in while the answer streams out: sent in one piece
@@ -579,6 +587,7 @@ public static class TypeScriptAxiosApiClientExtractor
             ? "  private async handleResponse<T>(response: AxiosResponse<T>, parseSchema?: ZodTypeAny" + wireParameter + xmlParameter + "): Promise<ApiResult<T>> {"
             : "  private async handleResponse<T>(response: AxiosResponse<T>" + wireParameter + xmlParameter + "): Promise<ApiResult<T>> {";
         sb.AppendLine(signature);
+
         if (hasXml)
         {
             AppendReadXmlResponse(sb);
@@ -675,6 +684,7 @@ public static class TypeScriptAxiosApiClientExtractor
         sb.AppendLine("      const errorContentType = String(response.headers?.['content-type'] ?? response.headers?.['Content-Type'] ?? '').toLowerCase();");
         sb.AppendLine("      if (errorBody.length === 0) {");
         sb.AppendLine("        errorBody = undefined;");
+
         if (hasXml)
         {
             // An application/problem+xml error (RFC 9457 Appendix B), read into a ProblemDetails object

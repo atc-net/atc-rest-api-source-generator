@@ -51,6 +51,7 @@ public class GeneratorFailureDiagnosticsTests
             .AddAdditionalTexts([new InMemoryAdditionalText("Contoso.yaml", Specification)]);
 
         ImmutableArray<Diagnostic> diagnostics;
+
         using (GeneratorFaultInjection.FailAt(RuleIdentifiers.EndpointInjectionGenerationError))
         {
             driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out diagnostics, TestContext.Current.CancellationToken);
@@ -77,6 +78,7 @@ public class GeneratorFailureDiagnosticsTests
         ]);
 
         ImmutableArray<Diagnostic> diagnostics;
+
         using (GeneratorFaultInjection.FailAt(ruleId))
         {
             driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out diagnostics, TestContext.Current.CancellationToken);

@@ -245,6 +245,7 @@ public class RetryPolicyRuntimeTests
 
         var mismatches = new List<string>();
         var caseNumber = 0;
+
         foreach (var (operationId, mode, expectedAttempts, expectedOutcome) in cases)
         {
             var caseKey = $"{mode}~{++caseNumber}";
@@ -267,9 +268,11 @@ public class RetryPolicyRuntimeTests
         sb.AppendLine("using Microsoft.Extensions.DependencyInjection;");
         sb.AppendLine(CultureInfo.InvariantCulture, $"using {ProjectName}.Generated;");
         sb.AppendLine(CultureInfo.InvariantCulture, $"using {ProjectName}.Generated.Resilience;");
+
         foreach (var segment in Cases.Select(c => c.Segment).Distinct(StringComparer.Ordinal))
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"using {ProjectName}.Generated.{segment}.Client;");
+
             if (isOperationMode)
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"using {ProjectName}.Generated.{segment}.Endpoints.Interfaces;");
@@ -299,6 +302,7 @@ public class RetryPolicyRuntimeTests
         sb.AppendLine("            .AddHttpClient(\"retries\", Configure)");
         sb.AppendLine("            .AddApiResilience();");
         sb.AppendLine("        ApiResilienceHttpClientBuilderExtensions.AddApiResilience(services.AddHttpClient(\"by-class-name\"));");
+
         if (isOperationMode)
         {
             sb.AppendLine("        services.AddHttpClient(Constants.HttpClientName, Configure).AddApiResilience(ResiliencePolicies.Standard);");
@@ -311,10 +315,12 @@ public class RetryPolicyRuntimeTests
         sb.AppendLine("        {");
         sb.AppendLine("            switch (operationId)");
         sb.AppendLine("            {");
+
         foreach (var (operationId, segment) in Cases.Select(c => (c.OperationId, c.Segment)).Distinct())
         {
             var pascal = char.ToUpperInvariant(operationId[0]) + operationId[1..];
             sb.AppendLine(CultureInfo.InvariantCulture, $"                case \"{operationId}\":");
+
             if (isOperationMode)
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"                    var {operationId}Result = await provider.GetRequiredService<I{pascal}Endpoint>().ExecuteAsync(new {pascal}Parameters(mode));");
@@ -419,6 +425,7 @@ public class RetryPolicyRuntimeTests
                         context.Response.ContentLength = 64;
                         await context.Response.WriteAsync("{\"name\":\"cut", context.RequestAborted);
                         await context.Response.Body.FlushAsync(context.RequestAborted);
+
                         if (mode == "stall")
                         {
                             try
@@ -438,6 +445,7 @@ public class RetryPolicyRuntimeTests
                         if (int.TryParse(mode, NumberStyles.None, CultureInfo.InvariantCulture, out var status))
                         {
                             context.Response.StatusCode = status;
+
                             if (status == StatusCodes.Status429TooManyRequests)
                             {
                                 context.Response.Headers.RetryAfter = "0";

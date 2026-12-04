@@ -31,6 +31,7 @@ public static partial class OpenApiDocumentValidator
 
             // Get the actual schema (handle references)
             var actualSchema = schema;
+
             if (schema is OpenApiSchemaReference { Target: not null } schemaRef)
             {
                 actualSchema = schemaRef.Target;
@@ -90,6 +91,7 @@ public static partial class OpenApiDocumentValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         if (document.Components?.Schemas is null)
         {
             return diagnostics;
@@ -98,6 +100,7 @@ public static partial class OpenApiDocumentValidator
         // From OpenAPI 3.1 (JSON Schema 2020-12) an explicit 'required: []' says every property is optional on purpose;
         // OpenAPI 3.0's 'required' (JSON Schema draft 5) must name at least one property, so there it says nothing
         var emptyRequiredIsDeliberate = document.SpecVersion is OpenApiSpecVersion.OpenApi3_1 or OpenApiSpecVersion.OpenApi3_2;
+
         foreach (var schemaEntry in document.Components.Schemas)
         {
             var schemaName = schemaEntry.Key;
@@ -173,6 +176,7 @@ public static partial class OpenApiDocumentValidator
 
                 // Resolve reference if needed
                 var actualPropSchema = propSchema;
+
                 if (propSchema is OpenApiSchemaReference { Target: not null } propRef)
                 {
                     actualPropSchema = propRef.Target;
@@ -517,6 +521,7 @@ public static partial class OpenApiDocumentValidator
 
         // Get actual property schema
         var actualPropertySchema = propertySchema;
+
         if (propertySchema is OpenApiSchemaReference { Target: not null } propRef)
         {
             actualPropertySchema = propRef.Target;
@@ -574,6 +579,7 @@ public static partial class OpenApiDocumentValidator
 
         // Get actual items schema
         var actualItems = items;
+
         if (items is OpenApiSchemaReference { Target: not null } itemsRef)
         {
             actualItems = itemsRef.Target;
@@ -771,6 +777,7 @@ public static partial class OpenApiDocumentValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         foreach (var schema in document.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal))
         {
             if (schema.Value is OpenApiSchema { Type: JsonSchemaType.Null })
@@ -806,6 +813,7 @@ public static partial class OpenApiDocumentValidator
         // Group the original schema names by the C# identifier they sanitize to. Use the same
         // sanitization the generator applies so detection matches real generation behavior.
         var groupsByIdentifier = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var schemaName in document.Components.Schemas.Keys)
         {
             var sanitized = OpenApiSchemaExtensions.SanitizeSchemaName(schemaName);

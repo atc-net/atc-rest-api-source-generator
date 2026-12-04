@@ -152,6 +152,7 @@ public sealed class ProblemDetailsFactoryAotTests
             => problem.GetType().GetProperty(name)!.GetValue(problem)?.ToString();
 
         var text = $"{Get("Type")}|{Get("Title")}|{Get("Status")}|{Get("Detail")}|{Get("Instance")}";
+
         if (problem.GetType().GetProperty("Extensions")!.GetValue(problem) is Dictionary<string, JsonElement> extensions)
         {
             text += "|" + string.Join(";", extensions.OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => $"{e.Key}={e.Value.GetRawText()}"));

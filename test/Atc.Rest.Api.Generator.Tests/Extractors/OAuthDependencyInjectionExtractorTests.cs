@@ -29,6 +29,7 @@ public class OAuthDependencyInjectionExtractorTests
         Assert.Contains("public static IServiceCollection AddPetStoreOAuthAuthentication(", result, StringComparison.Ordinal);
         Assert.DoesNotContain("BindConfiguration", result, StringComparison.Ordinal);
         Assert.Contains("configuration.GetSection(\"OAuth:Demo.PetStore\")", result, StringComparison.Ordinal);
+
         foreach (var option in new[] { "TokenUrl", "ClientId", "ClientSecret", "Scopes", "RefreshBufferSeconds" })
         {
             Assert.Contains($"section[\"{option}\"]", result, StringComparison.Ordinal);

@@ -323,6 +323,7 @@ public static class EnumExtractor
         {
             var uniqueName = name;
             var suffix = 1;
+
             while (!usedNames.Add(uniqueName))
             {
                 suffix++;
@@ -431,6 +432,7 @@ public static class EnumExtractor
 
         // Get description from schema if available
         CodeDocumentationTags? docTags = null;
+
         if (!string.IsNullOrEmpty(schema.Description))
         {
             docTags = new CodeDocumentationTags(schema.Description!);

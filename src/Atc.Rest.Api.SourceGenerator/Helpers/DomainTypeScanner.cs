@@ -116,6 +116,7 @@ internal static class DomainTypeScanner
     private static IEnumerable<string> FindHandlerNames(INamedTypeSymbol symbol)
     {
         var names = new List<string>();
+
         foreach (var interfaceSymbol in symbol.AllInterfaces)
         {
             var interfaceName = interfaceSymbol.Name;

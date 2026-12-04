@@ -32,6 +32,7 @@ public abstract class MarkerValueConverter<TEnum> : JsonConverter<TEnum>, IMarke
         }
 
         this.fallback = fallback;
+
         foreach (var value in values)
         {
             if (!nameByValue.ContainsKey(value.Key))

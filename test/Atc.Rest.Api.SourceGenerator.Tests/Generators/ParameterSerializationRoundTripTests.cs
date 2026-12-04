@@ -73,6 +73,7 @@ public class ParameterSerializationRoundTripTests
                 => tags.Count);
 
         await app.StartAsync(TestContext.Current.CancellationToken);
+
         try
         {
             var address = new Uri(app.Urls.First());
@@ -121,6 +122,7 @@ public class ParameterSerializationRoundTripTests
     {
         var concrete = Nullable.GetUnderlyingType(listType) ?? listType;
         var list = (System.Collections.IList)Activator.CreateInstance(concrete);
+
         foreach (var v in values)
         {
             list.Add(v);
@@ -145,6 +147,7 @@ public class ParameterSerializationRoundTripTests
             IFormatProvider? provider)
         {
             var list = new ParsableList<T>();
+
             if (!string.IsNullOrEmpty(s))
             {
                 foreach (var item in s.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -162,6 +165,7 @@ public class ParameterSerializationRoundTripTests
             out ParsableList<T> result)
         {
             result = new ParsableList<T>();
+
             if (string.IsNullOrEmpty(s))
             {
                 return true;

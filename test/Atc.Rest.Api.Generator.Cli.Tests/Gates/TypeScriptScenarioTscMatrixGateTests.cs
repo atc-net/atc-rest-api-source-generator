@@ -119,6 +119,7 @@ public sealed class TypeScriptScenarioTscMatrixGateTests
                         {
                             var combination = $"{scenario}/{httpClient}/{hooks}/{flavour}";
                             combinations.Add(combination);
+
                             if (doc is null)
                             {
                                 failing.Add(combination);
@@ -163,12 +164,15 @@ public sealed class TypeScriptScenarioTscMatrixGateTests
             var nowCompiling = KnownNonCompilingCombinations.Where(c => !failing.Contains(c)).ToList();
 
             var report = new StringBuilder();
+
             if (newlyFailing.Count > 0)
             {
                 report.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"{newlyFailing.Count} combination(s) do not compile:");
+
                 foreach (var combination in newlyFailing)
                 {
                     report.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"  {combination}");
+
                     if (errorsByCombination.TryGetValue(combination, out var errors))
                     {
                         foreach (var error in errors.Take(5))
@@ -182,6 +186,7 @@ public sealed class TypeScriptScenarioTscMatrixGateTests
             if (nowCompiling.Count > 0)
             {
                 report.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"{nowCompiling.Count} known non-compiling combination(s) now compile - remove them from the list:");
+
                 foreach (var combination in nowCompiling)
                 {
                     report.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"  {combination}");

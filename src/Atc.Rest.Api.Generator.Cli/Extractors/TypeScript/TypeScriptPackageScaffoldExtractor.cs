@@ -69,6 +69,7 @@ public static class TypeScriptPackageScaffoldExtractor
         // The dependencies are the packages the generated files import (tsconfig includes every .ts file, so a
         // scaffold missing one does not build): the HTTP client, Zod schemas, the hub hooks' SignalR client.
         var dependencies = new JsonObject();
+
         if (config.HttpClient == TypeScriptHttpClient.Axios)
         {
             dependencies["axios"] = "^1.7.0";
@@ -95,6 +96,7 @@ public static class TypeScriptPackageScaffoldExtractor
         // ApiProvider and the hub hooks import.
         var needsReact = config.HooksStyle is TypeScriptHooksStyle.ReactQuery or TypeScriptHooksStyle.Swr;
         var peerDependencies = new JsonObject();
+
         if (config.HooksStyle == TypeScriptHooksStyle.ReactQuery)
         {
             // >= 5.81: mutation lifecycle callbacks gained a 4th parameter
@@ -312,6 +314,7 @@ public static class TypeScriptPackageScaffoldExtractor
             sb.AppendLine();
             sb.AppendLine("```ts");
             sb.Append("import { ApiClient");
+
             if (segmentNames.Count > 0)
             {
                 sb.Append(", ").Append(segmentNames[0]);
@@ -320,6 +323,7 @@ public static class TypeScriptPackageScaffoldExtractor
             sb.Append(" } from '").Append(packageName).AppendLine("';");
             sb.AppendLine();
             sb.AppendLine("const api = new ApiClient('https://api.example.com');");
+
             if (segmentNames.Count > 0)
             {
                 var firstSegment = segmentNames[0];
@@ -353,6 +357,7 @@ public static class TypeScriptPackageScaffoldExtractor
         {
             sb.AppendLine("## Available clients");
             sb.AppendLine();
+
             foreach (var segment in segmentNames)
             {
                 sb.Append("- `").Append(segment).AppendLine("`");

@@ -625,6 +625,7 @@ public class UsingStatementHelperTests
 
         // Merge (simulating what EnsureGlobalUsingsUpdated does)
         var allUsings = new HashSet<string>(existingUsings, StringComparer.Ordinal);
+
         foreach (var required in requiredUsings)
         {
             allUsings.Add(required);

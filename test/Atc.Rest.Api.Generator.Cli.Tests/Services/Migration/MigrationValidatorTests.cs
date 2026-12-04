@@ -11,6 +11,7 @@ public sealed class MigrationValidatorTests
     {
         var directory = Path.Combine(Path.GetTempPath(), "atc-migration-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
+
         try
         {
             var specPath = Path.Combine(directory, "Api.yaml");

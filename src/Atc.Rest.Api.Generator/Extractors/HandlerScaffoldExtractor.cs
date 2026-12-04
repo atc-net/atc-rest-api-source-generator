@@ -40,6 +40,7 @@ public static class HandlerScaffoldExtractor
         // Build ExecuteAsync method parameters: the Parameters record when the operation has a parameter (its own or
         // its path's) or a request body
         var methodParams = new List<ParameterBaseParameters>();
+
         if (HandlerSignature.TakesParameters(operation, pathItem?.Parameters))
         {
             var parametersTypeName = $"{operationIdPascal}Parameters";

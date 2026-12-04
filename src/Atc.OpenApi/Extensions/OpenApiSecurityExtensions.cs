@@ -789,6 +789,7 @@ public static class OpenApiSecurityExtensions
         }
 
         var scopes = new Dictionary<string, string>(StringComparer.Ordinal);
+
         if (flow.Scopes is not null)
         {
             foreach (var kvp in flow.Scopes)

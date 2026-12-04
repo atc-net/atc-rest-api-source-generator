@@ -168,6 +168,7 @@ public static class WebhookParameterExtractor
         sb.AppendLine(4, "/// <summary>");
         sb.AppendLine(4, "/// The webhook payload.");
         sb.AppendLine(4, "/// </summary>");
+
         if (boundBody is null && !isStreamed && !isText)
         {
             sb.AppendLine(4, "[FromBody]");

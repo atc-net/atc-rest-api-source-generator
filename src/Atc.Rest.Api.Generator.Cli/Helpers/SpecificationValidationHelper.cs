@@ -22,6 +22,7 @@ internal static class SpecificationValidationHelper
         bool parametersMustBind = false)
     {
         string yamlContent;
+
         try
         {
             yamlContent = File.ReadAllText(specPath);
@@ -76,6 +77,7 @@ internal static class SpecificationValidationHelper
         if (merged?.Document is null)
         {
             AnsiConsole.MarkupLine("[red]✗[/] Failed to merge the multi-part specification:");
+
             foreach (var diagnostic in merge.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error))
             {
                 var location = diagnostic.FilePath is null ? string.Empty : " (" + Path.GetFileName(diagnostic.FilePath) + ")";
@@ -95,6 +97,7 @@ internal static class SpecificationValidationHelper
 
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[green]✓[/] Merged {merge.PartFiles.Count} part file(s) into the specification");
         var document = merged.Document;
+
         if (overlays.Count > 0)
         {
             if (OverlayCliHelper.Apply(merged.Content, overlays) is not { } overlaid)
@@ -122,6 +125,7 @@ internal static class SpecificationValidationHelper
     private static void WriteParseErrors(IEnumerable<string> messages)
     {
         AnsiConsole.MarkupLine("[red]✗[/] Failed to parse OpenAPI specification");
+
         foreach (var message in messages)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]{message}[/]");
@@ -139,6 +143,7 @@ internal static class SpecificationValidationHelper
         if (errors.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]✗[/] Validation failed with {errors.Count} error(s):");
+
             foreach (var error in errors)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red][[{error.RuleId}]] {error.Message}[/]");
@@ -154,6 +159,7 @@ internal static class SpecificationValidationHelper
         if (warnings.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]![/] Validation passed with {warnings.Count} warning(s):");
+
             foreach (var warning in warnings)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow][[{warning.RuleId}]] {warning.Message}[/]");

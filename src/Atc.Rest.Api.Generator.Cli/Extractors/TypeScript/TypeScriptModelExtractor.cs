@@ -83,6 +83,7 @@ public static class TypeScriptModelExtractor
         ArgumentNullException.ThrowIfNull(openApiDoc);
 
         var result = new HashSet<string>(StringComparer.Ordinal);
+
         if (openApiDoc.Components?.Schemas is null)
         {
             return result;
@@ -252,6 +253,7 @@ public static class TypeScriptModelExtractor
         TypeScriptClientConfig config)
     {
         var aliases = new List<(string Name, List<string> Leaves, string? Discriminator)>();
+
         if (openApiDoc.Components?.Schemas is null)
         {
             return aliases;
@@ -459,6 +461,7 @@ public static class TypeScriptModelExtractor
         var ownProperties = new List<KeyValuePair<string, IOpenApiSchema>>(schema.Properties ?? new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal));
         var required = new HashSet<string>(schema.Required ?? new HashSet<string>(StringComparer.Ordinal), StringComparer.Ordinal);
         var extendsTypeNames = new List<string>();
+
         if (schema.AllOf is { Count: > 0 })
         {
             foreach (var subSchema in schema.AllOf)
@@ -500,6 +503,7 @@ public static class TypeScriptModelExtractor
             TypeScriptTypeMapper.TryGetGenericPagination(schema.AllOf, out var paginationBase, out var paginationItem, out var paginationItemSchema))
         {
             extendsTypeName = paginationBase + "<" + paginationItem + ">";
+
             if (paginationItemSchema is not null)
             {
                 importTypes.Add(paginationItemSchema);
@@ -561,6 +565,7 @@ public static class TypeScriptModelExtractor
             // @deprecated tag so IDE shows the strikethrough; without it the spec author's
             // intent is invisible at the call site.
             JsDocComment? docTags = null;
+
             if (prop.Value is OpenApiSchema propSchema)
             {
                 var propDoc = propSchema.GetSchemaSummary() ?? propSchema.Description;
@@ -615,6 +620,7 @@ public static class TypeScriptModelExtractor
         // still collected. Importing those produces an interface that fails to compile under
         // noUnusedLocals, or the equivalent ESLint rule.
         var namedTypes = new StringBuilder();
+
         foreach (var property in tsProperties)
         {
             namedTypes.Append(property.TypeAnnotation).Append(' ');

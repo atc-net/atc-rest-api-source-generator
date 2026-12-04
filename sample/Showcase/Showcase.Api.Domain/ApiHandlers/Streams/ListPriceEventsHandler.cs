@@ -42,6 +42,7 @@ public sealed class ListPriceEventsHandler : IListPriceEventsHandler
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var sent = 0;
+
         await foreach (var tick in PriceFeed.TicksAsync(count, cancellationToken, firstSequence))
         {
             if (sent == dropAfter)

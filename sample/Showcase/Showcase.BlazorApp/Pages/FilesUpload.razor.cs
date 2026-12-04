@@ -44,6 +44,7 @@ public partial class FilesUpload
 
         // Read all files into memory immediately to avoid stale IBrowserFile references
         multipleFilesData = new List<(MemoryStream, string, string, long)>();
+
         foreach (var file in multipleFiles)
         {
             await using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
@@ -64,6 +65,7 @@ public partial class FilesUpload
         }
 
         isLoading = true;
+
         try
         {
             await using var stream = singleFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
@@ -93,10 +95,12 @@ public partial class FilesUpload
         }
 
         isLoading = true;
+
         try
         {
             // Reset stream positions before upload
             var files = new List<(Stream, string, string)>();
+
             foreach (var (stream, name, contentType, _) in multipleFilesData)
             {
                 stream.Position = 0;
@@ -138,6 +142,7 @@ public partial class FilesUpload
         }
 
         isLoading = true;
+
         try
         {
             await using var stream = metadataFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
@@ -172,6 +177,7 @@ public partial class FilesUpload
         }
 
         isLoading = true;
+
         try
         {
             var files = new List<(Stream, string, string)>();

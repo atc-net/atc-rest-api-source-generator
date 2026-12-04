@@ -42,6 +42,7 @@ public static class XmlBodyReachability
         }
 
         var reachable = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var pathItem in openApiDoc.Paths?.Values ?? Enumerable.Empty<IOpenApiPathItem>())
         {
             foreach (var parameter in pathItem.Parameters ?? Enumerable.Empty<IOpenApiParameter>())
@@ -90,11 +91,13 @@ public static class XmlBodyReachability
         }
 
         var reachable = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var pathItem in openApiDoc.Paths?.Values ?? Enumerable.Empty<IOpenApiPathItem>())
         {
             foreach (var operation in pathItem.Operations?.Values ?? Enumerable.Empty<OpenApiOperation>())
             {
                 AddXmlContent(operation.RequestBody?.Content, reachable);
+
                 if (!includeResponses)
                 {
                     continue;

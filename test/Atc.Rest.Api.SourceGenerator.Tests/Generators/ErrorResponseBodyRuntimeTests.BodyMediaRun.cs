@@ -38,6 +38,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectBodyMediaMatrixAsync();
+
         if (Environment.GetEnvironmentVariable("BODYMEDIA_E2E_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -67,6 +68,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var matrix = await CollectBodyMediaMatrixAsync(openApi31: true);
         Assert.Equal("3.1.0", (string?)matrix["openApi"]);
+
         if (Environment.GetEnvironmentVariable("BODYMEDIA_E2E_31_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -97,6 +99,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var exact = new JsonObject { ["kind"] = "file", ["sha256"] = expected.Sha256, ["contentType"] = "application/pdf", ["fileName"] = expected.FileName };
         Assert.Equal(VerdictPass, Verdict(file, wire, exact, "epo"));
+
         foreach (var (key, value, loss) in ((string, string?, string)[])[("sha256", "aa12", LossBytes), ("contentType", "application/octet-stream", LossContentType), ("contentType", null, LossContentType), ("fileName", "Rapport-A pdf.pdf", LossFileName)])
         {
             var changed = exact.DeepClone().AsObject();
@@ -204,10 +207,12 @@ public partial class ErrorResponseBodyRuntimeTests
     private static List<string> BodyMediaFailingCells(JsonObject matrix)
     {
         var failures = new List<string>();
+
         foreach (var node in matrix["cases"]!.AsArray())
         {
             var item = node!.AsObject();
             var name = (string)item["id"]!;
+
             foreach (var key in (string[])["wire", "wireXml"])
             {
                 if ((string?)item[key]?["verdict"] == VerdictFail)
@@ -256,11 +261,13 @@ public partial class ErrorResponseBodyRuntimeTests
         // The wire, as a client that sends no Accept gets it; a JSON-or-XML case also XML first (a preferXml client)
         var wire = new Dictionary<string, BodyMediaWire>(StringComparer.Ordinal);
         var wireXml = new Dictionary<string, BodyMediaWire>(StringComparer.Ordinal);
+
         using (var http = new HttpClient { BaseAddress = host.BaseAddress })
         {
             foreach (var bodyCase in cases)
             {
                 wire[bodyCase.Name] = await CaptureBodyMediaWireAsync(http, bodyCase, accept: null);
+
                 if (bodyCase.Group == "json or xml")
                 {
                     wireXml[bodyCase.Name] = await CaptureBodyMediaWireAsync(http, bodyCase, BodyMediaXmlFirstAccept);
@@ -270,6 +277,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var casesJson = BodyMediaCasesJson(cases).ToJsonString();
         var rows = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+
         foreach (var client in BodyMediaClients.Where(c => c.Marker.Length > 0))
         {
             var sources = Generate(new ApiClientGenerator(), ".atc-rest-api-client", client.Marker, includeMinimalApi: false, Spec(BodyMediaYaml));
@@ -289,11 +297,13 @@ public partial class ErrorResponseBodyRuntimeTests
         var typeScript = RunBodyMediaTypeScriptClients(host.BaseAddress, casesJson);
 
         var casesArray = new JsonArray();
+
         foreach (var bodyCase in cases)
         {
             var observed = wire[bodyCase.Name];
             var observedXml = wireXml.GetValueOrDefault(bodyCase.Name);
             var clients = new JsonObject();
+
             foreach (var client in BodyMediaClients)
             {
                 var prefersXml = client.Marker.Contains("preferXml", StringComparison.Ordinal);
@@ -322,6 +332,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 ["wire"] = WireJson(bodyCase, observed),
                 ["clients"] = clients,
             };
+
             if (observedXml is not null)
             {
                 item["wireXml"] = WireJson(bodyCase, observedXml);
@@ -381,6 +392,7 @@ public partial class ErrorResponseBodyRuntimeTests
         string? accept)
     {
         using var request = new HttpRequestMessage(new HttpMethod(bodyCase.Method), bodyCase.Path);
+
         if (accept is not null)
         {
             request.Headers.TryAddWithoutValidation("Accept", accept);
@@ -478,6 +490,7 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var bytes = new byte[70_001];
         var seed = kind.Aggregate(17, (h, c) => (h * 31) + c);
+
         for (var i = 0; i < bytes.Length; i++)
         {
             bytes[i] = (byte)((i * 31) + seed + (i >> 8));
@@ -532,6 +545,7 @@ public partial class ErrorResponseBodyRuntimeTests
             {
                 var error = ReadWireError(wire);
                 var expectedError = BodyMediaExpectedError(bodyCase);
+
                 if (error is null)
                 {
                     return (VerdictFail, $"expected an error body, got {wire.MediaType}: {Short(wire.Body)}");
@@ -622,6 +636,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 ["id"] = (int?)user.Attribute("id"),
                 ["name"] = user.Elements().FirstOrDefault(e => e.Name.LocalName == "name")?.Value,
             };
+
             if (user.Elements().FirstOrDefault(e => e.Name.LocalName == "tags") is { } tags)
             {
                 result["tags"] = new JsonArray([.. tags.Elements().Select(t => (JsonNode)JsonValue.Create(t.Value))]);
@@ -725,6 +740,7 @@ public partial class ErrorResponseBodyRuntimeTests
         JsonObject ErrorVerdict()
         {
             var status = (int?)read["status"];
+
             if (client == "throw")
             {
                 return kind == "threw" && status == wire.Status
@@ -768,6 +784,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 case "problem":
                 {
                     var text = (string?)expected["detail"] ?? (string?)expected["title"];
+
                     if (client == "epo" && type is not ("ProblemDetails" or "ValidationProblemDetails"))
                     {
                         return BodyMediaCell(VerdictFail, LossShape, $"expected a typed ProblemDetails, read {type}", summary);
@@ -806,6 +823,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
             var file = BodyMediaExpectedFile(bodyCase)!.Value;
             var losses = new List<string>();
+
             if (!string.Equals((string?)read["sha256"], file.Sha256, StringComparison.Ordinal))
             {
                 losses.Add(LossBytes);
@@ -885,6 +903,7 @@ public partial class ErrorResponseBodyRuntimeTests
         string summary)
     {
         var cell = Cell(verdict, why, summary);
+
         if (loss is not null)
         {
             cell["loss"] = new JsonObject { ["kind"] = loss };
@@ -903,6 +922,7 @@ public partial class ErrorResponseBodyRuntimeTests
             case JsonObject obj:
             {
                 var copy = new JsonObject();
+
                 foreach (var (key, value) in obj)
                 {
                     if (value is not null)
@@ -927,12 +947,14 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-bodymedia-e2e", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             var yamlPath = Path.Combine(work, "ErrorBodies.yaml");
             File.WriteAllText(yamlPath, Spec(BodyMediaYaml));
 
             var cli = FindCliExecutable();
+
             foreach (var client in (string[])["Fetch", "Axios"])
             {
                 var output = Path.Combine(work, client.ToLowerInvariant());
@@ -948,6 +970,7 @@ public partial class ErrorResponseBodyRuntimeTests
             NodeWorkspace.Link(work);
 
             var result = new Dictionary<string, Dictionary<string, JsonObject>>(StringComparer.Ordinal);
+
             foreach (var client in (string[])["fetch", "axios", "axios-fetch"])
             {
                 var run = RunTool("npx", $"tsx harness.mts {client}", work, TimeSpan.FromMinutes(5));

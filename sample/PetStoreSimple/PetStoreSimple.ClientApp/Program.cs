@@ -55,6 +55,7 @@ try
     {
         var allPets = listResult.OkContent;
         Console.WriteLine("   Found pets:");
+
         foreach (var pet in allPets)
         {
             Console.WriteLine($"   - {pet.Name} (ID: {pet.Id}, Tag: {pet.Tag})");

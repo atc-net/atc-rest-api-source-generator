@@ -62,6 +62,7 @@ public static class OutputCacheDependencyInjectionExtractor
         // The shared policy's types: the output cache's, HttpMethods / StatusCodes, ValueTask and CancellationToken
         var hasShared = policies.Values.Any(p => p.Shared);
         string[] namespaces = [NamespaceConstants.SystemCodeDomCompiler, $"{projectName}.Generated.Caching"];
+
         if (hasShared)
         {
             namespaces =
@@ -216,6 +217,7 @@ public static class OutputCacheDependencyInjectionExtractor
     {
         // A shared answer: built without the default policy, which skips every authenticated request
         var indent = config.Shared ? 20 : 16;
+
         if (config.Shared)
         {
             builder.AppendLine(12, "options.AddPolicy(");

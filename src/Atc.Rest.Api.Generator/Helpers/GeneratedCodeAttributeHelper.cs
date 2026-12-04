@@ -112,6 +112,7 @@ public static class GeneratedCodeAttributeHelper
         var eol = lines.Find(l => l.Eol.Length > 0).Eol ?? "\n";
 
         var result = new StringBuilder(content.Length + pragma.Length + eol.Length);
+
         if (insertAfter < 0)
         {
             result.Append(pragma).Append(eol);
@@ -120,6 +121,7 @@ public static class GeneratedCodeAttributeHelper
         for (var i = 0; i < lines.Count; i++)
         {
             result.Append(lines[i].Text).Append(lines[i].Eol);
+
             if (i == insertAfter)
             {
                 if (lines[i].Eol.Length == 0)

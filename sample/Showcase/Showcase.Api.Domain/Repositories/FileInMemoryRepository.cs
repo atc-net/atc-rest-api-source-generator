@@ -157,6 +157,7 @@ public sealed class FileInMemoryRepository
     {
         // Create raw RGB pixel data
         var pixels = new byte[width * height * 3];
+
         for (var y = 0; y < height; y++)
         {
             var t = (float)y / (height - 1);
@@ -185,6 +186,7 @@ public sealed class FileInMemoryRepository
         int squareSize)
     {
         var pixels = new byte[width * height * 3];
+
         for (var y = 0; y < height; y++)
         {
             for (var x = 0; x < width; x++)
@@ -229,9 +231,11 @@ public sealed class FileInMemoryRepository
         // IDAT chunk - compress the image data
         var rawData = new byte[(width * 3 * height) + height]; // +height for filter bytes
         var rawIdx = 0;
+
         for (var y = 0; y < height; y++)
         {
             rawData[rawIdx++] = 0; // Filter type: None
+
             for (var x = 0; x < width * 3; x++)
             {
                 rawData[rawIdx++] = rgbPixels[(y * width * 3) + x];
@@ -294,9 +298,11 @@ public sealed class FileInMemoryRepository
     private static uint Crc32(byte[] data)
     {
         uint crc = 0xFFFFFFFF;
+
         foreach (var b in data)
         {
             crc ^= b;
+
             for (var i = 0; i < 8; i++)
             {
                 crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
@@ -309,6 +315,7 @@ public sealed class FileInMemoryRepository
     private static int Adler32(byte[] data)
     {
         uint a = 1, b = 0;
+
         foreach (var d in data)
         {
             a = (a + d) % 65521;

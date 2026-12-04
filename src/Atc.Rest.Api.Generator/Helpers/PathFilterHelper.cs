@@ -70,6 +70,7 @@ public static class PathFilterHelper
         var allowedPaths = FilterPaths(document.Paths.Keys, includePaths, excludePaths);
 
         var filteredPaths = new OpenApiPaths();
+
         foreach (var path in document.Paths)
         {
             if (allowedPaths.Contains(path.Key))

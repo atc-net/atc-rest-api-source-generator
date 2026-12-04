@@ -1030,6 +1030,7 @@ public sealed class GenerateClientTypeScriptCommandTests : IDisposable
 
         // At least one enum file should use export enum syntax
         var anyHasExportEnum = false;
+
         foreach (var enumFile in enumFiles)
         {
             var content = await File.ReadAllTextAsync(enumFile, TestContext.Current.CancellationToken);

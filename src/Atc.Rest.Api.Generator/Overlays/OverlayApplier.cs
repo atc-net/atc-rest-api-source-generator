@@ -39,9 +39,11 @@ public static class OverlayApplier
         }
 
         var result = document?.DeepClone();
+
         foreach (var action in actions)
         {
             result = ApplyAction(result, action, problems);
+
             if (problems.Any(p => p.IsError))
             {
                 return new OverlayApplication(document, problems);
@@ -93,6 +95,7 @@ public static class OverlayApplier
         }
 
         var actions = new List<OverlayAction>();
+
         for (var i = 0; i < actionNodes.Count; i++)
         {
             if (ReadAction(actionNodes[i], i, minor, reusable, problems) is { } action)
@@ -110,6 +113,7 @@ public static class OverlayApplier
         List<OverlayProblem> problems)
     {
         var reusable = new Dictionary<string, JsonObject?>(StringComparer.Ordinal);
+
         if (root["components"] is null)
         {
             return reusable;
@@ -128,6 +132,7 @@ public static class OverlayApplier
         }
 
         RejectUnknownFields(components, new HashSet<string>(StringComparer.Ordinal) { "actions" }, "components", null, problems);
+
         if (components["actions"] is not JsonObject definitions)
         {
             return reusable;
@@ -142,6 +147,7 @@ public static class OverlayApplier
             }
 
             RejectUnknownFields(body, ReusableActionFields, $"the reusable action '{definition.Key}'", null, problems);
+
             if (body["fields"] is not JsonObject fields)
             {
                 problems.Add(Error(null, $"The reusable action '{definition.Key}' needs 'fields'."));
@@ -176,6 +182,7 @@ public static class OverlayApplier
 
         var description = action["description"] is JsonValue d ? d.ToString() : null;
         var fields = action;
+
         if (action["$ref"] is not null)
         {
             if (minor < 2)
@@ -216,6 +223,7 @@ public static class OverlayApplier
 
         var target = ParsePath(targetValue.ToString(), "target", index, problems);
         JsonPathQuery? copy = null;
+
         if (fields["copy"] is { } copyNode)
         {
             if (minor < 1)
@@ -233,6 +241,7 @@ public static class OverlayApplier
         }
 
         var remove = false;
+
         if (fields["remove"] is { } removeNode)
         {
             var kind = OverlayValueKind(removeNode);
@@ -288,6 +297,7 @@ public static class OverlayApplier
         List<OverlayProblem> problems)
     {
         List<JsonPathMatch> targets;
+
         try
         {
             targets = Distinct(action.Target.Select(document));
@@ -334,9 +344,11 @@ public static class OverlayApplier
 
         JsonNode? value;
         string source;
+
         if (action.Copy is not null)
         {
             IReadOnlyList<JsonPathMatch> sources;
+
             try
             {
                 sources = action.Copy.Select(document);

@@ -49,12 +49,14 @@ public static class QueryObjectModelExtractor
         var parameters = record.Parameters ?? [];
         var locals = new List<(ParameterBaseParameters Parameter, string Local, string? WireName)>();
         var extensibleEnums = new HashSet<string>(StringComparer.Ordinal);
+
         for (var i = 0; i < parameters.Count; i++)
         {
             var parameter = parameters[i];
             var property = queryObject.Properties
                 .FirstOrDefault(p => string.Equals(Normalize(p.WireName), Normalize(parameter.Name), StringComparison.Ordinal));
             locals.Add((parameter, $"value{i.ToString(CultureInfo.InvariantCulture)}", property?.WireName));
+
             if (property is not null && ExtensibleEnumHelper.IsExtensibleEnum(property.Schema, registry))
             {
                 extensibleEnums.Add(property.WireName);
@@ -81,6 +83,7 @@ public static class QueryObjectModelExtractor
         sb.AppendLine("            return false;");
         sb.AppendLine("        }");
         sb.AppendLine();
+
         foreach (var (parameter, local, _) in locals)
         {
             sb.AppendLine($"        {Simple(parameter)}? {local} = null;");
@@ -97,6 +100,7 @@ public static class QueryObjectModelExtractor
         sb.AppendLine("            var text = pair.Substring(separator + 1);");
         sb.AppendLine("            switch (pair.Substring(0, separator))");
         sb.AppendLine("            {");
+
         foreach (var (parameter, local, wireName) in locals.Where(l => l.WireName is not null))
         {
             sb.AppendLine($"                case {CSharpLiteralHelper.ToStringLiteral(wireName!)}:");
@@ -123,6 +127,7 @@ public static class QueryObjectModelExtractor
         sb.AppendLine("        }");
         sb.AppendLine();
         sb.AppendLine($"        result = new {typeName}(");
+
         for (var i = 0; i < locals.Count; i++)
         {
             var (parameter, local, _) = locals[i];

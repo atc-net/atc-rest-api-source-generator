@@ -91,6 +91,7 @@ public sealed class SpecSplitCommand : Command<SpecSplitCommandSettings>
         if (errors.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]Split errors ({errors.Count}):[/]");
+
             foreach (var error in errors)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]•[/] {error.Message}");
@@ -102,6 +103,7 @@ public sealed class SpecSplitCommand : Command<SpecSplitCommandSettings>
         if (warnings.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]Split warnings ({warnings.Count}):[/]");
+
             foreach (var warning in warnings)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]•[/] {warning.Message}");
@@ -165,6 +167,7 @@ public sealed class SpecSplitCommand : Command<SpecSplitCommandSettings>
         // Summary
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Total files:[/] {splitResult.AllFiles.Count.ToString(CultureInfo.InvariantCulture)}");
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Part files:[/] {splitResult.PartFiles.Count.ToString(CultureInfo.InvariantCulture)}");
+
         if (splitResult.CommonFile is not null)
         {
             AnsiConsole.MarkupLine("[blue]Common file:[/] Yes");

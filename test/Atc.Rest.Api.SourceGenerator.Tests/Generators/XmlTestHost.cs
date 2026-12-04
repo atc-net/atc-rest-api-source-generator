@@ -68,6 +68,7 @@ internal sealed class XmlTestHost : IAsyncDisposable
         builder.Services.AddEndpointsApiExplorer();
         configureServices?.Invoke(builder.Services);
         assembly.GetType(registrationTypeName, throwOnError: true)!.GetMethod("Register")!.Invoke(null, [builder.Services]);
+
         if (plainHost)
         {
             builder.Services.AddProblemDetails();
@@ -79,6 +80,7 @@ internal sealed class XmlTestHost : IAsyncDisposable
 
         var webApp = builder.Build();
         webApp.Urls.Add("http://127.0.0.1:0");
+
         if (plainHost && !webApp.Environment.IsDevelopment())
         {
             webApp.UseExceptionHandler();
@@ -86,6 +88,7 @@ internal sealed class XmlTestHost : IAsyncDisposable
 
         configure?.Invoke(webApp);
         configureWithAssembly?.Invoke(webApp, assembly);
+
         if (plainHost)
         {
             webApp.UseStatusCodePages();
@@ -114,6 +117,7 @@ internal sealed class XmlTestHost : IAsyncDisposable
             Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body)),
         };
         request.Content.Headers.TryAddWithoutValidation("Content-Type", contentType);
+
         if (accept is not null)
         {
             request.Headers.TryAddWithoutValidation("Accept", accept);
@@ -144,6 +148,7 @@ internal sealed class XmlTestHost : IAsyncDisposable
         string? body = null)
     {
         using var request = new HttpRequestMessage(method, path);
+
         if (body is not null)
         {
             request.Content = new ByteArrayContent(Encoding.UTF8.GetBytes(body));

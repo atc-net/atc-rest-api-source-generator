@@ -181,6 +181,7 @@ public class ParameterBindingValidatorTests
         var diagnostics = OpenApiDocumentValidator.Validate(ValidateSpecificationStrategy.None, document, [], TestFilePath);
 
         var errors = diagnostics.Where(d => d.RuleId == RuleIdentifiers.QueryObjectKeyCollision).ToList();
+
         if (collides)
         {
             var error = Assert.Single(errors);

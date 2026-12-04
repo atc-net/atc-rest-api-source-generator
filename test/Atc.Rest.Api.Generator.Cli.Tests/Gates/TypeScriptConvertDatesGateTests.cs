@@ -57,6 +57,7 @@ public sealed class TypeScriptConvertDatesGateTests
             NodeWorkspace.Link(workDir);
 
             var failures = new StringBuilder();
+
             foreach (var timeZone in new[] { "America/Los_Angeles", "Pacific/Auckland" })
             {
                 var run = NodeToolchain.RunNpx(

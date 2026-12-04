@@ -214,6 +214,7 @@ public class DomainGlobalUsingsHelperTests
         // though it never originated from this generator.
         var tempDir = Path.Combine(Path.GetTempPath(), "EnsureUpdatedThirdParty_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
+
         try
         {
             var globalUsingsPath = Path.Combine(tempDir, "GlobalUsings.cs");
@@ -272,6 +273,7 @@ public class DomainGlobalUsingsHelperTests
         // failing with CS0234 ('Devices' does not exist in '{root}.Generated').
         var tempDir = Path.Combine(Path.GetTempPath(), "EnsureUpdatedCollapsed_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
+
         try
         {
             var globalUsingsPath = Path.Combine(tempDir, "GlobalUsings.cs");
@@ -322,6 +324,7 @@ public class DomainGlobalUsingsHelperTests
         // are intentional user constructs and must NEVER be pruned.
         var tempDir = Path.Combine(Path.GetTempPath(), "EnsureUpdatedAlias_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
+
         try
         {
             var globalUsingsPath = Path.Combine(tempDir, "GlobalUsings.cs");
@@ -368,6 +371,7 @@ public class DomainGlobalUsingsHelperTests
         // cannot be stale generator output for this project.
         var tempDir = Path.Combine(Path.GetTempPath(), "EnsureUpdatedThirdPartySingleSeg_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
+
         try
         {
             var globalUsingsPath = Path.Combine(tempDir, "GlobalUsings.cs");
@@ -418,6 +422,7 @@ public class DomainGlobalUsingsHelperTests
         // must survive even though the root differs from `rootNamespace`.
         var tempDir = Path.Combine(Path.GetTempPath(), "EnsureUpdatedAlienSegment_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
+
         try
         {
             var globalUsingsPath = Path.Combine(tempDir, "GlobalUsings.cs");
@@ -463,6 +468,7 @@ public class DomainGlobalUsingsHelperTests
         // a non-existent namespace and SHOULD be pruned.
         var tempDir = Path.Combine(Path.GetTempPath(), "EnsureUpdatedStaleSingleSeg_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
+
         try
         {
             var globalUsingsPath = Path.Combine(tempDir, "GlobalUsings.cs");

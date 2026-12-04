@@ -99,6 +99,7 @@ public sealed class GenerateClientCommandTests : IDisposable
         Assert.True(isSuccessful, $"Expected success but got failure. Output: {cleanOutput}");
 
         var csprojContent = await File.ReadAllTextAsync(Path.Combine(outputPath, $"{projectName}.csproj"), TestContext.Current.CancellationToken);
+
         foreach (var fileName in new[] { "MultiParts.yaml", "MultiParts_Products.yaml", "MultiParts_Users.yaml" })
         {
             Assert.True(File.Exists(Path.Combine(outputPath, fileName)), $"{fileName} should be copied");

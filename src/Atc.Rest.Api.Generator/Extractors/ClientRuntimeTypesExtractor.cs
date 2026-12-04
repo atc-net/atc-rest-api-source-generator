@@ -210,6 +210,7 @@ public static class ClientRuntimeTypesExtractor
         sb.AppendLine(8, "return FromHeaders(content, response.Content.Headers);");
         sb.AppendLine(4, "}");
         sb.AppendLine();
+
         if (includeEndpointResponse)
         {
             sb.AppendLine(4, "/// <summary>");
@@ -592,6 +593,7 @@ public static class ClientRuntimeTypesExtractor
         sb.AppendLine(4, "private static T? DeserializeLeniently<T>(string content)");
         sb.AppendLine(8, "=> global::System.Text.Json.JsonSerializer.Deserialize<T>(content, LenientOptions);");
         sb.AppendLine();
+
         if (hasXml)
         {
             AppendWithXmlProblemBody(sb);

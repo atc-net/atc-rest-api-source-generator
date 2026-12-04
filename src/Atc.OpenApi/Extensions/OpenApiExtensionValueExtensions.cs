@@ -119,6 +119,7 @@ public static class OpenApiExtensionValueExtensions
             }
 
             var result = new List<string>();
+
             foreach (var item in array)
             {
                 if (item is JsonValue value && value.TryGetValue<string>(out var text))

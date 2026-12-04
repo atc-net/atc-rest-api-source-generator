@@ -16,6 +16,7 @@ internal static class SchemaConstraintValidator
     {
         var diagnostics = new List<DiagnosticMessage>();
         var visited = new HashSet<OpenApiSchema>(ByReference.Instance);
+
         foreach (var schema in document.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal))
         {
             Walk(schema.Value, schema.Key, $"Schema '{schema.Key}'", diagnostics, sourceFilePath, visited);
@@ -28,6 +29,7 @@ internal static class SchemaConstraintValidator
             foreach (var operation in path.Value.Operations ?? new Dictionary<HttpMethod, OpenApiOperation>())
             {
                 var name = $"{operation.Key.Method.ToUpperInvariant()} {path.Key}";
+
                 foreach (var parameter in (path.Value.Parameters ?? []).Concat(operation.Value.Parameters ?? []))
                 {
                     Walk(parameter?.Schema, name, $"Operation '{name}' parameter '{parameter?.Name}'", diagnostics, sourceFilePath, visited);
@@ -96,6 +98,7 @@ internal static class SchemaConstraintValidator
         }
 
         Walk(actual.Items, schemaName, $"{where} items", diagnostics, sourceFilePath, visited);
+
         foreach (var member in (actual.AllOf ?? []).Concat(actual.OneOf ?? []).Concat(actual.AnyOf ?? []))
         {
             Walk(member, schemaName, where, diagnostics, sourceFilePath, visited);

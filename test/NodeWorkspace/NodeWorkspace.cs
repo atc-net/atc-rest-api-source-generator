@@ -75,6 +75,7 @@ internal static class NodeWorkspace
             try
             {
                 Unlink(workDirectory);
+
                 if (Directory.Exists(workDirectory))
                 {
                     Directory.Delete(workDirectory, recursive: true);
@@ -152,6 +153,7 @@ internal static class NodeWorkspace
     private static FileStream AcquireLock(string path)
     {
         var deadline = DateTime.UtcNow + TimeSpan.FromMinutes(15);
+
         while (true)
         {
             try
@@ -214,6 +216,7 @@ internal static class NodeWorkspace
         process.Start();
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
+
         if (!process.WaitForExit((int)timeout.TotalMilliseconds))
         {
             try
@@ -229,6 +232,7 @@ internal static class NodeWorkspace
         }
 
         process.WaitForExit();
+
         lock (sync)
         {
             return (process.ExitCode, output.ToString());

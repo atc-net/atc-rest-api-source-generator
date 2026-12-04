@@ -85,6 +85,7 @@ public sealed class GenerateServerCommandTests : IDisposable
         const string listPets = "  /pets:\n    get:\n      operationId: listPets\n      responses:\n        '204':\n          description: OK\n";
         var basePath = Path.Combine(specDir, "Shop.yaml");
         await File.WriteAllTextAsync(basePath, header + (fileName == "Shop.yaml" ? paths : listPets), TestContext.Current.CancellationToken);
+
         if (fileName != "Shop.yaml")
         {
             await File.WriteAllTextAsync(Path.Combine(specDir, fileName), header + paths, TestContext.Current.CancellationToken);
@@ -260,6 +261,7 @@ public sealed class GenerateServerCommandTests : IDisposable
         Assert.True(isSuccessful, $"Expected success but got failure. Output: {CliTestHelper.StripAnsiCodes(output)}");
         var hostFolder = Path.Combine(repoRoot, "src", "Contoso.Api");
         var launchSettings = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(hostFolder, "Properties", "launchSettings.json"), TestContext.Current.CancellationToken))!;
+
         foreach (var profile in new[] { "http", "https" })
         {
             Assert.Equal("Development", (string?)launchSettings["profiles"]![profile]!["environmentVariables"]!["ASPNETCORE_ENVIRONMENT"]);

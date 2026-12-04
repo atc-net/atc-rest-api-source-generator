@@ -350,6 +350,7 @@ public class OpenApiParameterExtensionsTests
         var queryObject = param.GetQueryObject();
 
         Assert.Equal(isQueryObject, queryObject is not null);
+
         if (queryObject is not null)
         {
             Assert.Equal(deepObject, queryObject.DeepObject);

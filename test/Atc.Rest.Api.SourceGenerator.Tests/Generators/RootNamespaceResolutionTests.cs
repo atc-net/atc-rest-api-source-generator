@@ -117,6 +117,7 @@ public class RootNamespaceResolutionTests
         bool twoPathSegments)
     {
         var yaml = Yaml.Replace("{{title}}", title, StringComparison.Ordinal);
+
         if (twoPathSegments)
         {
             // A second path segment: each segment's interfaces get a namespace of their own

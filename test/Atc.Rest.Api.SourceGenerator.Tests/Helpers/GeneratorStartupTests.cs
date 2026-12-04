@@ -44,6 +44,7 @@ public sealed class GeneratorStartupTests
 
         Assert.Empty(diagnostics);
         Assert.Equal(expected, started is not null);
+
         if (started is { } value)
         {
             Assert.Equal("Contoso.Pets", value.Config.Namespace);

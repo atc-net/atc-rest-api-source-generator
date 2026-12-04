@@ -22,6 +22,7 @@ public static class OverlayDocumentReader
         try
         {
             var stream = new SharpYaml.Serialization.YamlStream();
+
             using (var reader = new StringReader(content))
             {
                 stream.Load(reader);

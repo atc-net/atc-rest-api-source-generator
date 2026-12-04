@@ -105,6 +105,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
 
                 // Resolve resilience package if spec has retry configuration
                 Version? resilienceVersion = null;
+
                 if (parsedDocument is not null && parsedDocument.HasRetryConfiguration())
                 {
                     resilienceVersion = TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
@@ -114,6 +115,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
 
                 // The SignalR client, if the spec declares hubs: the typed hub clients build on it
                 Version? signalRClientVersion = null;
+
                 if (parsedDocument is not null && SignalRHubHelper.Parse(parsedDocument).Count > 0)
                 {
                     signalRClientVersion = TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
@@ -129,6 +131,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
 
                 // Step 3: Create output directory if it doesn't exist
                 ctx.Status("Creating output directory...");
+
                 try
                 {
                     if (!Directory.Exists(outputPath))
@@ -145,6 +148,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
 
                 // Step 4: Copy the YAML specification file to output directory
                 ctx.Status("Copying specification file...");
+
                 if (!CopySpecificationFile(specPath, outputPath, specFileName))
                 {
                     return 1;
@@ -153,6 +157,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
                 // Multi-part specification: the part files ({Base}_{Part}.yaml) go along, or the build
                 // would generate a client for the base file only.
                 var partFileNames = new List<string>();
+
                 foreach (var partFile in SpecificationService.DiscoverPartFiles(specPath))
                 {
                     var partFileName = Path.GetFileName(partFile.FilePath);
@@ -177,6 +182,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
 
                 // Step 5: Create or update marker file with client config
                 ctx.Status("Creating marker file...");
+
                 if (!CreateOrUpdateMarkerFile(outputPath, clientConfig))
                 {
                     return 1;
@@ -184,6 +190,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
 
                 // Step 6: Create or update project file (using local YAML file name)
                 ctx.Status("Creating project file...");
+
                 if (!CreateOrUpdateProjectFile(outputPath, projectName, specFileName, partFileNames, sourceGeneratorVersion, restClientVersion, resilienceVersion, signalRClientVersion))
                 {
                     return 1;
@@ -318,6 +325,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
         out List<string> overlayFileNames)
     {
         overlayFileNames = [];
+
         foreach (var overlay in overlays.Select(OverlayCliHelper.FullPath))
         {
             var overlayFileName = Path.GetFileName(overlay);
@@ -430,6 +438,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
             {
                 var csprojContent = GenerateProjectFileContent(specFileName, sourceGeneratorVersion, restClientVersion, resilienceVersion, signalRClientVersion);
                 FileSystemTransaction.WriteAllText(csprojPath, csprojContent);
+
                 foreach (var partFileName in partFileNames)
                 {
                     UpdateProjectFileIfNeeded(csprojPath, partFileName);
@@ -440,6 +449,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
             else
             {
                 var updated = UpdateProjectFileIfNeeded(csprojPath, specFileName);
+
                 foreach (var partFileName in partFileNames)
                 {
                     updated |= UpdateProjectFileIfNeeded(csprojPath, partFileName);

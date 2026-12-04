@@ -90,6 +90,7 @@ public sealed partial class GatewayService
             .ConfigureAwait(false);
 
         var etag = result.ETagHeader;
+
         if (result.IsNotModified)
         {
             return (null, etag, true);

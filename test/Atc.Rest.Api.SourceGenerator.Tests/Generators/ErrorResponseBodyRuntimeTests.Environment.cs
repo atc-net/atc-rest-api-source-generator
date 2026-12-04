@@ -20,10 +20,12 @@ public partial class ErrorResponseBodyRuntimeTests
         bool plainHost)
     {
         var hostName = plainHost ? "the MapEndpoints host" : "the Atc.Rest.MinimalApi host";
+
         foreach (var environment in (string[])["Production", "Development"])
         {
             await using var host = await ErrorBodyHost.StartAsync(plainHost: plainHost, environment: environment);
             using var http = new HttpClient { BaseAddress = host.BaseAddress };
+
             foreach (var (mode, message, typeName) in ExceptionProbes)
             {
                 using var response = await http.GetAsync(new Uri($"faults/{mode}", UriKind.Relative), TestContext.Current.CancellationToken);

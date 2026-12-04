@@ -111,6 +111,7 @@ public static class SignalRHubExtractor
         sb.AppendLine("/// <summary>");
         sb.AppendLine($"/// What the {hub.Key} hub sends its clients: the client interface of a strongly typed hub");
         sb.AppendLine($"/// (<c>Hub&lt;I{name}HubClient&gt;</c>, <c>IHubContext&lt;THub, I{name}HubClient&gt;</c>). A method is sent under its name.");
+
         if (typedEvents.Count < members.Events.Count)
         {
             sb.AppendLine("/// An event whose name is no C# identifier cannot be a method of it: send it with");
@@ -133,6 +134,7 @@ public static class SignalRHubExtractor
         sb.AppendLine("/// <summary>");
         sb.AppendLine($"/// What a client invokes on the {hub.Key} hub: implement it on the hub class, so the hub cannot drift from");
         sb.AppendLine("/// the specification.");
+
         if (hasUntypedMethod)
         {
             sb.AppendLine("/// A method whose name is no C# identifier is named in PascalCase here and needs");
@@ -160,6 +162,7 @@ public static class SignalRHubExtractor
         sb.AppendLine($"public static class {name}HubContract");
         sb.AppendLine("{");
         AppendNames(sb, hub, members);
+
         foreach (var e in members.Events)
         {
             sb.AppendLine();
@@ -169,6 +172,7 @@ public static class SignalRHubExtractor
             var arguments = Arguments(e.Member, models, "clients", "cancellationToken");
             sb.AppendLine(4, $"public static Task Send{e.Identifier}Async(");
             sb.AppendLine(8, "this IClientProxy clients,");
+
             foreach (var (type, argument) in arguments)
             {
                 sb.AppendLine(8, $"{type} {argument},");
@@ -198,6 +202,7 @@ public static class SignalRHubExtractor
         sb.AppendLine("/// <example>");
         sb.AppendLine("/// <code>");
         sb.AppendLine($"/// var hub = new {name}HubClient(new HubConnectionBuilder().WithUrl(new Uri(baseAddress, {name}HubClient.Url)).WithAutomaticReconnect().Build());");
+
         if (members.Events.Count > 0)
         {
             var first = members.Events[0];
@@ -309,6 +314,7 @@ public static class SignalRHubExtractor
         sb.AppendLine(4, "/// The path the hub is mapped at.");
         sb.AppendLine(4, "/// </summary>");
         sb.AppendLine(4, $"public const string Url = {CSharpLiteralHelper.ToStringLiteral(hub.Path)};");
+
         foreach (var (title, summary, list) in new[]
                  {
                      ("Events", "The names of the events the hub sends, as they are on the wire.", members.Events),
@@ -321,6 +327,7 @@ public static class SignalRHubExtractor
             sb.AppendLine(4, "/// </summary>");
             sb.AppendLine(4, $"public static class {title}");
             sb.AppendLine(4, "{");
+
             foreach (var member in list)
             {
                 sb.AppendLine(8, $"public const string {member.Identifier} = {CSharpLiteralHelper.ToStringLiteral(member.Member.Name)};");
@@ -360,6 +367,7 @@ public static class SignalRHubExtractor
     {
         var taken = new HashSet<string>(reserved, StringComparer.Ordinal);
         var parameters = new List<(string Type, string Name)>();
+
         foreach (var argument in member.Arguments)
         {
             var pascal = CSharpKeywordHelper.EnsureIdentifierStart(argument.Name.ToPascalCaseForDotNet(), "Argument");
@@ -395,6 +403,7 @@ public static class SignalRHubExtractor
     {
         var taken = new HashSet<string>(reserved, StringComparer.Ordinal);
         var named = new List<NamedMember>();
+
         foreach (var member in members)
         {
             var isIdentifier = CSharpKeywordHelper.IsValidIdentifier(member.Name);

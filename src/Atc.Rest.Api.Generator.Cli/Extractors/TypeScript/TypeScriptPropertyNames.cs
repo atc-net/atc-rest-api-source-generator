@@ -27,6 +27,7 @@ internal static class TypeScriptPropertyNames
         }
 
         var isEarlier = true;
+
         foreach (var other in modelKeys)
         {
             if (string.Equals(other, key, StringComparison.Ordinal))

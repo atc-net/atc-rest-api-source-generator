@@ -178,6 +178,7 @@ public static class TupleExtractor
         }
 
         sb.AppendLine();
+
         if (additionalItems is not null)
         {
             sb.AppendLine(8, $"var additionalItems = new List<{additionalItemType}>();");
@@ -198,6 +199,7 @@ public static class TupleExtractor
         }
 
         var arguments = fixedItems.Select((_, i) => $"item{i}").ToList();
+
         if (additionalItems is not null)
         {
             arguments.Add("additionalItems.ToArray()");
@@ -213,6 +215,7 @@ public static class TupleExtractor
         sb.AppendLine(8, "JsonSerializerOptions options)");
         sb.AppendLine(4, "{");
         sb.AppendLine(8, "writer.WriteStartArray();");
+
         foreach (var item in fixedItems)
         {
             sb.AppendLine(8, $"JsonSerializer.Serialize(writer, value.{item.Name}, Info<{ItemTypeName(item)}>(options));");

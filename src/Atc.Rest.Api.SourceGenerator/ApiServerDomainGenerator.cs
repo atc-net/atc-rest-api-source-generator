@@ -112,6 +112,7 @@ public class ApiServerDomainGenerator : IIncrementalGenerator
 
             // Everything from here runs under the catch: a failure before the base file is known is reported on the marker
             var filePath = markerInfo.Path;
+
             try
             {
                 GeneratorFaultInjection.ThrowIfRequested(RuleIdentifiers.HandlerScaffoldGenerationError);
@@ -269,6 +270,7 @@ public class ApiServerDomainGenerator : IIncrementalGenerator
         // implement it. Keeping every namespace (rather than collapsing to one) lets the
         // loop below prefer a user-written handler over a scaffolded stub of the same name.
         var implementedHandlers = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var handler in summary.ImplementedHandlers)
         {
             var namespaces = implementedHandlers.GetOrAdd(handler.Name, _ => new List<string>());
@@ -381,6 +383,7 @@ public class ApiServerDomainGenerator : IIncrementalGenerator
 
         // Use discovered interface namespaces if available, otherwise fall back to path-segment based
         List<string> handlerInterfaceNamespaces;
+
         if (discoveredInterfaceNamespaces.Count > 0)
         {
             handlerInterfaceNamespaces = discoveredInterfaceNamespaces

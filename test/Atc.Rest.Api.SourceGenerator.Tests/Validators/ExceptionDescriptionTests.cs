@@ -11,6 +11,7 @@ public sealed class ExceptionDescriptionTests
     public void AThrownException_IsDescribedWithItsTypeMessageAndFrames()
     {
         Exception thrown;
+
         try
         {
             ExplodeInAMethodOfItsOwn();

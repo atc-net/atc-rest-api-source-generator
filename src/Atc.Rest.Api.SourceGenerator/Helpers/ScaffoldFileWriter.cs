@@ -77,6 +77,7 @@ internal static class ScaffoldFileWriter
         Encoding encoding)
     {
         var temporaryPath = WriteTemporary(filePath, content, encoding);
+
         try
         {
             if (File.Exists(filePath))

@@ -38,6 +38,7 @@ internal static class GeneratorStartup
 
         var marker = markers[0];
         TConfig config;
+
         try
         {
             config = MarkerConfigInspector.Read<TConfig>(marker.Content, out var markerProblems);

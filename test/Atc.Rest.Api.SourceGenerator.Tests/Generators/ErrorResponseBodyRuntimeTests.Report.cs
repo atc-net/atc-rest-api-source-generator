@@ -216,6 +216,7 @@ public partial class ErrorResponseBodyRuntimeTests
     public void NotExercised_NamesRatchetedCellsOnlyWhileTheMatrixHasThem()
     {
         var ratchets = Ratchets();
+
         foreach (var (key, sentences) in ((string, string[])[])[
             ("errorBodies", EndToEndNotExercised),
             ("bodyMedia", BodyMediaNotExercised),
@@ -239,6 +240,7 @@ public partial class ErrorResponseBodyRuntimeTests
     public void RatchetReasons_GiveEveryKnownCellAReason()
     {
         var reasons = RatchetReasons();
+
         foreach (var (key, cells) in Ratchets())
         {
             Assert.All(cells!.AsArray(), cell => Assert.False(string.IsNullOrWhiteSpace((string?)reasons[key]?[(string)cell!])));
@@ -367,6 +369,7 @@ public partial class ErrorResponseBodyRuntimeTests
     public void HandWrittenNotes_CarryNoTestCounts()
     {
         var docs = Path.Combine(FindRepositoryRoot(), ReportFolderName);
+
         foreach (var file in (string[])["test-suite-report.readiness.html", "test-suite-report.review.html"])
         {
             var path = Path.Combine(docs, file);
@@ -420,18 +423,22 @@ public partial class ErrorResponseBodyRuntimeTests
         var matrices = new JsonObject();
         var unexpected = new JsonArray();
         var knownCount = 0;
+
         foreach (var (key, cases) in MatrixCases(matrix))
         {
             var known = matrix["ratchet"]?[key]?.AsArray().Select(k => (string)k!).ToHashSet(StringComparer.Ordinal) ?? [];
             var tally = new Dictionary<string, int>(StringComparer.Ordinal);
             var caseCount = 0;
             var clients = new HashSet<string>(StringComparer.Ordinal);
+
             foreach (var item in cases)
             {
                 caseCount++;
+
                 if (item["wire"]?["verdict"] is { } wireVerdict)
                 {
                     tally[(string)wireVerdict!] = tally.GetValueOrDefault((string)wireVerdict!) + 1;
+
                     if (string.Equals((string)wireVerdict!, "fail", StringComparison.Ordinal))
                     {
                         // A server answer the matrix's ratchet lists (as "case [wire]") is known, like a client cell
@@ -567,6 +574,7 @@ public partial class ErrorResponseBodyRuntimeTests
     private static JsonObject RatchetReasons()
     {
         var reasons = new JsonObject();
+
         foreach (var (key, known) in ((string, Dictionary<string, string>)[])[
             ("requestBinding", KnownRequestBindingFailures),
             ("requestBindingPlain", KnownPlainRequestBindingFailures),
@@ -595,12 +603,15 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var cells = new JsonObject();
         var totals = new JsonObject();
+
         foreach (var (key, cases) in MatrixCases(matrix))
         {
             var tally = new Dictionary<string, int>(StringComparer.Ordinal);
+
             foreach (var item in cases)
             {
                 var caseId = (string)item["id"]!;
+
                 if (item["wire"]?["verdict"] is { } wireVerdict)
                 {
                     cells[$"{key}|{caseId}|wire"] = (string)wireVerdict!;
@@ -672,6 +683,7 @@ public partial class ErrorResponseBodyRuntimeTests
         JsonObject matrix)
     {
         yield return ("errorBodies", matrix["cases"]!.AsArray().Select(c => c!.AsObject()));
+
         foreach (var key in (string[])["errorBodiesPlain", "errorBodiesOff", "errorBodies31", "bodyMedia", "bodyMedia31", "requestBinding", "requestBindingPlain", "requestBindingOff", "requestBinding31", "guard", "guard31", "feature", "feature31", .. EnumCasingHosts.Select(h => h.Key), .. ValidationHosts.Select(h => h.Key), .. ValidationCombinedHosts.Select(h => h.Key)])
         {
             if (matrix[key]?["cases"] is JsonArray cases)
@@ -705,6 +717,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var now = current["cells"]!.AsObject().ToDictionary(c => c.Key, c => (string)c.Value!, StringComparer.Ordinal);
 
         var changed = new JsonArray();
+
         foreach (var cell in now.Where(c => before.TryGetValue(c.Key, out var was) && !string.Equals(was, c.Value, StringComparison.Ordinal)).OrderBy(c => c.Key, StringComparer.Ordinal))
         {
             changed.Add(new JsonObject { ["cell"] = cell.Key, ["from"] = before[cell.Key], ["to"] = cell.Value });
@@ -769,6 +782,7 @@ public partial class ErrorResponseBodyRuntimeTests
             CreateNoWindow = true,
             StandardOutputEncoding = Encoding.UTF8,
         };
+
         try
         {
             using var process = System.Diagnostics.Process.Start(start);
@@ -804,6 +818,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var history = new List<JsonNode>();
         Dictionary<string, string>? before = null;
         string? lastGeneratedAt = null;
+
         foreach (var (entry, reportCommit, subject) in runs)
         {
             var generatedAt = (string?)entry["generatedAt"];
@@ -827,6 +842,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 ["trend"] = entry["trend"]?.DeepClone(),
                 ["changed"] = new JsonArray(),
             };
+
             if (before is not null)
             {
                 var previous = before;
@@ -866,12 +882,15 @@ public partial class ErrorResponseBodyRuntimeTests
             .ToList();
 
         var scenarios = new JsonArray();
+
         foreach (var group in pairs.GroupBy(p => p.Item1, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var generators = new JsonObject();
+
             foreach (var (scenario, masterFolder) in group.OrderBy(p => p.Item2, StringComparer.Ordinal))
             {
                 JsonObject cell;
+
                 try
                 {
                     var sources = GeneratorSnapshotHarness.RunRawForCompilation(scenario, masterFolder);
@@ -950,6 +969,7 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var tests = Validators.RuleCoverageTests.GetRuleTests();
         var rules = new JsonArray();
+
         foreach (var rule in Validators.RuleCoverageTests.GetAllRuleIdentifiers().OrderBy(r => r, StringComparer.Ordinal))
         {
             var classes = tests.GetValueOrDefault(rule);
@@ -1004,6 +1024,7 @@ public partial class ErrorResponseBodyRuntimeTests
             foreach (var spec in suite["specs"]?.AsArray() ?? [])
             {
                 var file = (string?)suite["file"] ?? string.Empty;
+
                 foreach (var test in spec!["tests"]?.AsArray() ?? [])
                 {
                     var status = (string?)test!["status"] ?? "unknown";

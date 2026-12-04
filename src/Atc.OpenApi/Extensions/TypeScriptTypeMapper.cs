@@ -427,6 +427,7 @@ public static class TypeScriptTypeMapper
         }
 
         var names = new List<string>(branches.Count);
+
         foreach (var branch in branches)
         {
             // A null-only branch marks the union nullable rather than adding a member; the caller
@@ -475,6 +476,7 @@ public static class TypeScriptTypeMapper
         }
 
         var prefixTypes = new List<string>(jsonArray.Count);
+
         foreach (var item in jsonArray)
         {
             if (item is not JsonObject schemaObj)

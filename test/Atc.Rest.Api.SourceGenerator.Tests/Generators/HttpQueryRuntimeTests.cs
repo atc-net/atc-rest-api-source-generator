@@ -41,6 +41,7 @@ public class HttpQueryRuntimeTests
             ([FromBody] ResourceQuery request) => Results.Ok(request.Ids.Count));
 
         await app.StartAsync(TestContext.Current.CancellationToken);
+
         try
         {
             var address = new Uri(app.Urls.First());
@@ -84,6 +85,7 @@ public class HttpQueryRuntimeTests
         app.MapGet("/resources", () => Results.Ok("reached the handler"));
 
         await app.StartAsync(TestContext.Current.CancellationToken);
+
         try
         {
             var address = new Uri(app.Urls.First());

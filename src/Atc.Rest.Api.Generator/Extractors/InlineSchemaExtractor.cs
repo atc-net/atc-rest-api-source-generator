@@ -185,11 +185,13 @@ public static class InlineSchemaExtractor
             var isRequired = required.Contains(prop.Key, StringComparer.Ordinal);
 
             string csharpType;
+
             if (prop.Value.IsInlineEnum)
             {
                 var actualSchema = (OpenApiSchema)prop.Value;
                 var enumTypeName = ResolveOrRegisterInlineEnum(actualSchema, typeName, propName, ns, pathSegment, inlineEnumsByValuesKey, registry?.ComponentTypeNames);
                 csharpType = enumTypeName ?? "string";
+
                 if (!isRequired || actualSchema.IsNullable)
                 {
                     csharpType += "?";

@@ -37,6 +37,7 @@ public class OpenApiDocumentHelperTests
         // The pizza emoji as JSON writes it: two escaped UTF-16 halves
         var escapedPizza = string.Concat(@"\", "u", "D83C", @"\", "u", "DF55");
         var pizza = char.ConvertFromUtf32(0x1F355);
+
         for (var padding = 0; padding < 1100; padding += 1)
         {
             var json = $$$"""{"openapi":"3.0.3","info":{"title":"{{{new string('x', padding)}}}{{{escapedPizza}}} API","version":"1.0.0"},"paths":{}}""";

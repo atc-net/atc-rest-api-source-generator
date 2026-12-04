@@ -310,6 +310,7 @@ public static class EndpointPerOperationExtractor
         // Extract streaming item type for IAsyncEnumerable endpoints (e.g., "Account" from "IAsyncEnumerable<Account>").
         // OpenAPI 3.2 itemSchema is already the per-element type, so map it directly.
         string? streamingItemType = null;
+
         if (isAsyncEnumerable)
         {
             var streamingItemSchema = operation.GetStreamingItemSchema();
@@ -389,6 +390,7 @@ public static class EndpointPerOperationExtractor
             var componentTypeNames = TypeConflictRegistry.ComponentTypeNamesOf(openApiDoc);
             var declaredHeaders = ResponseHeaderFactoryHelper.DeclaredBy(operation, registry, operationName, componentTypeNames, SchemaUsageReachability.For(openApiDoc));
             var interfacesNamespace = NamespaceBuilder.ForEndpointInterfaces(projectName, pathSegment);
+
             foreach (var (typeName, schema) in ResponseHeaderFactoryHelper.InlineEnumsOf(operation, operationName, componentTypeNames))
             {
                 if (InlineEnumExtractor.ExtractEnumFromInlineSchema(schema, typeName, interfacesNamespace) is { } enumParameters)
@@ -492,6 +494,7 @@ public static class EndpointPerOperationExtractor
 
             // A 3xx is no error: its declared body (e.g. 300) is read as declared, and it is never IsSuccess.
             var isRedirection = statusCodeInt is >= 300 and < 400;
+
             if (isDefault)
             {
                 statusCodeStr = "default";
@@ -526,6 +529,7 @@ public static class EndpointPerOperationExtractor
             // name as a DownloadedFile, read from the response by OkContent
             var isFile = isSuccess && ResponseBodyClassifier.PrimaryBody(response.Value?.Content)?.Kind == ResponseBodyKind.Binary;
             XmlBody? xmlBody = null;
+
             if (isFile)
             {
                 contentType = "DownloadedFile";
@@ -622,6 +626,7 @@ public static class EndpointPerOperationExtractor
         IList<IOpenApiParameter>? pathLevelParameters)
     {
         var names = ParameterPropertyNames.For(operation, pathLevelParameters);
+
         foreach (var parameterOrReference in operation.EffectiveParameters(pathLevelParameters))
         {
             var resolved = parameterOrReference.Resolve();
@@ -867,6 +872,7 @@ public static class EndpointPerOperationExtractor
         headerBuilder.AppendLine("using Atc.Rest.Client.Builder;");
         headerBuilder.AppendLine("using Microsoft.Extensions.Http;");
         headerBuilder.AppendLine($"using {projectName}.Generated;");
+
         if (resilienceStatements.Exists(st => st is not null && st.Contains("ApiResilienceRequest.", StringComparison.Ordinal)))
         {
             headerBuilder.AppendLine($"using {projectName}.Generated.Resilience;");
@@ -1099,6 +1105,7 @@ public static class EndpointPerOperationExtractor
         // Build and send request. Standard verbs use the HttpMethod static property;
         // OpenAPI 3.2 custom additionalOperations verbs (e.g. LINK) are constructed by name.
         sb.AppendLine($"using var requestMessage = requestBuilder.Build({EndpointMapHelper.BuildHttpMethodExpression(httpMethod)});");
+
         if (resilienceStamp is not null)
         {
             sb.AppendLine(resilienceStamp);
@@ -1190,6 +1197,7 @@ public static class EndpointPerOperationExtractor
         // Add path parameters
         // The parameters the operation is called with: its path item's, except one it redeclares, then its own
         var allParams = new List<(OpenApiParameter Param, string? ReferenceId)>();
+
         foreach (var p in operation.EffectiveParameters(pathLevelParameters))
         {
             var resolved = p.Resolve();
@@ -1247,6 +1255,7 @@ public static class EndpointPerOperationExtractor
                 var local = "queryObject" + propName;
                 sb.AppendLine($"if (parameters.{propName} is {{ }} {local})");
                 sb.AppendLine("{");
+
                 foreach (var property in queryObject.Properties)
                 {
                     var access = $"{local}.{property.WireName.ToPascalCaseForDotNet()}";
@@ -1255,6 +1264,7 @@ public static class EndpointPerOperationExtractor
                         ? $"{access}.ToWireValue()"
                         : WireValueHelper.TryBuildWireExpression(access, schema) ?? access;
                     var add = $"requestBuilder.WithQueryParameter({CSharpLiteralHelper.ToStringLiteral(queryObject.KeyOf(property))}, {value});";
+
                     if (property.Schema.CanBeNullInQueryObject(property.Required))
                     {
                         sb.AppendLine(4, $"if ({access} is not null)");
@@ -1296,6 +1306,7 @@ public static class EndpointPerOperationExtractor
         if (cookieParams.Count > 0)
         {
             sb.AppendLine("var cookieParts = new List<string>();");
+
             foreach (var (param, referenceId) in cookieParams)
             {
                 var propName = propertyNames.Get(param, referenceId);
@@ -1304,6 +1315,7 @@ public static class EndpointPerOperationExtractor
                     ? $"(parameters.{propName} == true ? \"true\" : \"false\")"
                     : $"global::System.Convert.ToString({WireValue(param, propName)}, global::System.Globalization.CultureInfo.InvariantCulture)!";
                 var add = $"cookieParts.Add(\"{param.Name}=\" + {(param.Style == ParameterStyle.Cookie ? text : $"Uri.EscapeDataString({text})")});";
+
                 if (param.Required)
                 {
                     sb.AppendLine(add);
@@ -1341,6 +1353,7 @@ public static class EndpointPerOperationExtractor
             // A stream of records (JSON Lines, JSON Text Sequences): the request builder writes them record by record
             // as the caller yields them, with its contract serializer; an optional body that is not given is no body
             var call = $"requestBuilder.WithStreamedBody(parameters.Request, {CSharpLiteralHelper.ToStringLiteral(streamedBody.PrimaryMediaType)});";
+
             if (streamedBody.IsRequired)
             {
                 sb.AppendLine(call);
@@ -1607,6 +1620,7 @@ public static class EndpointPerOperationExtractor
                     sb.AppendLine("{");
                     var model = new StringBuilder();
                     AppendSuccessRegistration(model, responseInfo);
+
                     foreach (var line in model.ToString().TrimEnd().Split('\n'))
                     {
                         var text = line.TrimEnd('\r');
@@ -1897,6 +1911,7 @@ public static class EndpointPerOperationExtractor
         sb.AppendLine("{");
         sb.AppendLine(4, "private Exception? transportException;");
         sb.AppendLine();
+
         if (isEventStream)
         {
             // What the last event said (the endpoint reads through the tracker); a result made in a test has none
@@ -2144,6 +2159,7 @@ public static class EndpointPerOperationExtractor
     {
         // A model or a file: the model only when the answer is not the file
         var isModel = response.FileMediaTypes is null ? $"Is{response.PropertyName}" : $"Is{response.PropertyName} && !Is{response.PropertyName}File";
+
         if (response.IsFile)
         {
             sb.AppendLine(4, $"public {response.ContentType} {response.PropertyName}Content");
@@ -2484,6 +2500,7 @@ public static class EndpointPerOperationExtractor
         bool isStreamed)
     {
         var methodParameters = new List<ParameterBaseParameters>();
+
         if (hasParameters)
         {
             methodParameters.Add(new ParameterBaseParameters(

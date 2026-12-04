@@ -16,6 +16,7 @@ public sealed class SerialRunnerTests
         {
             var now = Interlocked.Increment(ref running);
             InterlockedMax(ref maxRunning, now);
+
             if (Interlocked.Increment(ref runs) == 1)
             {
                 firstRunStarted.Set();

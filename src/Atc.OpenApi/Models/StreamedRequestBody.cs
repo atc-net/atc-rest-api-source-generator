@@ -47,6 +47,7 @@ public sealed record StreamedRequestBody(
         get
         {
             var accepted = new List<string>(MediaTypes);
+
             if (MediaTypes.Any(m => StreamingMediaType.Classify(m) == StreamingFraming.JsonLines))
             {
                 foreach (var alias in JsonLinesMediaTypes)

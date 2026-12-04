@@ -58,6 +58,7 @@ internal static class ConfigurationSchemaBuilder
     {
         var defaults = Activator.CreateInstance(type);
         var properties = new JsonObject();
+
         if (allowSchemaProperty)
         {
             properties[MarkerConfigInspector.SchemaProperty] = new JsonObject
@@ -71,6 +72,7 @@ internal static class ConfigurationSchemaBuilder
         foreach (var setting in MarkerConfigInspector.SettingsOf(type).OrderBy(p => DepthOf(p.DeclaringType!)))
         {
             var property = SettingSchema(setting, valuesOf, writeValue);
+
             if (Summary(setting) is { } summary)
             {
                 property["description"] = summary;

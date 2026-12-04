@@ -1647,6 +1647,7 @@ public class EndpointPerOperationExtractorTests
 
         var content = Assert.Single(files).EndpointClassContent!;
         var call = $"requestBuilder.WithStreamedBody(parameters.Request, \"{mediaType}\");";
+
         if (required == "true")
         {
             Assert.Contains(call, content, StringComparison.Ordinal);

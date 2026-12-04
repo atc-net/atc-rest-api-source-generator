@@ -45,6 +45,7 @@ public static class ExtensibleEnumHelper
         TypeConflictRegistry? registry)
     {
         var result = new Dictionary<string, Dictionary<string, string?>>(StringComparer.Ordinal);
+
         if (registry?.ExtensibleEnums != true)
         {
             return result;
@@ -60,6 +61,7 @@ public static class ExtensibleEnumHelper
                 }
 
                 var names = new Dictionary<string, string?>(StringComparer.Ordinal);
+
                 foreach (var parameter in (path.Value!.Parameters ?? []).Concat(operation.Value.Parameters ?? []))
                 {
                     if (parameter.Resolve().Parameter is { Name: { } name } resolved &&

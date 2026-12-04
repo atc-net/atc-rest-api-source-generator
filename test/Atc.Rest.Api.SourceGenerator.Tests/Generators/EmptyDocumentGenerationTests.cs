@@ -30,6 +30,7 @@ public sealed class EmptyDocumentGenerationTests
         using var project = new IsolatedProjectFolder("atc-empty");
         var folder = project.Path;
         var serverSources = new List<(string HintName, string Source)>();
+
         foreach (var (generator, marker) in Generators)
         {
             // Every "Auto" MinimalApi mode on: the server generator emits its unified extensions when it can
@@ -45,6 +46,7 @@ public sealed class EmptyDocumentGenerationTests
                 ]);
             driver = (CSharpGeneratorDriver)driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out var diagnostics, CancellationToken.None);
             var sources = driver.GetRunResult().GeneratedTrees.Select(t => (t.FilePath, t.GetText().ToString())).ToList();
+
             if (generator is ApiServerGenerator)
             {
                 serverSources = sources;

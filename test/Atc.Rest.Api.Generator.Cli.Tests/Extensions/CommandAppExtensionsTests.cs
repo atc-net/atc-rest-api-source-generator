@@ -25,6 +25,7 @@ public class CommandAppExtensionsTests
         Assert.Equal(0, exitCode);
         Assert.Contains(first, output, StringComparison.Ordinal);
         Assert.Contains(second, output, StringComparison.Ordinal);
+
         if (third.Length > 0)
         {
             Assert.Contains(third, output, StringComparison.Ordinal);

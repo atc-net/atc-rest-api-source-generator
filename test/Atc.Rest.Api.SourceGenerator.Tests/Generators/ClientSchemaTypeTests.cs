@@ -78,6 +78,7 @@ public sealed class ClientSchemaTypeTests
         Assert.DoesNotContain("List<object>", all, StringComparison.Ordinal);
         Assert.Contains("Coordinate", all, StringComparison.Ordinal);
         Assert.Contains("record ListReadingsResponseItem(", all, StringComparison.Ordinal);
+
         if (mode == "EndpointPerOperation")
         {
             Assert.Contains("ListReadingsBadRequestErrorItem", all, StringComparison.Ordinal);

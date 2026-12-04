@@ -103,6 +103,7 @@ public static class TypeScriptOperationHelper
         ParameterLocation location)
     {
         var result = new List<OpenApiParameter>();
+
         if (parameters is null)
         {
             return result;
@@ -410,6 +411,7 @@ public static class TypeScriptOperationHelper
                     responseType,
                     imports,
                     out var discriminator);
+
                 if (discriminator is not null)
                 {
                     AddArmResponse(discriminator, response);
@@ -494,6 +496,7 @@ public static class TypeScriptOperationHelper
         }
 
         var arms = new List<string>(successArms);
+
         foreach (var (discriminator, baseType, bodies) in errorArms)
         {
             var errorType = bodies.Contains(null)
@@ -505,6 +508,7 @@ public static class TypeScriptOperationHelper
         // The typed headers of each arm whose responses declare any: an interface, and its reader
         var sb = new StringBuilder();
         List<string>? headerReaders = null;
+
         if (responseHeaders is not null)
         {
             var operationTypeName = typeName.EndsWith("Result", StringComparison.Ordinal) ? typeName[..^"Result".Length] : typeName;
@@ -531,6 +535,7 @@ public static class TypeScriptOperationHelper
         arms.Add($"  | {{ status: 'parseError'; error: Error; response: {responseType} }}");
 
         sb.Append("export type ").Append(typeName).AppendLine(" =");
+
         for (var i = 0; i < arms.Count; i++)
         {
             sb.Append(arms[i]);
@@ -929,6 +934,7 @@ public static class TypeScriptOperationHelper
     {
         // Resolve $ref to actual schema
         var resolved = schema;
+
         if (schema is OpenApiSchemaReference schemaRef)
         {
             resolved = schemaRef.Target ?? schema;
@@ -965,6 +971,7 @@ public static class TypeScriptOperationHelper
         bool convertDates = false)
     {
         var parts = new List<string>(headerParams.Count);
+
         foreach (var param in headerParams)
         {
             var rawName = param.Name ?? string.Empty;
@@ -1019,6 +1026,7 @@ public static class TypeScriptOperationHelper
         bool convertDates = false)
     {
         var parts = new List<string>();
+
         foreach (var param in queryParams)
         {
             var paramName = PropertyKey((param.Name ?? string.Empty).ApplyNamingStrategy(namingStrategy));
@@ -1059,6 +1067,7 @@ public static class TypeScriptOperationHelper
     public static string JoinParameters(IReadOnlyList<string> parameters)
     {
         var lastRequired = -1;
+
         for (var i = parameters.Count - 1; i >= 0; i--)
         {
             if (!IsOptionalParameter(parameters[i]))
@@ -1069,6 +1078,7 @@ public static class TypeScriptOperationHelper
         }
 
         var parts = new List<string>(parameters.Count);
+
         for (var i = 0; i < parameters.Count; i++)
         {
             var parameter = parameters[i];
@@ -1120,12 +1130,14 @@ public static class TypeScriptOperationHelper
 
         // Replace {paramName} with ${paramName} for template literal
         var interpolated = path;
+
         foreach (var param in pathParams)
         {
             var tsName = ParameterIdentifier(param, namingStrategy);
 
             // Every value is percent-encoded: "a/b?c" must stay one path segment, not address another endpoint.
             string value;
+
             if (convertDates && IsDateParam(param))
             {
                 value = SerializeDateParameter(param, tsName, optional: false);
@@ -1252,6 +1264,7 @@ public static class TypeScriptOperationHelper
     {
         var value = hasWireNames ? "toWire(options.body, options.wire?.body)" : "options.body";
         var stringify = $"JSON.stringify({value})";
+
         if (hasSequenceBodies)
         {
             // A body of records streamed in while the answer streams out (Fetch), or a JSON body
@@ -1735,6 +1748,7 @@ public static class TypeScriptOperationHelper
         }
 
         var parts = new List<string>(schema.Enum!.Count);
+
         foreach (var value in schema.Enum)
         {
             if (value is not JsonValue jsonValue)

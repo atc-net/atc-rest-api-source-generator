@@ -123,6 +123,7 @@ internal static class MarkerFileHelper
                 if (markerPath is null)
                 {
                     var siblingMarkers = new List<string>();
+
                     foreach (var siblingDir in Directory.GetDirectories(parentDirectory))
                     {
                         if (siblingDir == markerDirectory)
@@ -210,6 +211,7 @@ internal static class MarkerFileHelper
         }
 
         var count = 0;
+
         foreach (var siblingDir in Directory.GetDirectories(parentDirectory))
         {
             if (siblingDir == markerDirectory)
@@ -221,6 +223,7 @@ internal static class MarkerFileHelper
                 File.Exists(Path.Combine(siblingDir, Constants.MarkerFile.ServerJson)))
             {
                 count++;
+
                 if (count > 1)
                 {
                     return true;
@@ -240,6 +243,7 @@ internal static class MarkerFileHelper
         {
             // .atc-rest-api-server before .atc-rest-api-server.json, as on disk
             MarkerFileInfo? found = null;
+
             foreach (var marker in serverMarkers.Where(m => SameDirectory(DirectoryOf(m.Path), directory)))
             {
                 if (Path.GetFileName(marker.Path).Equals(Constants.MarkerFile.Server, StringComparison.OrdinalIgnoreCase))

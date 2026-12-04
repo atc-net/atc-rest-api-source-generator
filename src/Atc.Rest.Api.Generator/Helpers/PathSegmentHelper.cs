@@ -426,6 +426,7 @@ public static class PathSegmentHelper
 
             var referenced = new HashSet<string>(StringComparer.Ordinal);
             CollectSchemaNames(schema, referenced);
+
             foreach (var name in referenced.Where(schemaNames.Add))
             {
                 toProcess.Enqueue(name);
@@ -956,6 +957,7 @@ public static class PathSegmentHelper
 
             var referenced = new HashSet<string>(StringComparer.Ordinal);
             CollectSchemaNames(schema, referenced);
+
             foreach (var reference in referenced.Where(r => !sharedSchemas.Contains(r)))
             {
                 pending.Push(reference);
@@ -981,6 +983,7 @@ public static class PathSegmentHelper
         string pathSegment)
     {
         var schemaNames = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var (_, _, operation) in GetOperationsForSegment(openApiDoc, pathSegment))
         {
             foreach (var response in operation.Responses ?? new OpenApiResponses())
@@ -1003,6 +1006,7 @@ public static class PathSegmentHelper
 
             var referenced = new HashSet<string>(StringComparer.Ordinal);
             CollectSchemaNames(schema, referenced);
+
             foreach (var name in referenced)
             {
                 if (schemaNames.Add(name))

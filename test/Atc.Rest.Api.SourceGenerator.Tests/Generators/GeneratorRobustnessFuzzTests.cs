@@ -131,6 +131,7 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         using var folder = new IsolatedProjectFolder("atc-fuzz");
         var compiled = new bool[Generators.Length];
         var mutants = new JsonArray();
+
         for (var mutant = 0; mutant < MutantsPerScenario; mutant++)
         {
             var (specification, mutation) = Mutate(yaml, StableSeed(scenario) + mutant);
@@ -165,10 +166,12 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         var crashes = new List<string>();
 
         using var folder = new IsolatedProjectFolder("atc-fuzz");
+
         for (var mutant = 0; mutant < System.Math.Min(MutantsPerScenario, 2); mutant++)
         {
             var (part, mutation) = Mutate(yaml, StableSeed(scenario + "_part") + mutant);
             var label = $"part mutant {mutant} ({mutation})";
+
             foreach (var (generator, marker) in Generators)
             {
                 var (diagnostics, _) = Run(generator, folder.Path, "{}", Json(yaml), ("Contoso_Extra.yaml", part));
@@ -188,6 +191,7 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         var crashes = new List<string>();
 
         using var folder = new IsolatedProjectFolder("atc-fuzz");
+
         foreach (var (generator, marker) in Generators)
         {
             var (diagnostics, _) = Run(generator, folder.Path, markerContent, yaml);
@@ -245,6 +249,7 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
             """;
 
         var kinds = new HashSet<string>(StringComparer.Ordinal);
+
         for (var seed = 0; seed < 60; seed++)
         {
             var (first, mutation) = Mutate(yaml, seed);
@@ -280,11 +285,13 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
     {
         var serverSources = new List<(string HintName, string Source)>();
         var (reported, silentCount, compiledCount) = (0, 0, 0);
+
         for (var index = 0; index < Generators.Length; index++)
         {
             var (generator, marker) = Generators[index];
             var (diagnostics, sources) = Run(generator, folder, markerContent, specification, extraFiles);
             crashes.AddRange(Crashes(diagnostics, label + " " + marker));
+
             if (generator is ApiServerGenerator)
             {
                 serverSources = sources;
@@ -336,9 +343,11 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         List<string> crashes)
     {
         var outcome = "generated";
+
         foreach (var httpClient in new[] { TypeScriptHttpClient.Fetch, TypeScriptHttpClient.Axios })
         {
             OpenApiDocument? document;
+
             try
             {
                 var (parsed, diagnostic) = OpenApiDocumentHelper.TryParseYamlWithDiagnostic(specification, SpecificationFileName);
@@ -536,6 +545,7 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         var first = names[random.Next(names.Count)];
         var second = names[random.Next(names.Count)];
         schemas[first] = new JsonObject { ["allOf"] = new JsonArray(new JsonObject { ["$ref"] = "#/components/schemas/" + second }) };
+
         if (second != first)
         {
             schemas[second] = new JsonObject { ["allOf"] = new JsonArray(new JsonObject { ["$ref"] = "#/components/schemas/" + first }) };
@@ -633,6 +643,7 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         var key = owner.Select(m => m.Key).First(k => k.Length == 3 && char.IsDigit(k[0]));
         var wildcard = key[0] + "XX";
         var value = owner[key];
+
         if (random.Next(2) == 0)
         {
             owner.Remove(key);

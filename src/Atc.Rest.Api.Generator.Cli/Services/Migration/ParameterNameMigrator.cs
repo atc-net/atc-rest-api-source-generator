@@ -143,6 +143,7 @@ internal static class ParameterNameMigrator
                 // New generator logic: use referenceId for headers if available,
                 // otherwise strip x- prefix and convert to PascalCase
                 string newName;
+
                 if (paramLocation == ParameterLocation.Header)
                 {
                     newName = !string.IsNullOrEmpty(referenceId)
@@ -186,6 +187,7 @@ internal static class ParameterNameMigrator
         {
             var parts = name.Split('-');
             var result = new StringBuilder();
+
             foreach (var part in parts)
             {
                 if (string.IsNullOrEmpty(part))
@@ -194,6 +196,7 @@ internal static class ParameterNameMigrator
                 }
 
                 result.Append(char.ToUpperInvariant(part[0]));
+
                 if (part.Length > 1)
                 {
                     result.Append(part[1..].ToLowerInvariant());

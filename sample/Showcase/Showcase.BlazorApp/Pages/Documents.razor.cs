@@ -34,6 +34,7 @@ public partial class Documents
             {
                 // Read into memory first: the browser file's stream does not outlive the event
                 using var buffer = new MemoryStream();
+
                 await using (var stream = file.OpenReadStream(MaxFileSize))
                 {
                     await stream.CopyToAsync(buffer);
@@ -79,6 +80,7 @@ public partial class Documents
         }
 
         previewFileName = file.FileName;
+
         if (file.ContentType?.StartsWith("image/", StringComparison.Ordinal) == true)
         {
             previewDataUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(file.Content)}";

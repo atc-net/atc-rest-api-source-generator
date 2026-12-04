@@ -46,6 +46,7 @@ public sealed partial class WebhookDemo : IAsyncDisposable
         {
             // Auto-connect on page load
             await ConnectAsync();
+
             if (HubService.IsConnected)
             {
                 await SubscribeAsync();
@@ -57,6 +58,7 @@ public sealed partial class WebhookDemo : IAsyncDisposable
     {
         isConnecting = true;
         lastError = null;
+
         try
         {
             await HubService.ConnectAsync();

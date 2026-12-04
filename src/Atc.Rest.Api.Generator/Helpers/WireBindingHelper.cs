@@ -112,6 +112,7 @@ public static class WireBindingHelper
             var isArray = property.Value.IsOfType(JsonSchemaType.Array);
             var name = CSharpLiteralHelper.ToStringLiteral(property.Key);
             var isRequired = required.Contains(property.Key) ? "true" : "false";
+
             if (FormBodyHelper.MultipartPartOf(operation, property.Key, property.Value) is { } part &&
                 part.Encoding is MultipartPartEncoding.Json or MultipartPartEncoding.Xml or MultipartPartEncoding.UrlEncoded)
             {
@@ -162,6 +163,7 @@ public static class WireBindingHelper
         }
 
         var arguments = new List<string>();
+
         foreach (var parameter in (pathItem?.Parameters ?? []).Concat(operation.Parameters ?? []).Select(p => p.Resolve().Parameter))
         {
             if (parameter is not { Name: { } name } ||
@@ -199,6 +201,7 @@ public static class WireBindingHelper
         }
 
         var type = typeName.TrimEnd('?');
+
         foreach (var list in new[] { "ParsableList<", "ParsableEnumList<" })
         {
             if (type.StartsWith(list, StringComparison.Ordinal) && type.EndsWith(">", StringComparison.Ordinal))
@@ -234,6 +237,7 @@ public static class WireBindingHelper
         }
 
         var entries = new List<string>();
+
         foreach (var parameter in record.Parameters ?? [])
         {
             var binding = parameter.Attributes?.FirstOrDefault(a => a.Name is "FromRoute" or "FromQuery" or "FromHeader");
@@ -342,6 +346,7 @@ public static class WireBindingHelper
         IOpenApiSchema field)
     {
         var kinds = new List<string>();
+
         foreach (var property in FormBodyHelper.UrlEncodedPropertiesOf(field, fieldName) ?? [])
         {
             var value = property.Schema is OpenApiSchemaReference { Target: { } target } ? target : property.Schema;

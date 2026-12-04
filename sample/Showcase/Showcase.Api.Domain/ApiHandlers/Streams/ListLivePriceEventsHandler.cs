@@ -53,6 +53,7 @@ public sealed class ListLivePriceEventsHandler(LivePriceFeed feed) : IListLivePr
     {
         using var owned = subscription;
         var sent = 0;
+
         foreach (var tick in subscription.Replayed)
         {
             if (sent == count)
@@ -67,12 +68,14 @@ public sealed class ListLivePriceEventsHandler(LivePriceFeed feed) : IListLivePr
         // The next tick, or the heartbeat when it takes longer than the interval: the wait for the tick goes on across
         // heartbeats, so none is missed
         Task<bool>? waiting = null;
+
         while (sent != count)
         {
             cancellationToken.ThrowIfCancellationRequested();
             waiting ??= subscription.Live.WaitToReadAsync(cancellationToken).AsTask();
 
             bool quiet;
+
             using (var beat = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
                 quiet = await Task.WhenAny(waiting, Task.Delay(heartbeat, beat.Token)) != waiting;
@@ -92,6 +95,7 @@ public sealed class ListLivePriceEventsHandler(LivePriceFeed feed) : IListLivePr
             }
 
             waiting = null;
+
             while (sent != count && subscription.Live.TryRead(out var tick))
             {
                 sent++;

@@ -41,6 +41,7 @@ internal sealed class ContractsNamespaceMap
         if (shared.Count > 0)
         {
             map.SharedModelsNamespace = map.GeneratedRoot + ".Models";
+
             foreach (var name in shared)
             {
                 map.typeNamespaces.TryAdd(name, map.SharedModelsNamespace);

@@ -40,6 +40,7 @@ internal static class SpecificationLoader
         {
             var (effective, problems) = SpecificationOverlays.Apply(yamlContent, overlays);
             OverlayFileHelper.Report(context, problems);
+
             if (effective is null)
             {
                 return null;
@@ -166,6 +167,7 @@ internal static class SpecificationLoader
         // The overlays see the whole merged document, so they can change what any part contributed
         var (effective, problems) = SpecificationOverlays.Apply(mergeResult.Document, overlays);
         OverlayFileHelper.Report(context, problems);
+
         if (effective is null)
         {
             return null;
