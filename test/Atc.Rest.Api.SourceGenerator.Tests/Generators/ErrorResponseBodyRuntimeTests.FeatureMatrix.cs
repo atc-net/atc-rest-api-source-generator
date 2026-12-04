@@ -2087,6 +2087,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectFeatureMatrixAsync();
+
         if (Environment.GetEnvironmentVariable("FEATURE_E2E_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -2124,6 +2125,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var matrix = await CollectFeatureMatrixAsync(openApi31: true);
         Assert.Equal("3.1.0", (string?)matrix["openApi"]);
+
         if (Environment.GetEnvironmentVariable("FEATURE_E2E_31_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -2373,6 +2375,7 @@ public partial class ErrorResponseBodyRuntimeTests
     internal static List<FeatureCase> FeatureCases()
     {
         var cases = new List<FeatureCase>();
+
         foreach (var (operation, label) in ((string, string)[])[("FeatureSse", "Server-Sent Events"), ("FeatureLines", "JSON Lines"), ("FeatureArray", "a JSON array as IAsyncEnumerable"), ("FeatureSeq", "JSON Text Sequence"), ("FeatureMixed", "multipart/mixed")])
         {
             cases.Add(new($"stream: {label}, five items", "streaming", operation, "stream", new JsonObject { ["count"] = 5 }));
@@ -2528,17 +2531,20 @@ public partial class ErrorResponseBodyRuntimeTests
         var kind = (string?)observed["kind"];
         var isHooks = client.Id.EndsWith("reactquery", StringComparison.Ordinal) || client.Id.EndsWith("swr", StringComparison.Ordinal);
         var isCSharp = client.Id.StartsWith("cs-", StringComparison.Ordinal);
+
         if (kind == "na")
         {
             return Cell(VerdictNotApplicable, (string?)observed["why"] ?? "not applicable", "-");
         }
 
         var arguments = featureCase.Arguments;
+
         switch (featureCase.Kind)
         {
             case "upload":
             {
                 var text = (string?)observed["error"] ?? string.Empty;
+
                 if (arguments["invalidAt"] is { } invalidAt)
                 {
                     // The record without its name stops the read: a 400, as the client's typed error or exception
@@ -2652,10 +2658,12 @@ public partial class ErrorResponseBodyRuntimeTests
 
                 var expected = arguments["body"]!.AsObject();
                 var summary = value.ToJsonString();
+
                 if (featureCase.Kind == "dates")
                 {
                     var day = (string?)value["day"];
                     var at = (string?)value["at"];
+
                     if (day != "2026-03-04")
                     {
                         return Cell(VerdictFail, $"day '{day}', expected the date 2026-03-04 as a date", summary);
@@ -2693,6 +2701,7 @@ public partial class ErrorResponseBodyRuntimeTests
             {
                 var expected = JsonNode.Parse((string)arguments["expect"]!);
                 var got = observed["value"]?.ToJsonString() ?? "null";
+
                 if (kind != "value")
                 {
                     return Cell(VerdictFail, $"{kind}: {(string?)observed["error"] ?? "no value"}", "-");
@@ -2737,6 +2746,7 @@ public partial class ErrorResponseBodyRuntimeTests
             case "etag":
             {
                 var status = (int?)observed["status"];
+
                 if (arguments["ifNoneMatch"] is not null)
                 {
                     return status == 304 && (bool?)observed["notModified"] == true
@@ -2794,6 +2804,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 var status = (int?)observed["status"];
                 var errors = observed["errors"] is JsonArray keys ? keys.Select(k => (string?)k).ToList() : [];
                 var summary = $"{status} {(string?)observed["errorName"] ?? string.Empty} errors [{string.Join(",", errors)}]".Replace("  ", " ", StringComparison.Ordinal);
+
                 if (kind != "error" || status != 400)
                 {
                     return Cell(VerdictFail, $"{kind} {status}: expected a 400 ({(string?)observed["error"]})", summary);
@@ -2847,6 +2858,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var summary = isCSharp
             ? $"{type}{((string?)observed["inner"] is { } inner ? " (" + inner + ")" : string.Empty)}"
             : $"{type}{(observed["code"] is { } code ? " " + code : string.Empty)}{(observed["cause"] is { } cause ? " (" + cause + ")" : string.Empty)}";
+
         if (kind == "hung")
         {
             return Cell(VerdictFail, "the call never ended (twenty seconds)", "hung");
@@ -2866,12 +2878,14 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var error = (string?)observed["error"];
+
         if (!isCSharp && (bool?)observed["isApiError"] == true)
         {
             return Cell(VerdictFail, "an ApiError, which stands for an error response, for a request that got none: " + error, summary);
         }
 
         var isAxios = clientId == "ts-axios";
+
         switch (scenario)
         {
             case "reset":
@@ -2895,6 +2909,7 @@ public partial class ErrorResponseBodyRuntimeTests
             {
                 // The request never reaches a server: the transport's network error, naming which of the two it was
                 var what = scenario == "refused" ? "no server listens on the port" : "the host name does not resolve";
+
                 if (isCSharp)
                 {
                     var requestError = scenario == "refused" ? "ConnectionError" : "NameResolutionError";
@@ -2929,6 +2944,7 @@ public partial class ErrorResponseBodyRuntimeTests
             case "stall-timeout":
             {
                 var where = scenario == "retry-timeout" ? "no answer" : "a body that stalls after the headers";
+
                 if (isCSharp)
                 {
                     return type == "TimeoutRejectedException"
@@ -2985,6 +3001,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var casesJson = FeatureCasesJson(cases).ToJsonString();
         var rows = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+
         foreach (var client in FeatureClients.Where(c => c.Marker.Length > 0))
         {
             var sources = Generate(new ApiClientGenerator(), ".atc-rest-api-client", client.Marker, includeMinimalApi: false, Spec(FeatureYaml));
@@ -3018,9 +3035,11 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var casesArray = new JsonArray();
+
         foreach (var featureCase in cases)
         {
             var clients = new JsonObject();
+
             foreach (var client in FeatureClients)
             {
                 var observed = client.TsFlavour is not null
@@ -3064,6 +3083,7 @@ public partial class ErrorResponseBodyRuntimeTests
                     ["kind"] = c.Kind,
                     ["headers"] = new JsonObject((c.Headers ?? []).Select(h => new KeyValuePair<string, JsonNode?>(h.Name, h.Value))),
                 };
+
                 foreach (var argument in c.Arguments)
                 {
                     item[argument.Key] = argument.Value?.DeepClone();
@@ -3103,12 +3123,14 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-feature-e2e", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             var yamlPath = Path.Combine(work, "ErrorBodies.yaml");
             File.WriteAllText(yamlPath, Spec(FeatureYaml));
 
             var cli = FindCliExecutable();
+
             foreach (var (flavour, options) in ((string, string)[])[("fetch", "--client-type Fetch"), ("axios", "--client-type Axios"), ("fetch-zod", "--client-type Fetch --zod --zod-runtime-validate"), ("fetch-reactquery", "--client-type Fetch --hooks ReactQuery"), ("fetch-swr", "--client-type Fetch --hooks Swr")])
             {
                 var output = Path.Combine(work, flavour);
@@ -3124,6 +3146,7 @@ public partial class ErrorResponseBodyRuntimeTests
             NodeWorkspace.Link(work);
 
             var result = new Dictionary<string, Dictionary<string, JsonObject>>(StringComparer.Ordinal);
+
             foreach (var flavour in (string[])["fetch", "axios", "fetch-zod", "fetch-reactquery", "fetch-swr"])
             {
                 var run = RunTool("npx", $"tsx harness.mts {flavour}", work, TimeSpan.FromMinutes(5));

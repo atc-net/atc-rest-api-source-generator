@@ -176,6 +176,7 @@ public sealed class NotificationService : INotificationService
     private void UpdateLastNotificationTime(string topic)
     {
         var now = DateTime.UtcNow;
+
         foreach (var (id, subscription) in subscriptions)
         {
             if (subscription.Topics.Contains(topic, StringComparer.OrdinalIgnoreCase))

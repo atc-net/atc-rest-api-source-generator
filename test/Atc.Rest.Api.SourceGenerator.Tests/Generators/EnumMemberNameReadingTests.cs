@@ -231,6 +231,7 @@ public sealed class EnumMemberNameReadingTests
         // Assert
         Assert.Contains(named, t => t.Name == "DeviceStatus");
         Assert.Contains(named, t => t.Name.EndsWith("Priority", StringComparison.Ordinal));
+
         foreach (var type in named)
         {
             Assert.True(factory.CanConvert(type), type.FullName);
@@ -346,6 +347,7 @@ public sealed class EnumMemberNameReadingTests
 
         // Assert
         var info = diagnostics.Where(d => d.Id == "ATC_API_GEN023").ToList();
+
         if (!reported)
         {
             Assert.Empty(info);

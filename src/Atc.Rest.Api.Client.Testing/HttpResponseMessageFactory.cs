@@ -203,6 +203,7 @@ public static class HttpResponseMessageFactory
 
         var body = new ByteArrayContent(content);
         body.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+
         if (fileName is not null)
         {
             body.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileName = fileName };
@@ -226,6 +227,7 @@ public static class HttpResponseMessageFactory
         ArgumentNullException.ThrowIfNull(items);
 
         var events = new StringBuilder();
+
         foreach (var item in items)
         {
             events.Append("data: ").Append(JsonSerializer.Serialize(item, jsonSerializerOptions)).Append("\n\n");

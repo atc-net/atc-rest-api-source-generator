@@ -22,6 +22,7 @@ public static class CacheTagConstants
 
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         var taken = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var tag in policies
                      .SelectMany(p => p.Tags)
                      .Distinct(StringComparer.Ordinal)
@@ -62,6 +63,7 @@ public static class CacheTagConstants
         builder.AppendLine("{");
 
         var first = true;
+
         foreach (var tag in tags.OrderBy(t => t.Key, StringComparer.Ordinal))
         {
             if (!first)

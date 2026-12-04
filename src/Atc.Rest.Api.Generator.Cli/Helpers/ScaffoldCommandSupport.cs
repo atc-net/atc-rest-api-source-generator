@@ -23,6 +23,7 @@ internal static class ScaffoldCommandSupport
         }
 
         var expectedCsprojName = $"{projectName}.csproj";
+
         foreach (var fileName in Directory.GetFiles(outputPath, "*.csproj").Select(Path.GetFileName))
         {
             if (!string.Equals(fileName, expectedCsprojName, StringComparison.OrdinalIgnoreCase))
@@ -50,6 +51,7 @@ internal static class ScaffoldCommandSupport
         string outputPath)
     {
         ReportService.WriteToConsole(statistics);
+
         if (!writeFile)
         {
             return;

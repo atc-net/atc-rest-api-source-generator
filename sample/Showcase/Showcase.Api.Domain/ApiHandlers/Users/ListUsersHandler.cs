@@ -20,6 +20,7 @@ public sealed class ListUsersHandler : IListUsersHandler
 
         // Parse role if provided
         UserRoleType? role = null;
+
         if (parameters.Role is not null)
         {
             var roleString = parameters.Role.ToString();

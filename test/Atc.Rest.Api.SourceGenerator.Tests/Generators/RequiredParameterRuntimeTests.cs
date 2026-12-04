@@ -151,6 +151,7 @@ public sealed class RequiredParameterRuntimeTests
         using var client = new HttpClient { BaseAddress = host.BaseAddress };
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
         request.Headers.TryAddWithoutValidation("Accept", "application/json");
+
         if (tenant is not null)
         {
             request.Headers.TryAddWithoutValidation("X-Tenant", tenant);

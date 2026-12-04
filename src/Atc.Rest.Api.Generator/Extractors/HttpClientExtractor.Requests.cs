@@ -164,6 +164,7 @@ public static partial class HttpClientExtractor
         var headerParams = new List<(OpenApiParameter Param, string? ReferenceId)>();
         var cookieParams = new List<(OpenApiParameter Param, string? ReferenceId)>();
         var querystringParams = new List<(OpenApiParameter Param, string? ReferenceId)>();
+
         foreach (var paramInterface in effectiveParameters)
         {
             var resolved = paramInterface.Resolve();
@@ -209,6 +210,7 @@ public static partial class HttpClientExtractor
         }
 
         builder.AppendLine("var queryParams = new List<string>();");
+
         foreach (var (param, referenceId) in queryParams)
         {
             AppendQueryParameter(builder, param, propertyNames.Get(param, referenceId), openApiDoc, parametersClassName);
@@ -273,6 +275,7 @@ public static partial class HttpClientExtractor
             var reservedValue = paramType.TrimEnd('?') == "string"
                 ? WireValueHelper.AllowReservedEscapeExpression(paramAccess + "!")
                 : BuildEncodedExpression(paramAccess, paramType);
+
             if (isRequired)
             {
                 builder.AppendLine($"queryParams.Add($\"{QueryKey(param.Name!)}={{{reservedValue}}}\");");
@@ -297,6 +300,7 @@ public static partial class HttpClientExtractor
             var wireValue = WireValueHelper.IsIntegerEnum(param.Schema)
                 ? WireValueHelper.IntegerEnumWireExpression(paramAccess)
                 : $"Uri.EscapeDataString({paramAccess}.ToWireValue()!)";
+
             if (isRequired)
             {
                 builder.AppendLine($"queryParams.Add($\"{QueryKey(param.Name!)}={{{wireValue}}}\");");
@@ -452,6 +456,7 @@ public static partial class HttpClientExtractor
                 "HttpMethod.Get",
                 contentExpression: null,
                 responseHeadersRead: true);
+
             if (resultStyle == TypedClientResultStyleType.Result)
             {
                 builder.AppendLine("return await BuildStreamedFileResponseAsync(response, cancellationToken).ConfigureAwait(false);");
@@ -541,6 +546,7 @@ public static partial class HttpClientExtractor
         reader.AppendLine("var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);");
         reader.AppendLine();
         AppendMultipartBoundaryIfNeeded(reader, streamingFraming);
+
         if (streamingFraming == StreamingFraming.ServerSentEvents)
         {
             // An event stream: Atc.Rest.Client's reader, so the envelope's LastEventId follows the events as they are
@@ -564,6 +570,7 @@ public static partial class HttpClientExtractor
 
         builder.AppendLine("try");
         builder.AppendLine("{");
+
         foreach (var line in reader.ToString().Split(["\r\n", "\n"], StringSplitOptions.None))
         {
             if (line.Length == 0)
@@ -972,6 +979,7 @@ public static partial class HttpClientExtractor
         // A buffered response is read in full before the method returns, so the method disposes it; only a streamed
         // response the caller takes over (the Result style's streaming envelope) is left undisposed
         disposeResponse |= !responseHeadersRead;
+
         if (resilienceStamp is null && accept is null && !forceRequestMessage)
         {
             builder.AppendLine(disposeResponse && plainSendStatement.StartsWith("var response", StringComparison.Ordinal)
@@ -981,6 +989,7 @@ public static partial class HttpClientExtractor
         }
 
         builder.AppendLine($"using var requestMessage = new HttpRequestMessage({httpMethodExpression}, url);");
+
         if (contentExpression is not null)
         {
             builder.AppendLine($"requestMessage.Content = {contentExpression};");
@@ -994,6 +1003,7 @@ public static partial class HttpClientExtractor
         if (resilienceStamp is not null)
         {
             builder.AppendLine(resilienceStamp);
+
             if (resilienceStamp.Contains('\n'))
             {
                 builder.AppendLine();
@@ -1024,6 +1034,7 @@ public static partial class HttpClientExtractor
         }
 
         var sb = new StringBuilder();
+
         foreach (var (param, referenceId) in headerParams)
         {
             var propName = propertyNames.Get(param, referenceId);
@@ -1049,6 +1060,7 @@ public static partial class HttpClientExtractor
         if (cookieParams.Count > 0)
         {
             sb.AppendLine("var cookieParts = new List<string>();");
+
             foreach (var (param, referenceId) in cookieParams)
             {
                 var propName = propertyNames.Get(param, referenceId);
@@ -1093,6 +1105,7 @@ public static partial class HttpClientExtractor
         var itemText = WireValueHelper.IsIntegerEnum(itemsSchema)
             ? WireValueHelper.IntegerEnumWireExpression("item") + "!"
             : BuildWireTextExpression("item", itemType, WireValueHelper.IsStringEnum(itemsSchema));
+
         if (escapeItems)
         {
             itemText = $"Uri.EscapeDataString({itemText})";
@@ -1245,6 +1258,7 @@ public static partial class HttpClientExtractor
         builder.AppendLine();
         builder.AppendLine($"if ({paramAccess} is {{ }} {local})");
         builder.AppendLine("{");
+
         foreach (var property in queryObject.Properties)
         {
             var access = $"{local}.{property.WireName.ToPascalCaseForDotNet()}";
@@ -1256,6 +1270,7 @@ public static partial class HttpClientExtractor
                 : WireValueHelper.IsStringEnum(schema)
                     ? $"Uri.EscapeDataString({access}.ToWireValue()!)"
                     : BuildEncodedExpression(access, type);
+
             if (property.Schema.CanBeNullInQueryObject(property.Required))
             {
                 builder.AppendLine(4, $"if ({access} is not null)");

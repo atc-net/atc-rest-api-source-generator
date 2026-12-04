@@ -47,6 +47,7 @@ public static class UnifiedServiceCollectionExtractor
         contentBuilder.AppendLine(8, "Action<ApiServiceOptions>? configure = null)");
         contentBuilder.AppendLine(8, "var options = new ApiServiceOptions();");
         contentBuilder.AppendLine(8, "configure?.Invoke(options);");
+
         if (features.HasRateLimiting)
         {
             contentBuilder.AppendLine(8, "services.AddApiRateLimiting();");
@@ -147,6 +148,7 @@ public static class UnifiedServiceCollectionExtractor
         {
             "ProblemDetails (RFC 9457) for the errors raised outside the handlers",
         };
+
         if (features.HasXmlBodies)
         {
             registrations.Add("An XML problem writer, for a caller that prefers application/problem+xml");
@@ -210,6 +212,7 @@ public static class UnifiedServiceCollectionExtractor
         builder.AppendLine(8, "// Register RFC 9457 ProblemDetails for errors raised outside the handlers");
         builder.AppendLine(8, "if (options.UseProblemDetails)");
         builder.AppendLine(8, "{");
+
         if (features.HasXmlBodies)
         {
             // application/problem+xml when the Accept prefers it: ahead of the default JSON writer, which writes too

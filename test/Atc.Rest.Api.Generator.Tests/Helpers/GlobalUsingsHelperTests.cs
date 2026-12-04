@@ -109,6 +109,7 @@ public sealed class GlobalUsingsHelperTests : IDisposable
         // Verify blank lines exist between groups
         var lines = result.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
         var blankLineCount = 0;
+
         foreach (var line in lines)
         {
             if (string.IsNullOrEmpty(line))

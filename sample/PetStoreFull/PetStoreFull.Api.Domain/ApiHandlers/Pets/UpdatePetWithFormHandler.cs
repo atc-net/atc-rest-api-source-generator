@@ -22,6 +22,7 @@ public sealed class UpdatePetWithFormHandler : IUpdatePetWithFormHandler
         }
 
         var status = pet.Status;
+
         if (parameters.Status is not null)
         {
             status = Enum.GetValues<PetStatus>()

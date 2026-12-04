@@ -146,6 +146,7 @@ public sealed class MigrateExecuteNamespaceTests : IDisposable
         var summary = new MigrationSummary();
 
         List<string> errors;
+
         using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             errors = MigrateExecuteCommand.RenameProjects(report, "Contoso", clientSuffix: null, dryRun: false, summary);

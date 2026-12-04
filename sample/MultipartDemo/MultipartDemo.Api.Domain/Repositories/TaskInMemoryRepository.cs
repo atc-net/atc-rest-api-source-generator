@@ -44,6 +44,7 @@ public sealed class TaskInMemoryRepository
         await Task.Delay(1).ConfigureAwait(false);
 
         var query = tasks.AsEnumerable();
+
         if (limit.HasValue)
         {
             query = query.Take(limit.Value);

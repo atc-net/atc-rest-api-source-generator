@@ -117,6 +117,7 @@ public class ApiServerGenerator : IIncrementalGenerator
     {
         var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
         INamespaceSymbol? current = compilation.GlobalNamespace;
+
         foreach (var part in (string[])["Microsoft", "AspNetCore", "Http"])
         {
             current = current?.GetNamespaceMembers().FirstOrDefault(n => string.Equals(n.Name, part, StringComparison.Ordinal));
@@ -196,6 +197,7 @@ public class ApiServerGenerator : IIncrementalGenerator
 
         // Everything from here runs under the catch: a failure before the base file is known is reported on the marker
         var filePath = marker.Path;
+
         try
         {
             GeneratorFaultInjection.ThrowIfRequested(RuleIdentifiers.ServerGenerationError);
@@ -315,6 +317,7 @@ public class ApiServerGenerator : IIncrementalGenerator
             $"global::{NamespaceBuilder.BuildBase(projectName)}.{EnumWireConverterExtractor.ClassName}",
             config.ExtensibleEnums,
             config.ReadEnumMemberNames);
+
         if (config.ReadEnumMemberNames)
         {
             DiagnosticHelpers.ReportReadEnumMemberNamesOn(context, ".atc-rest-api-server");
@@ -370,6 +373,7 @@ public class ApiServerGenerator : IIncrementalGenerator
         // aggregation below emits usings and Map*/Add* calls that match what was generated.
         var effectiveSegments = new List<string>();
         var endpointDefinitionsBySegment = new List<(string Segment, List<string> EndpointDefinitionClassNames)>();
+
         foreach (var pathSegment in pathSegments)
         {
             // A superseded IDE run stops here instead of emitting the rest
@@ -504,6 +508,7 @@ public class ApiServerGenerator : IIncrementalGenerator
         var reported = SpecSuppressions.Apply(openApiDoc, found);
         SpecLocations.Apply(reported, SpecificationLoader.SourcesOf(files.BaseFile, files.PartFiles));
         var severities = RuleSeverityOverrides.From(config.RuleSeverities, config.SuppressRules);
+
         foreach (var message in reported)
         {
             if (severities.Apply(message) is { } shown)
@@ -1303,6 +1308,7 @@ public class ApiServerGenerator : IIncrementalGenerator
 
         // Generate each endpoint definition class in its own file and collect class names for the extension method
         var endpointDefinitionClassNames = new List<string>();
+
         if (classParameters is not null)
         {
             foreach (var classParams in classParameters)
@@ -1501,6 +1507,7 @@ public class ApiServerGenerator : IIncrementalGenerator
         {
             queryObjects.TryGetValue(record.Name, out var recordQueryObjects);
             extensibleEnumParameters.TryGetValue(record.Name, out var recordExtensibleEnums);
+
             if (WireBindingHelper.ParameterDescriptionClass(record, recordsParams.Namespace, recordsParams.HeaderContent, recordQueryObjects, registry, recordExtensibleEnums) is not { } description)
             {
                 continue;
@@ -2255,6 +2262,7 @@ public class ApiServerGenerator : IIncrementalGenerator
         string generatedCode)
     {
         var namespaceFound = false;
+
         foreach (var line in generatedCode.SplitIntoLinesPreserveEmpty())
         {
             if (namespaceFound)

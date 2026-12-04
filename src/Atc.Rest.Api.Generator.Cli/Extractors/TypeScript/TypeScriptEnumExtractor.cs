@@ -32,6 +32,7 @@ public static class TypeScriptEnumExtractor
             // Build JSDoc from schema description plus @deprecated when the spec marks
             // the enum deprecated (e.g. legacy status values being phased out).
             JsDocComment? docTags = null;
+
             if (!string.IsNullOrEmpty(actualSchema.Description) || actualSchema.Deprecated)
             {
                 docTags = new JsDocComment(
@@ -44,6 +45,7 @@ public static class TypeScriptEnumExtractor
             }
 
             string content;
+
             if (config.EnumStyle == TypeScriptEnumStyle.Union)
             {
                 content = GenerateUnionType(headerContent, docTags, schemaName, enumValues, config.EnumRuntimeValues, config.ExtensibleEnums);
@@ -103,6 +105,7 @@ public static class TypeScriptEnumExtractor
         // extractors such as TypeScriptServersExtractor / TypeScriptRetryConfigExtractor).
         var sb = new StringBuilder(content);
         var literals = string.Join(", ", values.Select(TypeScriptLiteralHelper.ToStringLiteral));
+
         if (includeRuntimeValues)
         {
             sb.AppendLine();
@@ -140,11 +143,13 @@ public static class TypeScriptEnumExtractor
         // identifier, and two values that give the same name stay two members.
         var usedNames = new HashSet<string>(StringComparer.Ordinal);
         var nameValuePairs = new List<KeyValuePair<string, string>>();
+
         foreach (var value in values)
         {
             var name = TypeScriptLiteralHelper.ToEnumMemberName(value.ToPascalCase());
             var uniqueName = name;
             var suffix = 1;
+
             while (!usedNames.Add(uniqueName))
             {
                 suffix++;

@@ -254,6 +254,7 @@ public sealed class OverlayGenerationTests
         params (string Path, string Content)[] files)
     {
         var texts = new List<AdditionalText> { new CompilationVerificationHarness.InMemoryAdditionalText(markerFileName, markerContent) };
+
         if (!files.Any(f => f.Path == "Metering.yaml"))
         {
             texts.Add(new CompilationVerificationHarness.InMemoryAdditionalText("Metering.yaml", Spec));

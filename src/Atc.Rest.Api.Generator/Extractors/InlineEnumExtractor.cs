@@ -59,6 +59,7 @@ public static class InlineEnumExtractor
         out OpenApiSchema? itemSchema)
     {
         itemSchema = null;
+
         if (schema is not OpenApiSchema actualSchema)
         {
             return false;
@@ -101,6 +102,7 @@ public static class InlineEnumExtractor
 
         var candidate = name + "Enum";
         var suffix = 2;
+
         while (componentTypeNames.Contains(candidate))
         {
             candidate = $"{name}Enum{suffix.ToString(CultureInfo.InvariantCulture)}";
@@ -157,6 +159,7 @@ public static class InlineEnumExtractor
 
         // Get description from schema if available
         CodeDocumentationTags? docTags = null;
+
         if (!string.IsNullOrEmpty(schema.Description))
         {
             docTags = new CodeDocumentationTags(schema.Description!);

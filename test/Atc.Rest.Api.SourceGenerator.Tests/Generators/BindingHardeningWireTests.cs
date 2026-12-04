@@ -191,6 +191,7 @@ public sealed class BindingHardeningWireTests
     {
         var culture = CultureInfo.DefaultThreadCurrentCulture;
         CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("da-DK");
+
         try
         {
             await using var host = await XmlTestHost.StartAsync(Yaml, HandlerSource, "ErrorBodies.RuntimeTest.BindingRegistration");
@@ -314,6 +315,7 @@ public sealed class BindingHardeningWireTests
             return Results.Json(Array.Empty<double>());
         });
         await app.StartAsync(TestContext.Current.CancellationToken);
+
         try
         {
             using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First().TrimEnd('/') + "/svc-a/") };

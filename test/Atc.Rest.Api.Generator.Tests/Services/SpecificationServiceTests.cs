@@ -1449,6 +1449,7 @@ public class SpecificationServiceTests
         // is read again; generators that follow reference targets (TypeScript) need it resolved.
         var directory = Path.Combine(Path.GetTempPath(), "atc-merge-resolved", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
+
         try
         {
             var basePath = Path.Combine(directory, "Shop.yaml");
@@ -1506,6 +1507,7 @@ public class SpecificationServiceTests
         // operations (and 3.1 type arrays became nullable), so the TypeScript client missed them silently.
         var directory = Path.Combine(Path.GetTempPath(), "atc-merge-resolved", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
+
         try
         {
             var basePath = Path.Combine(directory, "Shop.yaml");
@@ -1595,6 +1597,7 @@ public class SpecificationServiceTests
         var failures = new List<string>();
         var checkedSpecifications = new List<string>();
         var root = Path.Combine(Path.GetTempPath(), "atc-split-roundtrip", Guid.NewGuid().ToString("N"));
+
         try
         {
             foreach (var specification in specifications)
@@ -1619,6 +1622,7 @@ public class SpecificationServiceTests
                         var result = SpecificationService.Split(SpecificationService.ReadSingle(specification).Document!, baseName, strategy, extractCommon, minOperations);
                         var directory = Path.Combine(root, $"{checkedSpecifications.Count}-{baseName}-{strategy}-{extractCommon}-{minOperations}");
                         Directory.CreateDirectory(directory);
+
                         foreach (var file in result.AllFiles)
                         {
                             File.WriteAllText(Path.Combine(directory, file.FileName), file.Content);
@@ -1796,6 +1800,7 @@ public class SpecificationServiceTests
     public void ReadFromFile_ExistingFile_ReadsAndParsesIt()
     {
         var directory = CreateTempDirectory("atc-read-from-file");
+
         try
         {
             var filePath = Path.Combine(directory, "Shop.yaml");
@@ -1846,6 +1851,7 @@ public class SpecificationServiceTests
     public void DiscoverPartFiles_BaseWithTwoParts_ReturnsThePartsSortedAndNotTheBase()
     {
         var directory = CreateTempDirectory("atc-discover-parts");
+
         try
         {
             var basePath = Path.Combine(directory, "MyApi.yaml");
@@ -1904,10 +1910,12 @@ public class SpecificationServiceTests
     public void DiscoverPartFilePaths_PartsOfAnySpecificationExtension_AreFoundSorted()
     {
         var directory = CreateTempDirectory("atc-discover-parts");
+
         try
         {
             var basePath = Path.Combine(directory, "MyApi.yaml");
             File.WriteAllText(basePath, "openapi: 3.0.3\ninfo:\n  title: My API\n  version: 1.0.0\npaths: {}\n");
+
             foreach (var name in new[] { "MyApi_Users.yml", "MyApi_Orders.yaml", "MyApi_Legacy.json", "MyApi_Notes.md", "OtherApi_Users.yaml" })
             {
                 File.WriteAllText(Path.Combine(directory, name), "openapi: 3.0.3\npaths: {}\n");
@@ -1927,6 +1935,7 @@ public class SpecificationServiceTests
     public void DiscoverPartFiles_BaseWithoutParts_ReturnsEmpty()
     {
         var directory = CreateTempDirectory("atc-discover-parts");
+
         try
         {
             var basePath = Path.Combine(directory, "MyApi.yaml");

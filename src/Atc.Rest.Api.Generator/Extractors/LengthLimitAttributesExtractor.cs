@@ -136,6 +136,7 @@ public static class LengthLimitAttributesExtractor
         }
 
         var declarations = new List<string>();
+
         if (attributeNames.Contains(RegularExpressionName, StringComparer.Ordinal))
         {
             declarations.Add(RegularExpressionDeclaration(readsTextBody));

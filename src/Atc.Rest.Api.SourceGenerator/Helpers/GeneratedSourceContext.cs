@@ -73,6 +73,7 @@ internal readonly struct GeneratedSourceContext(
     private string Finish(string content)
     {
         content = GeneratedCodeAttributeHelper.ApplyExcludeFromCodeCoverage(content, excludeFromCodeCoverage);
+
         if (suppressObsolete)
         {
             content = GeneratedCodeAttributeHelper.SuppressObsolete(content);

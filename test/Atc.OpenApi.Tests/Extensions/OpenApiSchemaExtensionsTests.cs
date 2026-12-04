@@ -2575,6 +2575,7 @@ public class OpenApiSchemaExtensionsTests
             "        radius: { type: number }",
             "        color: { type: string }",
         ];
+
         if (pinned)
         {
             lines.Add("        shape: { type: string, enum: [circle] }");
@@ -2589,6 +2590,7 @@ public class OpenApiSchemaExtensionsTests
             "        side: { type: number }",
             "        color: { type: string }",
         ]);
+
         if (pinned)
         {
             lines.Add("        shape: { const: square }");
@@ -2601,6 +2603,7 @@ public class OpenApiSchemaExtensionsTests
             "        - $ref: '#/components/schemas/Circle'",
             "        - $ref: '#/components/schemas/Square'",
         ]);
+
         if (discriminatorBlock)
         {
             lines.AddRange(

@@ -89,6 +89,7 @@ public static class TypeScriptZodModelExtractor
             var schemas = string.Join(", ", leaves.Select(l => l + "Schema"));
             sb.AppendLine();
             sb.Append("export const ").Append(schemaName).Append("Schema = ");
+
             if (leaves.Count == 1)
             {
                 sb.Append(leaves[0]).Append("Schema");
@@ -173,6 +174,7 @@ public static class TypeScriptZodModelExtractor
     {
         var sb = new StringBuilder(pattern.Length + 4);
         var escaped = false;
+
         foreach (var c in pattern)
         {
             // The character after a backslash is part of an escape and stays as it is.
@@ -259,6 +261,7 @@ public static class TypeScriptZodModelExtractor
 
             // SCC = forward ∩ backward, excluding the node itself unless self-loop.
             var scc = new HashSet<string>(StringComparer.Ordinal);
+
             foreach (var peer in forward)
             {
                 if (backward.Contains(peer))
@@ -284,6 +287,7 @@ public static class TypeScriptZodModelExtractor
         OpenApiDocument openApiDoc)
     {
         var graph = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+
         if (openApiDoc.Components?.Schemas is null)
         {
             return graph;
@@ -292,6 +296,7 @@ public static class TypeScriptZodModelExtractor
         foreach (var (name, schemaValue) in openApiDoc.Components.Schemas)
         {
             var edges = new HashSet<string>(StringComparer.Ordinal);
+
             if (schemaValue is OpenApiSchema actualSchema)
             {
                 CollectDirectRefs(actualSchema, edges);
@@ -415,6 +420,7 @@ public static class TypeScriptZodModelExtractor
         Dictionary<string, HashSet<string>> graph)
     {
         var reverse = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+
         foreach (var node in graph.Keys)
         {
             reverse[node] = new HashSet<string>(StringComparer.Ordinal);
@@ -556,6 +562,7 @@ public static class TypeScriptZodModelExtractor
         var properties = new List<KeyValuePair<string, IOpenApiSchema>>(schema.Properties ?? new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal));
         var required = new HashSet<string>(schema.Required ?? new HashSet<string>(StringComparer.Ordinal), StringComparer.Ordinal);
         var extendsTypeNames = new List<string>();
+
         if (schema.AllOf is { Count: > 0 })
         {
             foreach (var subSchema in schema.AllOf)
@@ -627,6 +634,7 @@ public static class TypeScriptZodModelExtractor
         if (imports.Count > 0)
         {
             sb.AppendLine();
+
             foreach (var import in imports)
             {
                 sb.AppendLine(import);
@@ -641,6 +649,7 @@ public static class TypeScriptZodModelExtractor
         {
             // BaseSchema.extend({...}); further bases join through their shape.
             sb.Append("export const ").Append(schemaName).Append("Schema").Append(typeAnnotation).Append(" = ").Append(extendsTypeNames[0]).Append("Schema");
+
             foreach (var additionalBase in extendsTypeNames.Skip(1))
             {
                 sb.Append(".extend(").Append(additionalBase).Append("Schema.shape)");
@@ -674,6 +683,7 @@ public static class TypeScriptZodModelExtractor
         if (schema.AdditionalProperties is not null && properties.Count > 0)
         {
             sb.Append("})");
+
             if (schema.IsAdditionalPropertiesAnyType())
             {
                 sb.AppendLine(".passthrough();");
@@ -810,6 +820,7 @@ public static class TypeScriptZodModelExtractor
         else if (literals.Count > 0)
         {
             var options = literals.Select(l => $"z.literal({l})").ToList();
+
             if (extensibleEnums)
             {
                 options.Add("z.number()");
@@ -849,6 +860,7 @@ public static class TypeScriptZodModelExtractor
         if (imports.Count > 0)
         {
             sb.AppendLine();
+
             foreach (var import in imports)
             {
                 sb.AppendLine(import);
@@ -884,6 +896,7 @@ public static class TypeScriptZodModelExtractor
 
         // Add import for the item type if it references another schema
         string? itemSchemaName = null;
+
         if (arraySchema.Items is OpenApiSchemaReference itemRef)
         {
             itemSchemaName = itemRef.ComponentName;
@@ -897,6 +910,7 @@ public static class TypeScriptZodModelExtractor
         sb.AppendLine();
 
         sb.Append("export const ").Append(schemaName).Append("Schema");
+
         if (isCyclic)
         {
             sb.Append(": z.ZodType<").Append(schemaName).Append("> = z.lazy(() => ");
@@ -1070,6 +1084,7 @@ public static class TypeScriptZodModelExtractor
         {
             var members = union.Where(m => !IsNullBranch(m)).ToList();
             isNullable = isNullable || members.Count < union.Count;
+
             if (members.Count == 1 && members[0] is OpenApiSchemaReference oneOfRef)
             {
                 var refName = oneOfRef.ComponentName ?? "unknown";
@@ -1079,6 +1094,7 @@ public static class TypeScriptZodModelExtractor
             {
                 sb.Append("z.union([");
                 var first = true;
+
                 foreach (var subSchema in members)
                 {
                     if (!first)

@@ -116,6 +116,7 @@ public sealed class OAuthOptionsBindingRuntimeTests
         var sources = ErrorResponseBodyRuntimeTests.Generate(new ApiClientGenerator(), ".atc-rest-api-client", """{ "generationMode": "TypedClient" }""", includeMinimalApi: false, Yaml);
         sources.Add(("OAuthProbe.cs", ProbeSource));
         var assembly = CompilationVerificationHarness.EmitAndLoad(sources);
+
         try
         {
             return (Dictionary<string, object?>)assembly.GetType("Orders.RuntimeTest.OAuthProbe", throwOnError: true)!.GetMethod("Bind")!.Invoke(null, [values])!;

@@ -200,6 +200,7 @@ public sealed class StreamFirstItemRuntimeTests
 
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
+
         foreach (var name in Operations)
         {
             builder.Services.AddScoped(

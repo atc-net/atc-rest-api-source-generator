@@ -62,6 +62,7 @@ public static class StreamedRequestBodyExtractor
         }
 
         var mediaTypes = streamed.MediaTypes.ToList();
+
         if (streamed.JsonMediaType is { } jsonMediaType)
         {
             mediaTypes.Add(jsonMediaType);
@@ -127,6 +128,7 @@ public static class StreamedRequestBodyExtractor
         }
 
         var expressions = new List<string>();
+
         foreach (var attribute in itemSchema.GetValidationAttributes(isRequired: false))
         {
             var open = attribute.IndexOf('(');
@@ -138,6 +140,7 @@ public static class StreamedRequestBodyExtractor
 
             var arguments = open < 0 ? string.Empty : attribute.Substring(open + 1, attribute.Length - open - 2);
             var initializers = new List<string>();
+
             if (string.Equals(name, "Range", StringComparison.Ordinal))
             {
                 // The bounds are positional; an exclusive bound is a property (MinimumIsExclusive = true)

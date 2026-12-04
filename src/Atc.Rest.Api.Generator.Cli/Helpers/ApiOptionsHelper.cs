@@ -249,6 +249,7 @@ public static class ApiOptionsHelper
         foreach (var jsonProperty in element.EnumerateObject())
         {
             var propertyPath = path is null ? jsonProperty.Name : $"{path}.{jsonProperty.Name}";
+
             if (path is null && string.Equals(jsonProperty.Name, MarkerConfigInspector.SchemaProperty, StringComparison.Ordinal))
             {
                 continue;
@@ -320,6 +321,7 @@ public static class ApiOptionsHelper
     {
         var directory = Path.GetDirectoryName(optionsFilePath) ?? string.Empty;
         var overlays = new List<string>();
+
         foreach (var overlay in options.General.Overlays ?? [])
         {
             if (string.IsNullOrWhiteSpace(overlay))

@@ -63,9 +63,11 @@ public static class MediaTypeNormalizer
         var dropped = document.Metadata is { } metadata && metadata.TryGetValue(DroppedKey, out var recorded) && recorded is List<(string Where, string Kept, string Dropped, string? Scope)> earlier
             ? earlier.ToList()
             : [];
+
         foreach (var (where, content, scope) in ContentOf(document))
         {
             var first = new Dictionary<string, KeyValuePair<string, IOpenApiMediaType>>(StringComparer.Ordinal);
+
             foreach (var entry in content.Where(e => e.Value is not null))
             {
                 var key = Canonical(entry.Key, entry.Value.Schema);
@@ -150,6 +152,7 @@ public static class MediaTypeNormalizer
                 var operation = entry.Value;
                 var operationId = operation?.OperationId ?? $"{entry.Key.ToString().ToUpperInvariant()} {pathKey}";
                 var scope = isWebhook ? null : Validators.SpecSuppressions.Operation(entry.Key.Method, pathKey);
+
                 if (operation?.RequestBody is OpenApiRequestBody { Content: { Count: > 0 } bodyContent })
                 {
                     yield return ($"the request body of operation '{operationId}'", bodyContent, scope);
@@ -192,6 +195,7 @@ public static class MediaTypeNormalizer
         var declared = content.ToList();
         var canonical = new List<KeyValuePair<string, IOpenApiMediaType>>(declared.Count);
         var seen = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var entry in declared)
         {
             var key = Canonical(entry.Key, entry.Value?.Schema);
@@ -207,6 +211,7 @@ public static class MediaTypeNormalizer
         }
 
         content.Clear();
+
         foreach (var entry in canonical)
         {
             content[entry.Key] = entry.Value;

@@ -221,6 +221,7 @@ public sealed class XmlRichModelTests
 
         Assert.Equal(2, json.Count);
         Assert.Equal(json.Select(r => r.Replace("application/json ", string.Empty, StringComparison.Ordinal)), xml.Select(r => r.Replace("application/xml ", string.Empty, StringComparison.Ordinal)), StringComparer.Ordinal);
+
         if (client == "EndpointPerOperation")
         {
             Assert.All(json, r => Assert.StartsWith("application/json ", r, StringComparison.Ordinal));

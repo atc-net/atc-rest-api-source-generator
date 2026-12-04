@@ -38,6 +38,7 @@ public static class TypeScriptStringBuilderExtensions
             var lines = content.EnsureEnvironmentNewLinesAndSplit();
 
             var linesLength = lines.Length;
+
             if (string.IsNullOrEmpty(lines[lines.Length - 1]))
             {
                 linesLength--;

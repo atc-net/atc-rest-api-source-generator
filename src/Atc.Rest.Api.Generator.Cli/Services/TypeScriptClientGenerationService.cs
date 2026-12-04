@@ -148,6 +148,7 @@ public static class TypeScriptClientGenerationService
 
         // Step 6: Generate React Query hooks (if configured)
         var hookCount = 0;
+
         if (config.HooksStyle == TypeScriptHooksStyle.ReactQuery && clientCount > 0)
         {
             hookCount = AddReactQueryHooks(plan, openApiDoc, headerContent, enumNameSet, config.NamingStrategy, config.ConvertDates, writableSchemas, config.HooksMode, config.BrandedIds);
@@ -159,6 +160,7 @@ public static class TypeScriptClientGenerationService
 
         // Step 6b: Generate Zod schemas (if configured)
         var zodSchemaCount = 0;
+
         if (config.GenerateZodSchemas)
         {
             zodSchemaCount = AddZodSchemas(plan, openApiDoc, headerContent, config, enumNameSet);
@@ -166,6 +168,7 @@ public static class TypeScriptClientGenerationService
 
         // Step 6c: Generate MSW handlers (if configured)
         var mswHandlerCount = 0;
+
         if (config.GenerateMswHandlers)
         {
             mswHandlerCount = AddMswHandlers(plan, openApiDoc, headerContent, config);
@@ -197,6 +200,7 @@ public static class TypeScriptClientGenerationService
 
         // Step 7: Generate package scaffold (if configured)
         var scaffoldGenerated = false;
+
         if (config.Scaffold)
         {
             scaffoldGenerated = AddPackageScaffold(plan, openApiDoc, config, segmentClientNames, hubsEmitted);
@@ -279,6 +283,7 @@ public static class TypeScriptClientGenerationService
                 // and de-duplicating in case the same name appears at both levels.
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 var names = new List<string>(pathLevelCookieNames.Count + operationCookieNames.Count);
+
                 foreach (var name in pathLevelCookieNames.Concat(operationCookieNames))
                 {
                     if (seen.Add(name))
@@ -306,6 +311,7 @@ public static class TypeScriptClientGenerationService
         }
 
         var names = new List<string>();
+
         foreach (var paramInterface in parameters)
         {
             var resolved = paramInterface.Resolve();
@@ -494,6 +500,7 @@ public static class TypeScriptClientGenerationService
 
         // Write per-segment client files
         var segmentClientNames = new List<string>();
+
         foreach (var (className, content) in clients)
         {
             plan.Add($"client/{className}.ts", content);
@@ -506,6 +513,7 @@ public static class TypeScriptClientGenerationService
 
         // Generate barrel export for client directory (not type-only, they are classes)
         var clientItems = new List<(string Name, string? Summary)> { ("ApiClient", null) };
+
         foreach (var className in segmentClientNames)
         {
             var tagName = className.EndsWith("Client", StringComparison.Ordinal)
@@ -552,6 +560,7 @@ public static class TypeScriptClientGenerationService
 
         // Write per-segment hook files
         var hookFileNames = new List<string> { "ApiProvider", "useApiService" };
+
         foreach (var (fileName, content) in hooks)
         {
             plan.Add($"hooks/{fileName}.ts", content);
@@ -590,6 +599,7 @@ public static class TypeScriptClientGenerationService
 
         // Write per-segment hook files
         var hookFileNames = new List<string> { "ApiProvider", "useApiService" };
+
         foreach (var (fileName, content) in hooks)
         {
             plan.Add($"hooks/{fileName}.ts", content);
@@ -769,6 +779,7 @@ public static class TypeScriptClientGenerationService
         }
 
         var hookFileNames = new List<string>();
+
         foreach (var (fileName, content) in hubs)
         {
             plan.Add($"hubs/{fileName}.ts", content);
@@ -889,6 +900,7 @@ public static class TypeScriptClientGenerationService
         }
 
         var moduleNames = new List<string>();
+
         foreach (var (segmentName, content) in handlers)
         {
             // segmentName == "handlers" is the synthetic combined-index module — the

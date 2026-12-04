@@ -88,6 +88,7 @@ public static class BuiltInErrorContractNames
         OpenApiDocument document)
     {
         var result = new HashSet<string>(StringComparer.Ordinal);
+
         if (document?.Components?.Schemas is not { } schemas)
         {
             return result;

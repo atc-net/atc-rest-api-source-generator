@@ -77,6 +77,7 @@ public class RoleSchemesRuntimeTests
         await using var host = await StartHostAsync();
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/cameras");
+
         if (scheme == "Bearer")
         {
             request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credential);

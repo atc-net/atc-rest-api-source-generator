@@ -128,6 +128,7 @@ public sealed class OverlayHardeningTests
     public void RegexCache_IsBounded()
     {
         var document = OverlayDocumentReader.Read("openapi: 3.2.0\npaths:\n  /a: { get: { operationId: x } }\n")!;
+
         for (var i = 0; i < 300; i++)
         {
             JsonPathQuery.Parse($"$.paths.*[?match(@.operationId, 'p{i}')]").Select(document);

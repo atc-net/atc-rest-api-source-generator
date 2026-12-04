@@ -118,6 +118,7 @@ public static class TypeScriptClientExtractor
 
                     // Check if any non-streaming operation also uses this wrapper type
                     var usedByNonStreaming = false;
+
                     if (wrapperName is not null)
                     {
                         foreach (var (otherPath, _, otherOp) in operations)
@@ -129,6 +130,7 @@ public static class TypeScriptClientExtractor
 
                             var otherImports = new HashSet<string>(StringComparer.Ordinal);
                             TypeScriptOperationHelper.CollectImportTypes(otherOp, otherImports, openApiDoc, otherPath);
+
                             if (otherImports.Contains(wrapperName))
                             {
                                 usedByNonStreaming = true;
@@ -196,6 +198,7 @@ public static class TypeScriptClientExtractor
                 responseHeaderOptions);
 
             perOpResultTypes[operation] = resultTypeName;
+
             if (headerReaders is not null)
             {
                 perOpHeaderReaders[operation] = headerReaders;
@@ -270,6 +273,7 @@ public static class TypeScriptClientExtractor
         // Emit per-operation result-type aliases before the class. A spec model named `Error` imported into this
         // file shadows the global Error that the parseError arm carries: name the JS one explicitly then.
         var modelShadowsError = importTypes.Contains("Error");
+
         foreach (var declaration in perOpDeclarations)
         {
             bodySb.Append(modelShadowsError
@@ -289,6 +293,7 @@ public static class TypeScriptClientExtractor
         // Generate methods (the helpers/xml.ts functions the operations with an XML body use are collected)
         var xmlFunctions = new SortedSet<string>(StringComparer.Ordinal);
         var declaresSecurity = TypeScriptSecurity.DeclaresSecurity(openApiDoc);
+
         foreach (var (path, method, operation) in operations)
         {
             bodySb.AppendLine();
@@ -308,6 +313,7 @@ public static class TypeScriptClientExtractor
 
         // Write imports (narrowed to what the body references)
         AppendImports(sb, importTypes, enumNames, perOpErrorImports, httpClient, brandImports, zodSchemaImports, needsZodImport, bodyText);
+
         if (xmlFunctions.Count > 0)
         {
             sb.Append("import { ").Append(string.Join(", ", xmlFunctions)).AppendLine(" } from '../helpers/xml';");
@@ -334,6 +340,7 @@ public static class TypeScriptClientExtractor
         OpenApiDocument openApiDoc)
     {
         var brands = new SortedSet<string>(StringComparer.Ordinal);
+
         foreach (var (path, _, operation) in operations)
         {
             var pathParams = TypeScriptOperationHelper.GetMergedParameters(operation, openApiDoc, path, ParameterLocation.Path);
@@ -378,6 +385,7 @@ public static class TypeScriptClientExtractor
         // Import ApiClient (and dateOnly, which writes a format: date parameter or form field as the calendar day, and
         // headerValue, which reads a typed response header)
         var apiClientImports = new List<string> { "ApiClient" };
+
         foreach (var name in new[] { "dateOnly", "headerValue" })
         {
             if (TypeScriptOperationHelper.ReferencesIdentifier(bodyText, name))
@@ -495,6 +503,7 @@ public static class TypeScriptClientExtractor
 
         // Declared XML error models: read into the model, then handled like a JSON error body
         var errorReaders = new List<string>();
+
         foreach (var (statusCode, response) in operation.Responses ?? new OpenApiResponses())
         {
             if (!ErrorResponseShapeResolver.IsErrorStatusCode(statusCode) ||
@@ -598,6 +607,7 @@ public static class TypeScriptClientExtractor
         string? modelOrFileAccept = null;
         List<string>? rawUploadMediaTypes = null;
         IOpenApiMediaType? bodyMediaType = null;
+
         if (!isStreaming)
         {
             // The Zod schema spec for this op's response (if any): AppendStandardMethod splices
@@ -617,6 +627,7 @@ public static class TypeScriptClientExtractor
             // A multipart form: its encoding (an object field is an application/json part, or an XML or a URL-encoded
             // part as the encoding names, see FormBodyHelper.PartOf) - an XML part is written by helpers/xml.ts
             bodyMediaType = operation.RequestBody?.Content is { } bodyContent && bodyContent.TryGetValue(bodyContentType, out var declaredBody) ? declaredBody : null;
+
             if (bodyContentType.StartsWith("multipart/form-data", StringComparison.OrdinalIgnoreCase) &&
                 bodySchema?.Properties is { } formProperties)
             {
@@ -741,6 +752,7 @@ public static class TypeScriptClientExtractor
         }
 
         var parts = new List<string>();
+
         if (retry.PolicyName is not null)
         {
             parts.Add("policy: retryPolicies." + TypeScriptRetryConfigExtractor.ToCamelCase(retry.PolicyName));
@@ -817,6 +829,7 @@ public static class TypeScriptClientExtractor
         if (hasQuerystring)
         {
             sb.Append("    const _basePath = ").Append(interpolatedPath).AppendLine(";");
+
             if (querystringParams.Count == 1)
             {
                 var qsName = TypeScriptOperationHelper.ParameterIdentifier(querystringParams[0], namingStrategy);
@@ -825,6 +838,7 @@ public static class TypeScriptClientExtractor
             else
             {
                 sb.AppendLine("    const _rawParts = [");
+
                 foreach (var qsParam in querystringParams)
                 {
                     var qsName = TypeScriptOperationHelper.ParameterIdentifier(qsParam, namingStrategy);
@@ -946,6 +960,7 @@ public static class TypeScriptClientExtractor
         if (headerReadersOption is not null)
         {
             sb.AppendLine("      responseHeaders: {");
+
             foreach (var line in headerReadersOption)
             {
                 sb.Append("        ").AppendLine(line);
@@ -1040,9 +1055,11 @@ public static class TypeScriptClientExtractor
 
         var hasBody = bodyType is not null;
         var method = "'" + httpMethod.ToUpperInvariant() + "'";
+
         if (hasQuery || hasHeaders || hasBody)
         {
             sb.Append("    yield* this.api.requestStream<").Append(itemType).Append(">(").Append(method).Append(", ").Append(interpolatedPath).AppendLine(", {");
+
             if (hasBody)
             {
                 sb.AppendLine("      body,");
@@ -1060,6 +1077,7 @@ public static class TypeScriptClientExtractor
             }
 
             sb.Append("      ").Append(signalOption).AppendLine(",");
+
             if (isEventStream)
             {
                 sb.AppendLine("      onEvent,");
@@ -1252,6 +1270,7 @@ public static class TypeScriptClientExtractor
         {
             var formParts = new List<string>();
             var required = new HashSet<string>(StringComparer.Ordinal);
+
             if (bodySchema is OpenApiSchema { Required: not null } actualSchema)
             {
                 foreach (var r in actualSchema.Required)
@@ -1316,12 +1335,14 @@ public static class TypeScriptClientExtractor
         var properties = FormBodyHelper.UrlEncodedPropertiesOf(field, fieldName) ?? [];
         var keys = properties.Select(p => p.WireName).ToList();
         var pairs = new List<string>();
+
         foreach (var property in properties)
         {
             var name = TypeScriptPropertyNames.Resolve(property.WireName, keys, namingStrategy);
             var access = TypeScriptPropertyNames.ToMemberSyntax(name) == name
                 ? value + "." + name
                 : value + "[" + TypeScriptLiteralHelper.ToStringLiteral(name) + "]";
+
             if (convertDates && TypeScriptOperationHelper.IsDateOnly(property.Schema))
             {
                 access = "(" + access + " instanceof Date ? dateOnly(" + access + ") : " + access + ")";
@@ -1352,6 +1373,7 @@ public static class TypeScriptClientExtractor
         {
             var declared = rawUploadMediaTypes is { Count: > 0 } ? rawUploadMediaTypes : [bodyContentType];
             sb.AppendLine("      body: file,");
+
             if (declared.Count == 1 && !declared[0].Contains('*', StringComparison.Ordinal))
             {
                 sb.Append("      contentType: '").Append(declared[0]).AppendLine("',");
@@ -1496,6 +1518,7 @@ public static class TypeScriptClientExtractor
             var access = TypeScriptOperationHelper.OptionalPropertyAccess("body", name).Replace("body?.", "body.", StringComparison.Ordinal);
             var itemSchema = prop.Value.IsOfType(JsonSchemaType.Array) ? prop.Value.Items : prop.Value;
             var isDate = convertDates && IsDate(itemSchema);
+
             if (prop.Value.IsOfType(JsonSchemaType.Array))
             {
                 sb.Append("        for (const item of ").Append(access).Append(" ?? []) form.append('").Append(prop.Key).Append("', ").Append(Text("item", isDate, itemSchema)).AppendLine(");");
@@ -1529,6 +1552,7 @@ public static class TypeScriptClientExtractor
         bool convertDates)
     {
         sb.AppendLine("      query: {");
+
         foreach (var param in queryParams)
         {
             var propName = (param.Name ?? string.Empty).ApplyNamingStrategy(namingStrategy);
@@ -1589,6 +1613,7 @@ public static class TypeScriptClientExtractor
         // key must match the OpenAPI name exactly. Access uses bracket + optional-chaining
         // because the outer `headers?:` is optional.
         sb.AppendLine("      headers: {");
+
         if (accept is not null)
         {
             sb.Append("        Accept: '").Append(accept).AppendLine("',");
@@ -1598,6 +1623,7 @@ public static class TypeScriptClientExtractor
         {
             var rawName = param.Name ?? string.Empty;
             var value = "headers?.['" + rawName + "']";
+
             if (convertDates && TypeScriptOperationHelper.IsDateParam(param))
             {
                 value = TypeScriptOperationHelper.SerializeDateParameter(param, value, optional: true);
@@ -1640,6 +1666,7 @@ public static class TypeScriptClientExtractor
             => param.Style == ParameterStyle.Cookie ? "${" + access + "}" : "${encodeURIComponent(String(" + access + "))}";
 
         sb.AppendLine("        // Note: browsers forbid setting the Cookie header via fetch; Node.js only.");
+
         if (cookieParams.Count == 1)
         {
             var param = cookieParams[0];
@@ -1650,6 +1677,7 @@ public static class TypeScriptClientExtractor
         else
         {
             sb.AppendLine("        'Cookie': [");
+
             foreach (var param in cookieParams)
             {
                 var access = TypeScriptOperationHelper.OptionalPropertyAccess("cookies", (param.Name ?? string.Empty).ApplyNamingStrategy(namingStrategy));

@@ -51,6 +51,7 @@ internal static class GitStatusChecker
             }
 
             var output = run.StandardOutput;
+
             if (run.ExitCode != 0)
             {
                 result.GitCommandFailed = true;

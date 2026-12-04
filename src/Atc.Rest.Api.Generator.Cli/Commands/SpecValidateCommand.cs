@@ -68,6 +68,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
 
         // Read the specification file
         string yamlContent;
+
         try
         {
             yamlContent = File.ReadAllText(specPath);
@@ -94,6 +95,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
         if (result.Document is null)
         {
             AnsiConsole.MarkupLine("[red]✗[/] Failed to parse OpenAPI specification");
+
             foreach (var error in result.Diagnostics)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]•[/] {error.Message}");
@@ -121,6 +123,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
         }
 
         AnsiConsole.MarkupLine("[blue]Files to validate:[/]");
+
         foreach (var file in filesToValidate)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [dim]•[/] {Path.GetFileName(file)}");
@@ -150,6 +153,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
         // Read part files
         ctx.Status("Reading part files...");
         var partSpecs = new List<SpecificationFile>();
+
         foreach (var partFile in filesToValidate.Skip(1))
         {
             var spec = SpecificationService.ReadFromFile(partFile);
@@ -178,6 +182,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
         if (mergeErrors.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]Merge errors ({mergeErrors.Count}):[/]");
+
             foreach (var error in mergeErrors)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]•[/] {error.Message}");
@@ -199,6 +204,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
 
         // The overlays see the whole merged document, as in the build
         var document = mergeResult.Document;
+
         if (settings.Overlays.Length > 0)
         {
             var effective = OverlayCliHelper.Apply(SpecificationService.SerializeToJson(document), settings.Overlays);
@@ -292,6 +298,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
                 // Display errors with rich formatting
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]Errors ({errors.Count}):[/]");
                 AnsiConsole.WriteLine();
+
                 foreach (var error in errors)
                 {
                     DisplayRichDiagnostic(error);
@@ -306,6 +313,7 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]Warnings ({warnings.Count}):[/]");
             AnsiConsole.WriteLine();
+
             foreach (var warning in warnings)
             {
                 DisplayRichDiagnostic(warning);

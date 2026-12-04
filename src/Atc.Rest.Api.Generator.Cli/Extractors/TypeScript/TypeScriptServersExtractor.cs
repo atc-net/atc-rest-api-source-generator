@@ -69,6 +69,7 @@ public static class TypeScriptServersExtractor
         sb.Append(headerContent);
 
         sb.AppendLine("export const Servers = {");
+
         foreach (var (key, url) in entries)
         {
             sb.Append("  ").Append(key).Append(": '").Append(url).AppendLine("',");

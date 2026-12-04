@@ -139,6 +139,7 @@ public static class ApiExceptionExtractor
     private static bool IsNamedAsTheException(string schemaName)
     {
         var letters = new StringBuilder(schemaName.Length);
+
         foreach (var c in schemaName)
         {
             if (char.IsLetterOrDigit(c))

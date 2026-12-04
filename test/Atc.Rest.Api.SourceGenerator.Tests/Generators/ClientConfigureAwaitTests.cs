@@ -166,6 +166,7 @@ public sealed class ClientConfigureAwaitTests
         {
             var root = GeneratorSnapshotHarness.GetScenariosRoot();
             var data = new TheoryData<string>();
+
             foreach (var folder in Directory
                          .GetDirectories(root, "Client-*", SearchOption.AllDirectories)
                          .Select(d => Path.GetRelativePath(root, d).Replace('\\', '/'))
@@ -195,6 +196,7 @@ public sealed class ClientConfigureAwaitTests
         string folder)
     {
         var unconfigured = new List<string>();
+
         foreach (var file in Directory.GetFiles(Path.Combine(GeneratorSnapshotHarness.GetScenariosRoot(), folder), "*.verified.cs"))
         {
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(file), cancellationToken: TestContext.Current.CancellationToken).GetRoot(TestContext.Current.CancellationToken);

@@ -10,6 +10,7 @@ public sealed class RepositoryMarkerFilesTests
     {
         var root = FindRepositoryRoot();
         var data = new TheoryData<string>();
+
         foreach (var file in new[] { "sample", Path.Combine("test", "Scenarios") }
                      .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), ".atc-rest-api-*", SearchOption.AllDirectories))
                      .Where(file => ConfigTypeOf(file) is not null &&

@@ -143,6 +143,7 @@ internal static class EndpointInjectionExtractor
         foreach (var group in groupedEndpoints)
         {
             builder.AppendLine(4, $"// {group.Key} endpoints");
+
             foreach (var endpoint in group)
             {
                 builder.AppendLine(4, $"private readonly {endpoint.InterfaceName} {endpoint.FieldName};");
@@ -161,6 +162,7 @@ internal static class EndpointInjectionExtractor
         foreach (var group in groupedEndpoints)
         {
             builder.AppendLine(8, $"// {group.Key}");
+
             foreach (var endpoint in group)
             {
                 var comma = parameterIndex < totalCount - 1 ? "," : ")";
@@ -175,6 +177,7 @@ internal static class EndpointInjectionExtractor
         foreach (var group in groupedEndpoints)
         {
             builder.AppendLine(8, $"// {group.Key}");
+
             foreach (var endpoint in group)
             {
                 builder.AppendLine(8, $"this.{endpoint.FieldName} = {endpoint.FieldName};");

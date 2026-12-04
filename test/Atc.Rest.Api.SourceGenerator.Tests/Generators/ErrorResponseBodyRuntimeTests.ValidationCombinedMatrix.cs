@@ -77,6 +77,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var known = KnownValidationCombinedFailures.GetValueOrDefault(hostKey) ?? new Dictionary<string, string>(StringComparer.Ordinal);
         var failures = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var item in matrix["cases"]!.AsArray())
         {
             foreach (var cell in item!["clients"]!.AsObject())
@@ -290,9 +291,11 @@ public partial class ErrorResponseBodyRuntimeTests
         using var client = new HttpClient { BaseAddress = host.BaseAddress };
 
         var cases = new JsonArray();
+
         foreach (var row in ValidationCombinedRows)
         {
             var cells = new JsonObject();
+
             foreach (var location in ValidationCombinedLocations)
             {
                 var applies = row.Columns is null
@@ -352,6 +355,7 @@ public partial class ErrorResponseBodyRuntimeTests
         string body)
     {
         var errors = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
+
         if (status == 400)
         {
             try
@@ -428,6 +432,7 @@ public partial class ErrorResponseBodyRuntimeTests
             (string Name, string Value)[] fields)
         {
             var content = new MultipartFormDataContent();
+
             foreach (var (name, value) in fields)
             {
                 content.Add(new StringContent(value), name);

@@ -24,6 +24,7 @@ public sealed class SpecOverlayApplyCommand : Command<SpecOverlayApplyCommandSet
         cancellationToken.ThrowIfCancellationRequested();
 
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Specification:[/] {settings.SpecificationPath}");
+
         foreach (var overlay in settings.Overlays)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Overlay:[/] {OverlayCliHelper.FullPath(overlay)}");
@@ -47,6 +48,7 @@ public sealed class SpecOverlayApplyCommand : Command<SpecOverlayApplyCommandSet
             if (document is null)
             {
                 AnsiConsole.MarkupLine("[red]✗[/] The overlays make a document that is no OpenAPI specification:");
+
                 foreach (var error in diagnostic?.Errors ?? [])
                 {
                     AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]•[/] {error.Message}");

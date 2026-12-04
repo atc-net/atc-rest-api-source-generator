@@ -453,6 +453,7 @@ public partial class ErrorResponseBodyRuntimeTests
         Directory.CreateDirectory(root);
         File.WriteAllText(Path.Combine(root, ProjectName + ".yaml"), Yaml);
         Dump(Path.Combine(root, "Server"), GenerateServer());
+
         foreach (var format in ErrorResponseFormats)
         {
             Dump(Path.Combine(root, "Client-" + format), Generate(new ApiClientGenerator(), ".atc-rest-api-client", ClientOperationMarker(format)));
@@ -480,6 +481,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine();
         sb.AppendLine("## Server factory methods");
         sb.AppendLine();
+
         foreach (var (operationId, factories) in host.Factories.OrderBy(x => x.Key, StringComparer.Ordinal))
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"- `{operationId}`: {string.Join(", ", factories.Select(f => $"`{f.Key}({f.Value.Signature})`"))}");
@@ -488,6 +490,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine();
         sb.AppendLine("## Server .Produces metadata");
         sb.AppendLine();
+
         foreach (var line in host.ProducesMetadata)
         {
             sb.AppendLine(line);
@@ -496,6 +499,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine();
         sb.AppendLine("## Runtime endpoint response metadata (what an OpenAPI document is built from)");
         sb.AppendLine();
+
         foreach (var line in host.DescribeEndpointResponseMetadata())
         {
             sb.AppendLine(line);
@@ -503,6 +507,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var wireResults = await host.CaptureWireAsync();
         var clients = new Dictionary<string, (GeneratedClient Client, List<string[]> Rows)>(StringComparer.Ordinal);
+
         foreach (var format in ErrorResponseFormats)
         {
             var client = GenerateClientAssembly(ClientOperationMarker(format), BuildOperationProbeSource);
@@ -516,6 +521,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine();
         sb.AppendLine("| Case | Status | Content-Type | Body |");
         sb.AppendLine("|---|---|---|---|");
+
         foreach (var wire in wireResults)
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"| {wire.Case} | {wire.Status} | {wire.ContentType} | `{Cell(wire.Body)}` |");
@@ -529,6 +535,7 @@ public partial class ErrorResponseBodyRuntimeTests
             sb.AppendLine();
             sb.AppendLine("Registrations:");
             sb.AppendLine();
+
             foreach (var line in client.Registrations)
             {
                 sb.AppendLine(line);
@@ -537,6 +544,7 @@ public partial class ErrorResponseBodyRuntimeTests
             sb.AppendLine();
             sb.AppendLine("| Case | Status | IsSuccess | ContentObject | Typed accessor |");
             sb.AppendLine("|---|---|---|---|---|");
+
             foreach (var row in rows)
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"| {row[0]} | {row[1]} | {row[2]} | `{Cell(row[3])}` | `{Cell(row[4])}` |");
@@ -551,6 +559,7 @@ public partial class ErrorResponseBodyRuntimeTests
             sb.AppendLine();
             sb.AppendLine("| Case | Outcome |");
             sb.AppendLine("|---|---|");
+
             foreach (var row in await RunProbeAsync(client.Assembly, host.BaseAddress))
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"| {row[0]} | `{Cell(row[1])}` |");
@@ -645,6 +654,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var errors = CompilationVerificationHarness.CompileGeneratedSources(sources);
 
         Assert.Empty(errors);
+
         foreach (var code in CodesOutsideHttpStatusCodeEnum)
         {
             Assert.Contains(sources, s => s.Source.Contains($"(HttpStatusCode){code}", StringComparison.Ordinal));
@@ -1184,6 +1194,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var wire = (await host.CaptureWireAsync()).ToDictionary(w => w.Case, StringComparer.Ordinal);
 
         var mismatches = new List<string>();
+
         foreach (var row in rows)
         {
             var (name, accessor) = (row[0], row[4]);
@@ -1253,6 +1264,7 @@ public partial class ErrorResponseBodyRuntimeTests
             .ToDictionary(r => r[0].Split('/')[1].Split(' ')[0], StringComparer.Ordinal);
 
         var mismatches = new List<string>();
+
         foreach (var code in AllErrorStatusCodes)
         {
             var row = rows[$"d{code}"];
@@ -1333,6 +1345,7 @@ public partial class ErrorResponseBodyRuntimeTests
         Assert.DoesNotContain(rows, r => r.StartsWith("problemDefault/html: 502 IsDefaultError", StringComparison.Ordinal));
         Assert.DoesNotContain(rows, r => r.StartsWith("jsonDefault/html: 502 IsDefaultError", StringComparison.Ordinal));
         AssertRow("pdDefault/html: 502 IsDefaultError DefaultErrorContent => ProblemDetails .*502 Bad Gateway");
+
         if (!string.Equals(errorResponseFormat, "Custom", StringComparison.Ordinal))
         {
             // A ProblemDetails default: the validation 400 stays a ValidationProblemDetails with its errors.
@@ -1557,9 +1570,11 @@ public partial class ErrorResponseBodyRuntimeTests
         await using var host = await ErrorBodyHost.StartAsync();
 
         var mismatches = new List<string>();
+
         foreach (var endpoint in new[] { "SetAllNone", "SetAllFrameworkProblem", "SetAllJsonProblem", "SetAllJsonString", "SetAllTextPlain" })
         {
             var metadata = host.ResponseMetadata(endpoint);
+
             foreach (var code in AllErrorStatusCodes)
             {
                 (string TypeName, string ContentTypes) expected = endpoint switch
@@ -1716,6 +1731,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine();
         sb.AppendLine("| Code | Factory (all-none) | Factory (all-json-problem) | Wire all-none, with message | Wire all-none, empty | Wire all-json-problem, with argument | Default client (all-none, message) | PlainText client (all-none, message) |");
         sb.AppendLine("|---|---|---|---|---|---|---|---|");
+
         foreach (var code in AllErrorStatusCodes)
         {
             var noneCase = $"setAllNone/s{code}";
@@ -1818,6 +1834,7 @@ public partial class ErrorResponseBodyRuntimeTests
         out int status)
     {
         status = 0;
+
         try
         {
             using var document = JsonDocument.Parse(body);
@@ -1944,6 +1961,7 @@ public partial class ErrorResponseBodyRuntimeTests
                                     '{code}':
                                       description: {description}
                             """);
+
                         if (operation.ErrorContent is not null)
                         {
                             sb.Append(operation.ErrorContent);
@@ -1971,6 +1989,7 @@ public partial class ErrorResponseBodyRuntimeTests
             sb.AppendLine("      responses:");
             sb.AppendLine(CultureInfo.InvariantCulture, $"        '{code}':");
             sb.AppendLine(CultureInfo.InvariantCulture, $"          description: Status {code}");
+
             if (StatusCodesWithBody.Contains(code))
             {
                 sb.AppendLine("          content:");
@@ -2116,9 +2135,11 @@ public partial class ErrorResponseBodyRuntimeTests
         IReadOnlyDictionary<string, Dictionary<string, Factory>> factories)
     {
         var cases = new List<ProbeCase>();
+
         foreach (var operation in SetOperations)
         {
             var available = factories[operation.OperationId];
+
             foreach (var mode in ModesFor(operation))
             {
                 if (ResolveFactory(mode, available) is null && !mode.StartsWith("throw", StringComparison.Ordinal))
@@ -2223,6 +2244,7 @@ public partial class ErrorResponseBodyRuntimeTests
             var resultClass = char.ToUpperInvariant(operationId[0]) + operationId[1..] + "Result";
             var source = serverSources.Single(s => s.HintName.EndsWith($".{segment}.Results.g.cs", StringComparison.Ordinal)).Source;
             var factories = new Dictionary<string, Factory>(StringComparer.Ordinal);
+
             foreach (Match match in Regex.Matches(source, $@"public static {resultClass} (?<name>\w+)\((?<params>[^)]*)\)", RegexOptions.None, TimeSpan.FromSeconds(1)))
             {
                 var parameters = Regex.Replace(match.Groups["params"].Value, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(1)).Trim();
@@ -2373,6 +2395,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 ? $"new {pascal}Parameters(\"{probeCase.Mode}\", new SetRequest(\"{probeCase.Reason}\"))"
                 : $"new {pascal}Parameters(\"{probeCase.Mode}\")";
             var call = $"new {probeCase.Segment}Client(http).{pascal}Async({parameters})";
+
             if (string.Equals(resultStyle, "Result", StringComparison.Ordinal))
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"        try {{ var r = await {call}; rows.Add([\"{probeCase.Name}\", $\"{{(int)r.StatusCode}} IsSuccess={{r.IsSuccess}} Content={{r.Content}} ContentObject={{r.ContentObject?.GetType().Name ?? \"null\"}}\"]); }}");
@@ -2403,9 +2426,11 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine("using Microsoft.Extensions.DependencyInjection;");
         sb.AppendLine("using ErrorBodies.Generated;");
         sb.AppendLine("using ErrorBodies.Generated.Models;");
+
         foreach (var segment in cases.Select(c => c.Segment).Distinct(StringComparer.Ordinal))
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"using ErrorBodies.Generated.{segment}.Client;");
+
             if (interfaceSuffix is not null)
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"using ErrorBodies.Generated.{segment}.{interfaceSuffix};");
@@ -2465,6 +2490,7 @@ public partial class ErrorResponseBodyRuntimeTests
         List<(string HintName, string Source)> sources)
     {
         Directory.CreateDirectory(directory);
+
         foreach (var (hintName, source) in sources)
         {
             File.WriteAllText(Path.Combine(directory, Path.GetFileName(hintName)), source);
@@ -2628,6 +2654,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 .ToList();
 
             sources.Add(("RuntimeTestHandlers.cs", BuildHandlerSource(factories, sources)));
+
             if (problemDetailsWiringOff)
             {
                 sources.Add(("RuntimeTestOptions.cs", """
@@ -2676,6 +2703,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
             object? serviceOptions = null;
             object? middlewareOptions = null;
+
             if (problemDetailsWiringOff)
             {
                 var options = assembly.GetType("ErrorBodies.RuntimeTest.RuntimeTestOptions", throwOnError: true)!;
@@ -2709,6 +2737,7 @@ public partial class ErrorResponseBodyRuntimeTests
                     StubResponses.TryGetValue(lastSegment, out var stub))
                 {
                     context.Response.StatusCode = stub.Status;
+
                     if (stub.ContentType is not null)
                     {
                         context.Response.ContentType = stub.ContentType;
@@ -2726,6 +2755,7 @@ public partial class ErrorResponseBodyRuntimeTests
             webApp.Urls.Add("http://127.0.0.1:0");
 
             var wiring = assembly.GetType("ErrorBodies.Generated.Extensions.UnifiedWebApplicationExtensions", throwOnError: true)!;
+
             if (callUse)
             {
                 wiring.GetMethod("UseErrorBodiesApiMiddleware")!.Invoke(null, [webApp, middlewareOptions]);
@@ -2790,6 +2820,7 @@ public partial class ErrorResponseBodyRuntimeTests
         public async Task<List<WireResult>> CaptureWireAsync()
         {
             var results = new List<WireResult>();
+
             foreach (var probeCase in Cases)
             {
                 results.Add(await SendCaseAsync(probeCase));
@@ -2841,6 +2872,7 @@ public partial class ErrorResponseBodyRuntimeTests
             var sb = new StringBuilder();
             sb.AppendLine("using Microsoft.AspNetCore.Mvc;");
             sb.AppendLine("using Microsoft.Extensions.DependencyInjection;");
+
             foreach (var ns in modelNamespaces)
             {
                 sb.AppendLine(CultureInfo.InvariantCulture, $"using {ns};");
@@ -2870,6 +2902,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 sb.AppendLine(CultureInfo.InvariantCulture, $"    public System.Threading.Tasks.Task<{resultType}> ExecuteAsync({parametersType} parameters, System.Threading.CancellationToken cancellationToken = default)");
                 sb.AppendLine(CultureInfo.InvariantCulture, $"        => System.Threading.Tasks.Task.FromResult<{resultType}>(parameters.Mode switch");
                 sb.AppendLine("        {");
+
                 foreach (var mode in modes)
                 {
                     var expression = mode switch
@@ -2905,6 +2938,7 @@ public partial class ErrorResponseBodyRuntimeTests
             sb.AppendLine("{");
             sb.AppendLine("    public static void Register(IServiceCollection services)");
             sb.AppendLine("    {");
+
             foreach (var registration in registrations)
             {
                 sb.AppendLine(registration);
@@ -2973,6 +3007,7 @@ public partial class ErrorResponseBodyRuntimeTests
             using var request = new HttpRequestMessage(
                 probeCase.IsPut ? HttpMethod.Put : HttpMethod.Get,
                 $"/{PathOf(probeCase)}/{probeCase.Mode}");
+
             if (probeCase.IsPut)
             {
                 request.Content = JsonContent.Create(new { reason = probeCase.Reason });
@@ -2997,6 +3032,7 @@ public partial class ErrorResponseBodyRuntimeTests
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(5));
+
             try
             {
                 using var response = await client.SendAsync(request, timeout.Token);

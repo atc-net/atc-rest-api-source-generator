@@ -122,6 +122,7 @@ public class PathHelperTests
         var tempRoot = Path.Combine(Path.GetTempPath(), "atc-path-helper-" + Guid.NewGuid().ToString("N"));
         var cwd = Path.Combine(tempRoot, cwdSuffix.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(cwd);
+
         try
         {
             Directory.SetCurrentDirectory(cwd);
@@ -130,6 +131,7 @@ public class PathHelperTests
         finally
         {
             Directory.SetCurrentDirectory(originalCwd);
+
             try
             {
                 Directory.Delete(tempRoot, recursive: true);

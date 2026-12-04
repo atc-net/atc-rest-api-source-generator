@@ -57,6 +57,7 @@ public sealed class JsonPathMatch
     private static string Escape(string name)
     {
         var sb = new StringBuilder(name.Length);
+
         foreach (var c in name)
         {
             switch (c)

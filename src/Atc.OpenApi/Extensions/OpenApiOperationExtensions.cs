@@ -36,6 +36,7 @@ public static class OpenApiOperationExtensions
             IList<IOpenApiParameter>? pathParameters)
         {
             var result = new List<IOpenApiParameter>(pathParameters ?? []);
+
             foreach (var parameter in operation.Parameters ?? [])
             {
                 var name = parameter.GetName();
@@ -85,6 +86,7 @@ public static class OpenApiOperationExtensions
             }
 
             var sb = new System.Text.StringBuilder(operationId!.Length + 2);
+
             foreach (var c in operationId)
             {
                 sb.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
@@ -152,6 +154,7 @@ public static class OpenApiOperationExtensions
             var mediaTypes = new List<string>();
             IOpenApiSchema? itemSchema = null;
             IOpenApiSchema? collectionSchema = null;
+
             foreach (var kvp in content)
             {
                 if (StreamingMediaType.Classify(kvp.Key) is not (StreamingFraming.JsonLines or StreamingFraming.JsonSequence))
@@ -166,6 +169,7 @@ public static class OpenApiOperationExtensions
                 }
 
                 mediaTypes.Add(kvp.Key);
+
                 if (itemSchema is null)
                 {
                     itemSchema = item;
@@ -184,6 +188,7 @@ public static class OpenApiOperationExtensions
             // record. A JSON body of another schema is no record: then the JSON body is the body and nothing streams
             string? jsonMediaType = null;
             var jsonIsArray = false;
+
             if (operation.GetJsonRequestBodyMediaType() is { } json && content[json]?.Schema is { } jsonSchema)
             {
                 if (IsSameSchema(jsonSchema, itemSchema))
@@ -427,6 +432,7 @@ public static class OpenApiOperationExtensions
             }
 
             var names = new List<string>();
+
             foreach (var candidate in node is JsonArray array ? array : [node.DeepClone()])
             {
                 if (candidate is JsonValue value &&
@@ -602,6 +608,7 @@ public static class OpenApiOperationExtensions
             }
 
             var candidates = new List<IOpenApiSchema> { schema };
+
             if (schema.AllOf is { Count: > 0 } allOf)
             {
                 candidates.AddRange(allOf);
@@ -770,6 +777,7 @@ public static class OpenApiOperationExtensions
         public (string? SchemaName, IDictionary<string, IOpenApiSchema>? Properties, ISet<string> Required) GetFormBodySchemaInfo()
         {
             var required = new HashSet<string>(StringComparer.Ordinal);
+
             if (operation.GetFormBodyMediaType() is not { } formMediaType ||
                 operation.RequestBody!.Content![formMediaType].Schema is not { } schema)
             {
@@ -783,6 +791,7 @@ public static class OpenApiOperationExtensions
 
             // Get schema name from reference
             string? schemaName = null;
+
             if (schema is OpenApiSchemaReference schemaRef)
             {
                 schemaName = schemaRef.Reference?.Id ?? schemaRef.Id;
@@ -806,6 +815,7 @@ public static class OpenApiOperationExtensions
             }
 
             var annotated = operation.IsAsyncEnumerableOperation();
+
             foreach (var statusCode in new[] { "200", "201" })
             {
                 if (!operation.Responses.TryGetValue(statusCode, out var response) ||

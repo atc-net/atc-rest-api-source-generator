@@ -112,6 +112,7 @@ public class JsDocCommentGenerator : IJsDocCommentGenerator
     private static bool HasMultipleEntries(JsDocComment jsDocComment)
     {
         var count = 0;
+
         if (!string.IsNullOrEmpty(jsDocComment.Description))
         {
             count++;

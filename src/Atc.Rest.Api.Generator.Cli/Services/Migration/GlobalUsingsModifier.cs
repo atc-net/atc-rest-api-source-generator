@@ -475,6 +475,7 @@ internal static class GlobalUsingsModifier
             if (line.StartsWith("global using ", StringComparison.Ordinal))
             {
                 lastGlobalUsingIndex = i;
+
                 if (line.Contains(contractsNamespace, StringComparison.Ordinal))
                 {
                     lastContractsIndex = i;

@@ -111,6 +111,7 @@ public static partial class OpenApiDocumentValidator
         IList<string>? excludePaths)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         foreach (var error in diagnosticErrors)
         {
             if (DroppedPath(error) is not { } path ||
@@ -173,6 +174,7 @@ public static partial class OpenApiDocumentValidator
                 Context: pathKey,
                 Suggestions: problem.Suggestions,
                 Scope: SpecSuppressions.Path(pathKey))));
+
             if (problems.Any(problem => problem.EndsChecks))
             {
                 continue;
@@ -187,11 +189,13 @@ public static partial class OpenApiDocumentValidator
             }
 
             var pathLevel = pathEntry.Value.Parameters?.Where(p => p.In == ParameterLocation.Path).Select(p => p.Name) ?? [];
+
             foreach (var operationEntry in pathEntry.Value.Operations)
             {
                 var operationLevel = operationEntry.Value?.Parameters?.Where(p => p.In == ParameterLocation.Path).Select(p => p.Name) ?? [];
                 var declared = new HashSet<string>(pathLevel.Concat(operationLevel).Where(n => n is not null)!, StringComparer.OrdinalIgnoreCase);
                 var operationId = operationEntry.Value?.OperationId ?? $"{operationEntry.Key.ToString().ToUpperInvariant()} {pathKey}";
+
                 foreach (var placeholder in placeholders.Where(p => !declared.Contains(p)))
                 {
                     diagnostics.Add(new DiagnosticMessage(

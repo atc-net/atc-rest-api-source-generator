@@ -231,6 +231,7 @@ public static class WebhookEndpointExtractor
 
         // Build handler call parameters
         var handlerParams = new List<string>();
+
         if (hasParameters)
         {
             handlerParams.Add("parameters");
@@ -280,6 +281,7 @@ public static class WebhookEndpointExtractor
 
         // Build the handler call
         builder.AppendLine(12, "return await handler.ExecuteAsync(");
+
         for (var i = 0; i < handlerParams.Count; i++)
         {
             var separator = i < handlerParams.Count - 1 ? "," : ");";
@@ -397,6 +399,7 @@ public static class WebhookEndpointExtractor
         }
 
         var result = new StringBuilder();
+
         for (var i = 0; i < input.Length; i++)
         {
             var c = input[i];

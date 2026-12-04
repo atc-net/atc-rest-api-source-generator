@@ -198,6 +198,7 @@ public static class TypeScriptMswHandlerExtractor
         List<(string Path, string Method, OpenApiOperation Operation)> operations)
     {
         var ordered = new List<(string Path, string Method, OpenApiOperation Operation)>(operations.Count);
+
         foreach (var operation in operations)
         {
             var index = ordered.FindIndex(placed =>
@@ -221,10 +222,12 @@ public static class TypeScriptMswHandlerExtractor
             }
 
             var widens = false;
+
             for (var i = 0; i < routeSegments.Length; i++)
             {
                 var routeIsParameter = routeSegments[i].StartsWith('{') && routeSegments[i].EndsWith('}');
                 var pathIsParameter = pathSegments[i].StartsWith('{') && pathSegments[i].EndsWith('}');
+
                 if (routeIsParameter)
                 {
                     widens |= !pathIsParameter;
@@ -248,6 +251,7 @@ public static class TypeScriptMswHandlerExtractor
     {
         var sb = new StringBuilder(path.Length);
         var inParameter = false;
+
         foreach (var c in path)
         {
             switch (c)
@@ -373,6 +377,7 @@ public static class TypeScriptMswHandlerExtractor
         if (actualSchema.AllOf is { Count: > 0 })
         {
             var mergedProps = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal);
+
             foreach (var sub in actualSchema.AllOf)
             {
                 var resolved = sub.Dereferenced;
@@ -406,6 +411,7 @@ public static class TypeScriptMswHandlerExtractor
         sb.Append("{ ");
 
         var first = true;
+
         foreach (var prop in properties)
         {
             if (!first)
@@ -463,6 +469,7 @@ public static class TypeScriptMswHandlerExtractor
             var id = RefId(schemaRef);
             onPath.TryGetValue(id, out var visits);
             onPath[id] = visits + 1;
+
             try
             {
                 return GenerateMockValue(target, propertyName, openApiDoc, namingStrategy, onPath);

@@ -56,6 +56,7 @@ public static class SpecSuppressions
 
         var everywhere = RulesOf(document.Extensions);
         var byScope = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+
         foreach (var path in document.Paths ?? [])
         {
             if (path.Value is not { } pathItem)
@@ -65,6 +66,7 @@ public static class SpecSuppressions
 
             var pathRules = RulesOf(pathItem.Extensions);
             Add(byScope, Path(path.Key), pathRules);
+
             foreach (var operation in pathItem.Operations ?? [])
             {
                 var rules = new HashSet<string>(pathRules, StringComparer.Ordinal);
@@ -109,6 +111,7 @@ public static class SpecSuppressions
         IDictionary<string, IOpenApiExtension>? extensions)
     {
         var rules = new HashSet<string>(StringComparer.Ordinal);
+
         switch (extensions.NodeOf(ExtensionName))
         {
             case JsonArray array:

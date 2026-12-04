@@ -33,6 +33,7 @@ internal static class SolutionModifier
         // Update Api.Generated → Api.Contracts
         var oldServerName = $"{projectName}.Api.Generated";
         var newServerName = $"{projectName}.Api.Contracts";
+
         if (modified.Contains(oldServerName, StringComparison.OrdinalIgnoreCase))
         {
             modified = modified.Replace(oldServerName, newServerName, StringComparison.OrdinalIgnoreCase);
@@ -43,6 +44,7 @@ internal static class SolutionModifier
         var suffix = string.IsNullOrEmpty(clientSuffix) ? "ApiClient" : clientSuffix;
         var oldClientName = $"{projectName}.ApiClient.Generated";
         var newClientName = $"{projectName}.{suffix}";
+
         if (modified.Contains(oldClientName, StringComparison.OrdinalIgnoreCase))
         {
             modified = modified.Replace(oldClientName, newClientName, StringComparison.OrdinalIgnoreCase);
@@ -119,6 +121,7 @@ internal static class SolutionModifier
             if (modified != content)
             {
                 result.WasModified = true;
+
                 if (!dryRun)
                 {
                     File.WriteAllText(projectFile, modified);

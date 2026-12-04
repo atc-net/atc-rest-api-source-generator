@@ -494,6 +494,7 @@ public static class CodeGenerationService
 
         // The payload models the endpoints name in Accepts<T>, and the ValidationFilter that validates the payload
         usings.AddRange(WebhookEndpointExtractor.BoundPayloadModelUsings(openApiDoc, projectName));
+
         if (useValidationFilter)
         {
             usings.Add("Atc.Rest.MinimalApi.Filters.Endpoints");

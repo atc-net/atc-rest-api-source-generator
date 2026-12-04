@@ -55,6 +55,7 @@ public static class SignalRHubHelper
     public static List<SignalRHub> Parse(OpenApiDocument? openApiDoc)
     {
         var hubs = new List<SignalRHub>();
+
         if (openApiDoc?.Extensions is null ||
             !openApiDoc.Extensions.TryGetValue(ExtensionName, out var extension) ||
             extension is not JsonNodeExtension { Node: JsonObject hubsObject })
@@ -115,6 +116,7 @@ public static class SignalRHubHelper
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         var sharedSchemas = PathSegmentHelper.GetSharedSchemas(openApiDoc);
         var schemaSegments = PathSegmentHelper.GetSchemaSegmentMap(openApiDoc);
+
         foreach (var schema in PayloadSchemas(hubs))
         {
             var segment = !singleModelsNamespace &&
@@ -139,6 +141,7 @@ public static class SignalRHubHelper
         OpenApiDocument? openApiDoc)
     {
         var problems = new List<(string Path, string Message)>();
+
         if (openApiDoc?.Extensions is null ||
             !openApiDoc.Extensions.TryGetValue(ExtensionName, out var extension) ||
             extension is not JsonNodeExtension { Node: JsonObject hubsObject })
@@ -149,9 +152,11 @@ public static class SignalRHubHelper
         const string valueForm = "write a component schema (its #/components/schemas/ reference or its name), a primitive " +
                                  "(string, integer, number, boolean, or { type, format }), or an array of one ([] or { type: array, items }); " +
                                  "an inline object or enum belongs in components/schemas";
+
         foreach (var hubEntry in hubsObject)
         {
             var hubKey = hubEntry.Key;
+
             if (hubEntry.Value is not JsonObject hub)
             {
                 continue;
@@ -173,6 +178,7 @@ public static class SignalRHubHelper
 
                     var name = Text(member["name"]);
                     var path = $"{ExtensionName}/{hubKey}/{kind}/{name ?? "[" + i.ToString(CultureInfo.InvariantCulture) + "]"}";
+
                     if (name is null)
                     {
                         problems.Add((path + "/name", $"A member of the {hubKey} hub's {kind} has no name."));
@@ -218,11 +224,13 @@ public static class SignalRHubHelper
                     }
 
                     var names = new HashSet<string>(StringComparer.Ordinal);
+
                     for (var a = 0; a < argumentList.Count; a++)
                     {
                         var argument = argumentList[a] as JsonObject;
                         var argumentName = argument is null ? null : Text(argument["name"]);
                         var argumentPath = $"{path}/arguments/{argumentName ?? "[" + a.ToString(CultureInfo.InvariantCulture) + "]"}";
+
                         if (argumentName is null)
                         {
                             problems.Add((argumentPath, $"Argument {a + 1} of {name} (hub {hubKey}) has no name: write each argument as {{ name, payload }}."));
@@ -256,12 +264,14 @@ public static class SignalRHubHelper
         bool withResult)
     {
         var members = new List<SignalRHubMember>();
+
         if (node is not JsonArray array)
         {
             return members;
         }
 
         var taken = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var item in array)
         {
             if (item is not JsonObject member ||

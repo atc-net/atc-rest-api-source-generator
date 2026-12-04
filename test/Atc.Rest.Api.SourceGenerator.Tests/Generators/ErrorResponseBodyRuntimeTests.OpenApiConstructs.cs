@@ -134,6 +134,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
             .ToList();
 
         var scenarios = new JsonArray();
+
         foreach (var directory in Directory.GetDirectories(scenariosRoot).OrderBy(d => d, StringComparer.Ordinal))
         {
             var name = Path.GetFileName(directory);
@@ -146,6 +147,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
             var text = File.ReadAllText(specPath);
             var (document, _) = OpenApiDocumentHelper.TryParseYamlWithDiagnostic(text, $"constructs/{name}.yaml");
             var found = document is null ? new HashSet<string>(StringComparer.Ordinal) : ConstructsOf(document, text);
+
             foreach (var extension in extensions.Where(x => System.Text.RegularExpressions.Regex.IsMatch(text, @"(?m)^\s*-?\s*" + System.Text.RegularExpressions.Regex.Escape(x) + @"\s*:", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1))))
             {
                 found.Add(extension);
@@ -257,6 +259,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
                     _ when type.StartsWith("text/", StringComparison.Ordinal) => "text",
                     _ => "binary",
                 };
+
                 if (request)
                 {
                     found.Add("body-" + kind);
@@ -313,6 +316,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
             }
 
             Parameters(item?.Parameters);
+
             foreach (var (method, operation) in item?.Operations ?? new Dictionary<HttpMethod, OpenApiOperation>())
             {
                 var verb = method.Method.ToUpperInvariant();
@@ -324,17 +328,20 @@ public sealed partial class ErrorResponseBodyRuntimeTests
                 AddIf(operation.Callbacks is { Count: > 0 }, "callbacks");
                 AddIf(operation.Security is { Count: 0 }, "sec-anonymous");
                 Parameters(operation.Parameters);
+
                 if (operation.RequestBody is { } body)
                 {
                     Content(body.Content, request: true);
                 }
 
                 var successes = 0;
+
                 foreach (var (status, response) in operation.Responses ?? new OpenApiResponses())
                 {
                     AddIf(status.Length == 3 && status.EndsWith("XX", StringComparison.OrdinalIgnoreCase), "status-range");
                     AddIf(status == "default", "status-default");
                     AddIf(status == "204", "status-204");
+
                     if (status.StartsWith('2'))
                     {
                         successes++;
@@ -357,6 +364,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
         if (document.Webhooks is { Count: > 0 } webhooks)
         {
             found.Add("webhooks");
+
             foreach (var item in webhooks.Values)
             {
                 Operations(item);
@@ -372,6 +380,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
         AddIf(Regex.IsMatch(text, @"(?m)^\s*type:\s*\[", RegexOptions.None, TimeSpan.FromSeconds(1)), "type-array");
         AddIf(document.Servers is { Count: > 1 }, "servers-multiple");
         AddIf(document.Servers?.Any(s => s.Variables is { Count: > 0 }) == true, "server-variables");
+
         foreach (var scheme in (document.Components?.SecuritySchemes ?? new Dictionary<string, IOpenApiSecurityScheme>(StringComparer.Ordinal)).Values)
         {
             found.Add(scheme.Type switch

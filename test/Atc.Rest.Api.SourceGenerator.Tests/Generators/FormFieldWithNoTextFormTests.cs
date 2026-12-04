@@ -63,6 +63,7 @@ public sealed class FormFieldWithNoTextFormTests
 
             Assert.DoesNotContain(diagnostics, d => d.Id == Generator.RuleIdentifiers.ParameterValueNotBindable);
             Assert.Contains(sources, s => s.Source.Contains("WireParameter.Json<", StringComparison.Ordinal));
+
             if (useRequestDelegateGenerator)
             {
                 Assert.NotNull(AotAnalyzerHarness.EmitAndLoadWithRequestDelegateGenerator(sources, includeMinimalApi: true));

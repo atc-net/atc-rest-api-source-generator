@@ -29,6 +29,7 @@ public static class SpecificationOverlays
         }
 
         JsonNode? document;
+
         try
         {
             document = OverlayDocumentReader.Read(specificationContent);
@@ -40,9 +41,11 @@ public static class SpecificationOverlays
         }
 
         var problems = new List<OverlayFileProblem>();
+
         foreach (var overlay in overlays)
         {
             JsonNode? overlayNode;
+
             try
             {
                 overlayNode = OverlayDocumentReader.Read(overlay.Content);
@@ -55,6 +58,7 @@ public static class SpecificationOverlays
 
             var application = OverlayApplier.Apply(document, overlayNode);
             problems.AddRange(application.Problems.Select(p => new OverlayFileProblem(overlay.FilePath, p)));
+
             if (application.HasErrors)
             {
                 return (null, problems);

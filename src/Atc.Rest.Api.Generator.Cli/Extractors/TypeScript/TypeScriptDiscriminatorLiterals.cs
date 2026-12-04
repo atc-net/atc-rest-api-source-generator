@@ -28,6 +28,7 @@ internal sealed class TypeScriptDiscriminatorLiterals
         ArgumentNullException.ThrowIfNull(openApiDoc);
 
         var result = new TypeScriptDiscriminatorLiterals();
+
         if (openApiDoc.Components?.Schemas is null)
         {
             return result;
@@ -42,6 +43,7 @@ internal sealed class TypeScriptDiscriminatorLiterals
             }
 
             var mapping = union.GetDiscriminatorMapping();
+
             foreach (var variant in union.GetPolymorphicVariantSchemaNames())
             {
                 var values = mapping?

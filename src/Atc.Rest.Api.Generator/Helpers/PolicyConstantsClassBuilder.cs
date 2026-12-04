@@ -49,6 +49,7 @@ public static class PolicyConstantsClassBuilder
         builder.AppendLine("{");
 
         var any = false;
+
         foreach (var constant in constants)
         {
             if (any)
@@ -60,6 +61,7 @@ public static class PolicyConstantsClassBuilder
             builder.AppendLine(4, "/// <summary>");
             builder.AppendLine(4, $"/// {constant.Description}");
             builder.AppendLine(4, "/// </summary>");
+
             if (constant.Attribute is not null)
             {
                 builder.AppendLine(4, constant.Attribute);

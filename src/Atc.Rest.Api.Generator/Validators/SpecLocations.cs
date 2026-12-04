@@ -29,6 +29,7 @@ public static class SpecLocations
             .Select(s => (s.FilePath, Index: new KeyIndex(s.Text)))
             .ToList();
         var found = new Dictionary<string, (string FilePath, int Line, int Column)?>(StringComparer.Ordinal);
+
         for (var i = 0; i < diagnostics.Count; i++)
         {
             if (diagnostics[i] is not { LineNumber: null, Scope: { } scope })
@@ -50,6 +51,7 @@ public static class SpecLocations
         List<(string FilePath, KeyIndex Index)> indexes)
     {
         string[]? keys = null;
+
         if (scope.StartsWith("operation:", StringComparison.Ordinal))
         {
             // operation:GET /pets
@@ -107,6 +109,7 @@ public static class SpecLocations
             var end = lines.Length;
             var parentIndent = -1;
             (int Line, int Column)? at = null;
+
             foreach (var key in keys)
             {
                 if (FindChild(key, start, end, parentIndent) is not { } line)
@@ -200,10 +203,12 @@ public static class SpecLocations
         {
             var line = 0;
             var column = 0;
+
             foreach (var key in keys)
             {
                 var needle = "\"" + key + "\"";
                 var found = false;
+
                 for (; line < lines.Length; line++, column = 0)
                 {
                     var at = lines[line].IndexOf(needle, column, StringComparison.Ordinal);

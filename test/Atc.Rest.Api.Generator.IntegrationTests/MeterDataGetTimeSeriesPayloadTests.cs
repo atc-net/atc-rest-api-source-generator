@@ -38,6 +38,7 @@ public class MeterDataGetTimeSeriesPayloadTests
         // Every JSON key the generated models are able to bind - either through an explicit
         // JsonPropertyName attribute or through the default (case-insensitive) name matching.
         var bindableKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var record in records!.Parameters)
         {
             if (record.Parameters is null)

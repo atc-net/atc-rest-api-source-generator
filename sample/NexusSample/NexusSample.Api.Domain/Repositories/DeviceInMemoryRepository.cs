@@ -152,6 +152,7 @@ public sealed class DeviceInMemoryRepository
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var skip = pageIndex * pageSize;
+
         do
         {
             cancellationToken.ThrowIfCancellationRequested();

@@ -71,12 +71,14 @@ internal static class CallShapeDetector
         OpenApiDocument document)
     {
         var rules = new Dictionary<string, Dictionary<string, FactoryRule>>(StringComparer.Ordinal);
+
         foreach (var (path, pathItem) in document.Paths ?? new OpenApiPaths())
         {
             foreach (var (method, operation) in pathItem.Operations ?? new Dictionary<HttpMethod, OpenApiOperation>())
             {
                 var resultType = ContractsNamespaceMap.OperationName(path, method.Method, operation) + "Result";
                 var factories = new Dictionary<string, FactoryRule>(StringComparer.Ordinal);
+
                 foreach (var (status, response) in operation.Responses ?? new OpenApiResponses())
                 {
                     if (!int.TryParse(status, NumberStyles.None, CultureInfo.InvariantCulture, out var code))
@@ -86,6 +88,7 @@ internal static class CallShapeDetector
 
                     var factory = HttpStatusCodeHelper.ToEnumName(code) is "OK" ? "Ok" : HttpStatusCodeHelper.ToEnumName(code);
                     var schema = response.Content?.Values.FirstOrDefault()?.Schema;
+
                     if (code is >= 200 and < 300 && response.Content is not { Count: > 0 })
                     {
                         factories[factory] = new FactoryRule(TakesNoArgument: true, ErrorModel: null, status);

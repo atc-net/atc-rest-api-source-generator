@@ -68,10 +68,12 @@ public static class ApiRequestExtractor
         }
 
         var securities = new StringBuilder();
+
         if (DeclaresSecurity(openApiDoc))
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
             var members = new List<string>();
+
             foreach (var (path, method, operation) in openApiDoc.GetAllOperations())
             {
                 if (!includeDeprecated && operation.Deprecated)

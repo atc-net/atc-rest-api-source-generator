@@ -173,6 +173,7 @@ public static class StatisticsCollector
         }
 
         var segments = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var path in document.Paths.Keys)
         {
             var segment = PathSegmentHelper.GetFirstPathSegment(path);

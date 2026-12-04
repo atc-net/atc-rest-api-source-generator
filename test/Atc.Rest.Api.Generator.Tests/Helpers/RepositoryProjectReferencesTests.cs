@@ -80,6 +80,7 @@ public sealed class RepositoryProjectReferencesTests
             })!;
             var output = git.StandardOutput.ReadToEnd();
             git.WaitForExit();
+
             if (git.ExitCode == 0)
             {
                 return output

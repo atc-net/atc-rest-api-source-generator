@@ -20,6 +20,7 @@ public sealed class NodeWorkspaceTests
         var second = Path.Combine(Path.GetTempPath(), "atc-node-workspace-test", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(first);
         Directory.CreateDirectory(second);
+
         try
         {
             var shared = NodeWorkspace.Link(first);
@@ -30,6 +31,7 @@ public sealed class NodeWorkspaceTests
             // The same install, linked into both; the second link does no install (seconds, not minutes)
             Assert.Equal(shared, sharedAgain);
             Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(30), $"the second link took {stopwatch.Elapsed}");
+
             foreach (var directory in new[] { first, second })
             {
                 Assert.True(File.Exists(Path.Combine(directory, "node_modules", "typescript", "package.json")), $"no typescript under {directory}");

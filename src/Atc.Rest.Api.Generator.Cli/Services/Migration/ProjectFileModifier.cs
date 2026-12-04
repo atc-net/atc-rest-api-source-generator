@@ -39,6 +39,7 @@ internal static class ProjectFileModifier
         {
             var packageRef = GenerateSourceGeneratorPackageReference(central is null ? versionString : null);
             modified = AddItemGroup(modified, packageRef);
+
             if (central is null)
             {
                 result.AddedPackages.Add($"{PackageVersionDefaults.SourceGeneratorPackageId} ({versionString})");
@@ -111,6 +112,7 @@ internal static class ProjectFileModifier
         {
             var packageRef = GenerateSourceGeneratorPackageReference(central is null ? versionString : null);
             modified = AddItemGroup(modified, packageRef);
+
             if (central is null)
             {
                 result.AddedPackages.Add($"{PackageVersionDefaults.SourceGeneratorPackageId} ({versionString})");
@@ -188,6 +190,7 @@ internal static class ProjectFileModifier
         {
             var packageRef = GenerateSourceGeneratorPackageReference(central is null ? versionString : null);
             modified = AddItemGroup(modified, packageRef);
+
             if (central is null)
             {
                 result.AddedPackages.Add($"{PackageVersionDefaults.SourceGeneratorPackageId} ({versionString})");

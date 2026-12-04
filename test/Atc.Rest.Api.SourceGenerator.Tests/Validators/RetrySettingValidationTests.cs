@@ -147,6 +147,7 @@ public sealed class RetrySettingValidationTests
         var none = OpenApiDocumentValidator.Validate(ValidateSpecificationStrategy.None, document!, [], "contoso.yaml");
 
         var warnings = standard.Where(d => d.RuleId == RuleIdentifiers.RetrySettingNotApplied).ToList();
+
         if (expectedSetting is null)
         {
             Assert.True(warnings.Count == 0, $"{description}: {string.Join(" | ", warnings.Select(w => w.Message))}");

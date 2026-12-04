@@ -55,6 +55,7 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
         }
 
         AnsiConsole.MarkupLine("[blue]Files to merge:[/]");
+
         foreach (var file in filesToMerge)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [dim]•[/] {Path.GetFileName(file)}");
@@ -76,6 +77,7 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
         // Read part files
         ctx.Status("Reading part files...");
         var partSpecs = new List<SpecificationFile>();
+
         foreach (var partFile in filesToMerge.Skip(1))
         {
             var spec = SpecificationService.ReadFromFile(partFile);
@@ -111,6 +113,7 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
         if (errors.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]Merge errors ({errors.Count}):[/]");
+
             foreach (var error in errors)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]•[/] {error.Message}");
@@ -122,6 +125,7 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
         if (warnings.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]Merge warnings ({warnings.Count}):[/]");
+
             foreach (var warning in warnings)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]•[/] {warning.Message}");
@@ -155,6 +159,7 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
             if (validationErrors.Count > 0)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]Validation errors ({validationErrors.Count}):[/]");
+
                 foreach (var error in validationErrors)
                 {
                     AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]•[/] {error.Message}");

@@ -21,6 +21,7 @@ public static class ConfigurationFileJsonHelper
     {
         var properties = JsonSerializer.SerializeToNode(configuration, options)!.AsObject();
         var json = new JsonObject { [MarkerConfigInspector.SchemaProperty] = schemaReference };
+
         foreach (var name in properties.Select(p => p.Key).ToList())
         {
             var value = properties[name];

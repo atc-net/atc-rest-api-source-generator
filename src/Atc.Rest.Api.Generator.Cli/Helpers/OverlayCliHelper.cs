@@ -54,6 +54,7 @@ public static class OverlayCliHelper
         IReadOnlyList<string> overlays)
     {
         ArgumentNullException.ThrowIfNull(overlays);
+
         if (overlays.Count == 0)
         {
             return specificationContent;
@@ -68,6 +69,7 @@ public static class OverlayCliHelper
         foreach (var problem in problems)
         {
             var where = Path.GetFileName(problem.OverlayPath) + problem.Where;
+
             if (problem.Problem.IsError)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[red]✗[/] [[{RuleIdentifiers.OverlayInvalid}]] {where}: {problem.Problem.Message}");

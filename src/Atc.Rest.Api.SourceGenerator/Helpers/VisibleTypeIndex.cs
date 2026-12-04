@@ -39,6 +39,7 @@ internal static class VisibleTypeIndex
         foreach (var tree in compilation.SyntaxTrees)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
             if (tree.GetRoot(cancellationToken) is not CompilationUnitSyntax unit)
             {
                 continue;
@@ -54,6 +55,7 @@ internal static class VisibleTypeIndex
 
                 // An alias can name any type (a tuple, an array); a using directive names a namespace
                 var name = WithoutGlobalPrefix(directive.NamespaceOrType.ToString());
+
                 if (directive.Alias is { } alias)
                 {
                     lines.Add($"{AliasLine}\t{alias.Name.Identifier.ValueText}\t{name}");
@@ -79,6 +81,7 @@ internal static class VisibleTypeIndex
         foreach (var namespaceName in namespaces)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
             if (FindNamespace(compilation, namespaceName) is not { } namespaceSymbol)
             {
                 continue;
@@ -110,6 +113,7 @@ internal static class VisibleTypeIndex
         string rootNamespace)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
+
         if (string.IsNullOrEmpty(index))
         {
             return names;
@@ -157,6 +161,7 @@ internal static class VisibleTypeIndex
         IEnumerable<MarkerFileInfo> markers)
     {
         var roots = new SortedSet<string>(StringComparer.Ordinal);
+
         foreach (var marker in markers)
         {
             if (MarkerNamespaceOf(marker.Content) is { } markerNamespace)
@@ -168,6 +173,7 @@ internal static class VisibleTypeIndex
         foreach (var specification in specifications)
         {
             roots.Add(NamespaceResolver.ToValidNamespace(Path.GetFileNameWithoutExtension(specification.Path)));
+
             foreach (var title in TitlesOf(specification.Content))
             {
                 if (NamespaceResolver.TryGetNamespaceFromTitle(title) is { } fromTitle)
@@ -264,6 +270,7 @@ internal static class VisibleTypeIndex
         string namespaceName)
     {
         INamespaceSymbol? current = compilation.GlobalNamespace;
+
         foreach (var part in namespaceName.Split('.'))
         {
             current = current?.GetNamespaceMembers().FirstOrDefault(n => string.Equals(n.Name, part, StringComparison.Ordinal));

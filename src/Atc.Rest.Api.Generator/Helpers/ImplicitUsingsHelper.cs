@@ -115,6 +115,7 @@ public static class ImplicitUsingsHelper
         // The file's own line ending, so the usings do not introduce a mixed one
         var eol = content.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r" : string.Empty;
         var block = missing.Select(ns => $"using {ns};{eol}").ToList();
+
         if (insertAt < lines.Length &&
             lines[insertAt].Trim().Length > 0 &&
             !IsUsingDirective(lines[insertAt].Trim()))

@@ -739,6 +739,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectRequestBindingMatrixAsync();
+
         if (Environment.GetEnvironmentVariable("REQUESTBINDING_E2E_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -778,6 +779,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var matrix = await CollectRequestBindingMatrixAsync(openApi31: true);
         Assert.Equal("3.1.0", (string?)matrix["openApi"]);
+
         if (Environment.GetEnvironmentVariable("REQUESTBINDING_E2E_31_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -815,6 +817,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectRequestBindingMatrixAsync(plainHost: true);
+
         if (Environment.GetEnvironmentVariable("REQUESTBINDING_E2E_PLAIN_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -852,6 +855,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectRequestBindingMatrixAsync(switchedOff: true);
+
         if (Environment.GetEnvironmentVariable("REQUESTBINDING_E2E_OFF_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -882,6 +886,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var missingProperty = RequestBindingWireCases().Single(c => c.Name == "body: the required property is missing");
         const string named = """{"status":400,"errors":{"req":["The req field is required."],"name":["The name field is required."]}}""";
         const string unnamed = """{"status":400,"title":"Bad Request"}""";
+
         foreach (var plain in (bool[])[false, true])
         {
             Assert.Equal(VerdictPass, RequestBindingWireVerdict(missingParameter, 400, "application/problem+json", named, plain).Verdict);
@@ -1172,10 +1177,12 @@ public partial class ErrorResponseBodyRuntimeTests
         JsonObject matrix)
     {
         var failures = new List<(string Key, string Why)>();
+
         foreach (var node in matrix["cases"]!.AsArray())
         {
             var item = node!.AsObject();
             var name = (string)item["id"]!;
+
             if ((string?)item["wire"]?["verdict"] == VerdictFail)
             {
                 failures.Add(($"{name} [wire]", (string)item["wire"]!["why"]!));
@@ -1209,6 +1216,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var values = observed["values"]!.AsObject().ToDictionary(v => v.Key, v => (string?)v.Value ?? string.Empty, StringComparer.Ordinal);
         var differences = new List<string>();
+
         foreach (var pair in expected)
         {
             if (!values.TryGetValue(pair.Key, out var actual))
@@ -1237,6 +1245,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var started = DateTimeOffset.Now;
         var yaml = openApi31 ? RequestBindingYaml31 : RequestBindingYaml;
         var cases = RequestBindingCases();
+
         if (openApi31)
         {
             cases.AddRange(RequestBindingCases31());
@@ -1262,6 +1271,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var casesJson = RequestBindingCasesJson(cases).ToJsonString();
         var rows = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+
         foreach (var client in RequestBindingClients.Where(c => c.Marker.Length > 0))
         {
             var sources = Generate(new ApiClientGenerator(), ".atc-rest-api-client", client.Marker, includeMinimalApi: false, yaml);
@@ -1281,9 +1291,11 @@ public partial class ErrorResponseBodyRuntimeTests
         var typeScript = RunRequestBindingTypeScriptClients(host.BaseAddress, casesJson, yaml);
 
         var casesArray = new JsonArray();
+
         foreach (var bindingCase in cases)
         {
             var clients = new JsonObject();
+
             foreach (var client in RequestBindingClients)
             {
                 var observed = client.Id.StartsWith("ts-", StringComparison.Ordinal)
@@ -1310,6 +1322,7 @@ public partial class ErrorResponseBodyRuntimeTests
             foreach (var wireCase in RequestBindingWireCases())
             {
                 using var request = new HttpRequestMessage(new HttpMethod(wireCase.Method), wireCase.Path);
+
                 foreach (var header in wireCase.Headers ?? [])
                 {
                     request.Headers.TryAddWithoutValidation(header.Name, header.Value);
@@ -1415,6 +1428,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 // The C# probe builds the parameters record from one object; the TypeScript harness gets positional arguments
                 var args = new JsonObject();
                 var tsArgs = new JsonArray();
+
                 foreach (var (name, value) in c.Path ?? [])
                 {
                     args[name] = value.DeepClone();
@@ -1466,12 +1480,14 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-requestbinding-e2e", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             var yamlPath = Path.Combine(work, "ErrorBodies.yaml");
             File.WriteAllText(yamlPath, yaml);
 
             var cli = FindCliExecutable();
+
             foreach (var client in (string[])["Fetch", "Axios"])
             {
                 var output = Path.Combine(work, client.ToLowerInvariant());
@@ -1487,6 +1503,7 @@ public partial class ErrorResponseBodyRuntimeTests
             NodeWorkspace.Link(work);
 
             var result = new Dictionary<string, Dictionary<string, JsonObject>>(StringComparer.Ordinal);
+
             foreach (var client in (string[])["fetch", "axios", "axios-fetch"])
             {
                 var run = RunTool("npx", $"tsx harness.mts {client}", work, TimeSpan.FromMinutes(5));

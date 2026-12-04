@@ -49,6 +49,7 @@ public sealed class RuleSeverityOverrides
         IEnumerable<string>? suppressRules)
     {
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var entry in ruleSeverities ?? new Dictionary<string, string>(StringComparer.Ordinal))
         {
             if (!string.IsNullOrWhiteSpace(entry.Key) && !string.IsNullOrWhiteSpace(entry.Value))

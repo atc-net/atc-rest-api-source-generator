@@ -57,12 +57,14 @@ public static class ResultClassExtractor
         bool includeDeprecated = false)
     {
         var enums = new List<(string TypeName, OpenApiSchema Schema)>();
+
         if (openApiDoc?.Paths is null)
         {
             return enums;
         }
 
         var componentTypeNames = TypeConflictRegistry.ComponentTypeNamesOf(openApiDoc);
+
         foreach (var path in openApiDoc.Paths)
         {
             if (path.Key.ShouldSkipForPathSegment(pathSegment) || path.Value?.Operations is null)
@@ -846,6 +848,7 @@ public static class ResultClassExtractor
 
         // Determine response type - use generic support for allOf patterns like PaginatedResult<T>
         string? contentType = null;
+
         if (!isFileDownload && responseValue.Content is not null && responseValue.Content.JsonBody is { } mediaType)
         {
             contentType = GetSchemaTypeName(mediaType.Schema, openApiDoc, registry, operationId, pathSegment, "Response", inlineSchemas);
@@ -854,6 +857,7 @@ public static class ResultClassExtractor
         // An XML-only model body (no JSON media type declared): the model, written as its generated XML; a JSON body
         // offered as XML too: negotiated by Accept (JSON unless XML is preferred)
         XmlBody? xmlBody = null;
+
         if (!isFileDownload && contentType is null && responseValue.Content.XmlOnlyBody is { } xml)
         {
             contentType = GetSchemaTypeName(responseValue.Content![xml.MediaType].Schema, openApiDoc, registry, operationId, pathSegment, "Response", inlineSchemas);
@@ -883,6 +887,7 @@ public static class ResultClassExtractor
         // via TypedResults.Text(content, mediaType).
         var isTextResponse = false;
         string? textResponseMediaType = null;
+
         if (!isFileDownload && contentType is null &&
             responseValue.TryGetTextResponseMediaType(out var matchedMediaType, out _))
         {
@@ -1059,6 +1064,7 @@ public static class ResultClassExtractor
                 var problemType = shape.Kind == ErrorResponseKind.ValidationProblem ? "ValidationProblemDetails" : "ProblemDetails";
                 var fromProblem = ProblemExpression("problem", status);
                 List<ParameterBaseParameters> parameters = [CreateParameter(problemType, "problem", nullable: false, isReference: true, defaultValue: null), .. statusParameter];
+
                 if (isTooManyRequests)
                 {
                     parameters.Add(CreateParameter("int", "retryAfterSeconds", nullable: true, isReference: false, defaultValue: "null"));
@@ -1107,6 +1113,7 @@ public static class ResultClassExtractor
         if (shape.Kind is ErrorResponseKind.JsonObject or ErrorResponseKind.XmlObject && !shape.CanHoldProblemDetails)
         {
             List<ParameterBaseParameters> requiredParameters = [CreateParameter(valueType, valueName, nullable: false, isReference: true, defaultValue: null)];
+
             if (isTooManyRequests)
             {
                 requiredParameters.Add(CreateParameter("int", "retryAfterSeconds", nullable: true, isReference: false, defaultValue: "null"));
@@ -1123,6 +1130,7 @@ public static class ResultClassExtractor
         }
 
         List<ParameterBaseParameters> valueParameters = [CreateParameter(valueType, valueName, nullable: true, isReference: true, defaultValue: "null")];
+
         if (isTooManyRequests)
         {
             // First, as in the 2.x shape TooManyRequests(int? retryAfterSeconds): a 2.x call TooManyRequests(30) still compiles.
@@ -1361,6 +1369,7 @@ public static class ResultClassExtractor
         bool isAsyncEnumerable)
     {
         var parameterType = contentType!;
+
         if (isAsyncEnumerable)
         {
             if (contentType!.StartsWith("List<", StringComparison.Ordinal) && contentType.EndsWith(">", StringComparison.Ordinal))
@@ -1405,6 +1414,7 @@ public static class ResultClassExtractor
         // JSON Lines, JSON Text Sequences, multipart/mixed and a JSON array by their own writers. Each starts the response
         // at its first item and has the status code and the items (IStatusCodeHttpResult, IValueHttpResult).
         string content;
+
         if (isTextResponse)
         {
             content = $"new(TypedResults.Text({paramName}, \"{textResponseMediaType}\"))";
@@ -1816,6 +1826,7 @@ public static class ResultClassExtractor
     {
         var status = statusCode.ToString(CultureInfo.InvariantCulture);
         var bytes = XmlBodyHelper.ToUtf8BytesExpression(contentType, xmlBody, valueExpression);
+
         if (xmlBody.AlternativeMediaTypes is { } mediaTypes)
         {
             // Offered as JSON and XML: JSON unless the request's Accept prefers one of the XML media types

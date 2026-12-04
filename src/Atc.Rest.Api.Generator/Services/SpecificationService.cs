@@ -130,6 +130,7 @@ public static class SpecificationService
             var extensions = actualSchema.Extensions is null
                 ? new Dictionary<string, IOpenApiExtension>(StringComparer.Ordinal)
                 : new Dictionary<string, IOpenApiExtension>(actualSchema.Extensions, StringComparer.Ordinal);
+
             foreach (var keyword in actualSchema.UnrecognizedKeywords)
             {
                 if (keyword.Value is not null && !extensions.ContainsKey(keyword.Key))
@@ -358,6 +359,7 @@ public static class SpecificationService
                 string.Equals(value.ToString(), "true", StringComparison.OrdinalIgnoreCase))
             {
                 keywords.Remove("nullable");
+
                 if (actualSchema.Type is { } type)
                 {
                     actualSchema.Type = type | JsonSchemaType.Null;
@@ -429,6 +431,7 @@ public static class SpecificationService
         var partSchemas = new Dictionary<string, Dictionary<string, IOpenApiSchema>>(StringComparer.OrdinalIgnoreCase);
         var commonSchemas = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal);
         var baseSchemas = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal);
+
         foreach (var schema in document.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal))
         {
             var owners = schemaOwners.TryGetValue(schema.Key, out var found)
@@ -457,9 +460,11 @@ public static class SpecificationService
         }
 
         var partFiles = new List<SplitFileContent>();
+
         foreach (var group in pathGroups.OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
         {
             var paths = new OpenApiPaths();
+
             foreach (var path in group.Value)
             {
                 paths[path] = document.Paths[path];
@@ -481,6 +486,7 @@ public static class SpecificationService
         }
 
         SplitFileContent? commonFile = null;
+
         if (commonSchemas.Count > 0)
         {
             commonFile = new SplitFileContent(
@@ -499,6 +505,7 @@ public static class SpecificationService
         var baseDocument = CloneOpenApiDocument(document);
         baseDocument.Paths = new OpenApiPaths();
         baseDocument.Extensions?.Remove(MultiPartExtensionKey);
+
         if (baseDocument.Components is not null)
         {
             baseDocument.Components.Schemas = baseSchemas.Count > 0 ? baseSchemas : null;
@@ -536,6 +543,7 @@ public static class SpecificationService
             foreach (var path in document.Paths)
             {
                 var segment = GetFirstPathSegment(path.Key);
+
                 if (path.Value?.Operations is null)
                 {
                     continue;
@@ -704,6 +712,7 @@ public static class SpecificationService
         // a different schema. Write them in place instead, and leave the document as it was.
         var inliner = new UnrecognizedKeywordInliner();
         new OpenApiWalker(inliner).Walk(document);
+
         try
         {
             switch (version)
@@ -734,6 +743,7 @@ public static class SpecificationService
         SpecificationFile baseFile)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         if (partFile.Document is not { } part || baseFile.Document is not { } baseDocument)
         {
             return diagnostics;
@@ -854,6 +864,7 @@ public static class SpecificationService
         if (source.Paths is not null)
         {
             clone.Paths = new OpenApiPaths();
+
             foreach (var path in source.Paths)
             {
                 clone.Paths[path.Key] = path.Value;
@@ -1171,6 +1182,7 @@ public static class SpecificationService
         List<DiagnosticMessage> diagnostics)
     {
         var groups = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
         if (document.Paths is null)
         {
             return groups;
@@ -1279,6 +1291,7 @@ public static class SpecificationService
         foreach (var group in pathGroups)
         {
             var groupPaths = new OpenApiPaths();
+
             foreach (var path in group.Value)
             {
                 groupPaths[path] = document.Paths[path];
@@ -1388,6 +1401,7 @@ public static class SpecificationService
         var sb = new StringBuilder();
         sb.Append("# ").AppendLine(header);
         var skippingInfo = false;
+
         foreach (var line in yaml.Split('\n'))
         {
             var trimmed = line.TrimEnd('\r');

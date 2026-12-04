@@ -38,6 +38,7 @@ public partial class Files
         }
 
         isLoading = true;
+
         try
         {
             var result = await Gateway.GetFileByIdAsync(fileId);
@@ -70,6 +71,7 @@ public partial class Files
         }
 
         isLoading = true;
+
         try
         {
             var result = await Gateway.GetFileByIdAsync(fileId);

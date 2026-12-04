@@ -193,6 +193,7 @@ public static class OpenApiParameterExtensions
         {
             var valueKind = GetValueKind(parameter.Schema);
             var style = parameter.Style ?? DefaultStyleFor(parameter.In);
+
             if (valueKind == ParameterValueKind.Object && parameter.GetQueryObject() is not null)
             {
                 return new ParameterSerialization(style, parameter.Explode, parameter.AllowReserved, valueKind, IsSupported: true);
@@ -259,6 +260,7 @@ public static class OpenApiParameterExtensions
             }
 
             var list = new List<QueryObjectProperty>();
+
             foreach (var property in properties)
             {
                 if (!IsSingleValue(property.Value))

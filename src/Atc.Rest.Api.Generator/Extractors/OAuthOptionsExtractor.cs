@@ -64,6 +64,7 @@ public static class OAuthOptionsExtractor
         var defaultTokenUrl = oauthConfig.EffectiveTokenUrl ?? string.Empty;
         builder.AppendLine(4, "/// <summary>");
         builder.AppendLine(4, "/// Gets or sets the OAuth2 token endpoint URL.");
+
         if (!string.IsNullOrEmpty(defaultTokenUrl))
         {
             builder.AppendLine(4, $"/// Default from OpenAPI spec: {defaultTokenUrl}");
@@ -93,6 +94,7 @@ public static class OAuthOptionsExtractor
         var defaultScopes = oauthConfig.DefaultScopeString;
         builder.AppendLine(4, "/// <summary>");
         builder.AppendLine(4, "/// Gets or sets the OAuth2 scopes (space-separated).");
+
         if (!string.IsNullOrEmpty(defaultScopes))
         {
             builder.AppendLine(4, $"/// Default from OpenAPI spec: \"{defaultScopes}\"");

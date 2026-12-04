@@ -41,6 +41,7 @@ public class GenerateContentForEnum : IContentGenerator
         }
 
         sb.AppendModifiers(parameters.Modifiers);
+
         if (parameters.IsConstEnum)
         {
             sb.Append("const ");

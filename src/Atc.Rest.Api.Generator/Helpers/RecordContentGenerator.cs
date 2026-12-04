@@ -26,6 +26,7 @@ public static class RecordContentGenerator
 
         var bodies = new List<(string Name, string Body)>();
         var records = new List<RecordParameters>(parameters.Parameters.Count);
+
         foreach (var record in parameters.Parameters)
         {
             var deprecated = record.Parameters?
@@ -85,6 +86,7 @@ public static class RecordContentGenerator
 
         var bodies = new List<(string Name, string Body, List<ParameterBaseParameters> Oblivious)>();
         var records = new List<RecordParameters>(parameters.Parameters.Count);
+
         foreach (var record in parameters.Parameters)
         {
             var oblivious = record.Parameters?
@@ -146,9 +148,11 @@ public static class RecordContentGenerator
         var sb = new StringBuilder();
         sb.AppendLine();
         sb.Append('{');
+
         for (var i = 0; i < oblivious.Count; i++)
         {
             var property = oblivious[i];
+
             if (i > 0)
             {
                 sb.AppendLine();
@@ -159,6 +163,7 @@ public static class RecordContentGenerator
             {
                 sb.AppendLine();
                 sb.Append("    /// <summary>");
+
                 foreach (var line in doc.Split('\n'))
                 {
                     sb.AppendLine();
@@ -179,6 +184,7 @@ public static class RecordContentGenerator
             sb.Append("    public ");
             sb.AppendTypeAndName(property.GenericTypeName, property.TypeName, isNullableType: true, property.Name);
             sb.Append(" { get; init; } = ").Append(property.Name);
+
             if (property.DefaultValue is { } defaultValue && !string.Equals(defaultValue, "null", StringComparison.Ordinal))
             {
                 // The default as the constructor writes it (a string default is quoted there)
@@ -215,6 +221,7 @@ public static class RecordContentGenerator
         var names = new HashSet<string>(oblivious.Select(p => p.Name), StringComparer.Ordinal);
         var sb = new StringBuilder(content.Substring(0, lineStart));
         var inHeader = true;
+
         foreach (var line in content.Substring(lineStart).Split('\n'))
         {
             var trimmed = line.TrimEnd('\r').Trim();
@@ -268,9 +275,11 @@ public static class RecordContentGenerator
         var sb = new StringBuilder();
         sb.AppendLine();
         sb.Append('{');
+
         for (var i = 0; i < deprecated.Count; i++)
         {
             var property = deprecated[i];
+
             if (i > 0)
             {
                 sb.AppendLine();
@@ -281,6 +290,7 @@ public static class RecordContentGenerator
             {
                 sb.AppendLine();
                 sb.Append("    /// <summary>");
+
                 foreach (var line in doc.Split('\n'))
                 {
                     sb.AppendLine();

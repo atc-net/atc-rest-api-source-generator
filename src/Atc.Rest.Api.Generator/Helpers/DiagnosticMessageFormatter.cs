@@ -65,6 +65,7 @@ public static class DiagnosticMessageFormatter
         {
             sb.AppendLine();
             sb.AppendLine("  Suggestions:");
+
             for (var i = 0; i < message.Suggestions.Count; i++)
             {
                 sb.Append("    ");
@@ -207,6 +208,7 @@ public static class DiagnosticMessageFormatter
         if (message.Suggestions is { Count: > 0 })
         {
             sb.AppendLine("   [dim]Suggestions:[/]");
+
             foreach (var suggestion in message.Suggestions)
             {
                 sb.Append("     [green]*[/] ");

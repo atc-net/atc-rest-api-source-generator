@@ -141,6 +141,7 @@ public static class HandlerExtractor
 
         // Build method parameters: the Parameters record when the operation has a parameter or a request body
         var methodParameters = new List<ParameterBaseParameters>();
+
         if (HandlerSignature.TakesParameters(operation, pathParameters))
         {
             var parameterClassName = $"{operationId.ToPascalCaseForDotNet()}Parameters";

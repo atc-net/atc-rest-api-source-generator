@@ -31,6 +31,7 @@ public sealed class GetDocumentSummaryHandler : IGetDocumentSummaryHandler
         }
 
         var summary = DocumentMapper.ToSummary(document);
+
         if (!printable)
         {
             return Task.FromResult(GetDocumentSummaryResult.Ok(summary, eTag: etag));

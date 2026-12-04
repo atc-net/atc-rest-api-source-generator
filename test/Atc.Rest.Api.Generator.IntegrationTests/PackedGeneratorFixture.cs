@@ -29,6 +29,7 @@ public sealed class PackedGeneratorFixture : IAsyncLifetime
         // One pack at a time: each test class that packs builds the same projects into the same bin and obj folders,
         // and on Windows two at once fail on a file the other has open
         await PackLock.WaitAsync(TestContext.Current.CancellationToken);
+
         try
         {
             var pack = await RunDotnetAsync(
@@ -112,6 +113,7 @@ public sealed class PackedGeneratorFixture : IAsyncLifetime
             RedirectStandardError = true,
             UseShellExecute = false,
         };
+
         foreach (var argument in arguments)
         {
             startInfo.ArgumentList.Add(argument);
@@ -122,6 +124,7 @@ public sealed class PackedGeneratorFixture : IAsyncLifetime
         var error = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         timeout.CancelAfter(CommandTimeout);
+
         try
         {
             await process.WaitForExitAsync(timeout.Token);

@@ -142,6 +142,7 @@ public partial class ErrorResponseBodyRuntimeTests
         {
             using var client = new HttpClient { BaseAddress = host.BaseAddress };
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri($"counter?key={key}", UriKind.Relative));
+
             if (token is not null)
             {
                 // A cookie, not an Authorization header: the cache refuses any request with that header on its own, so

@@ -66,6 +66,7 @@ public static class TypeScriptStringExtensions
                 }
 
                 result.Append(Atc.Helpers.InvariantCasingHelper.ToUpper(word[0]));
+
                 if (word.Length > 1)
                 {
                     result.Append(Atc.Helpers.InvariantCasingHelper.ToLower(word.Substring(1)));

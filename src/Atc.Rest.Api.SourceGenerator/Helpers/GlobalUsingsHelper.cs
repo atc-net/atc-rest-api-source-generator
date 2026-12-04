@@ -60,6 +60,7 @@ internal static class DomainGlobalUsingsHelper
         var currentPathSegments = new HashSet<string>(stalePathSegments, StringComparer.OrdinalIgnoreCase);
         var existingUsings = new HashSet<string>(StringComparer.Ordinal);
         var staleGeneratedUsings = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var line in existingContent.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {
             var trimmed = line.Trim();
@@ -110,6 +111,7 @@ internal static class DomainGlobalUsingsHelper
 
         // Merge all usings (existing + required, excluding stale) and re-sort the entire file
         var allUsings = new HashSet<string>(existingUsings, StringComparer.Ordinal);
+
         foreach (var required in requiredUsings)
         {
             allUsings.Add(required);
@@ -309,6 +311,7 @@ internal static class DomainGlobalUsingsHelper
         }
 
         string? matchedSuffix = null;
+
         foreach (var suffix in GeneratedSuffixes)
         {
             if (ns.EndsWith(suffix, StringComparison.Ordinal))

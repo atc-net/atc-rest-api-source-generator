@@ -98,6 +98,7 @@ public sealed class InlineEnumNameCollisionTests
         get
         {
             var data = new TheoryData<string, string>();
+
             foreach (var yaml in new[] { nameof(SameSegmentYaml), nameof(CrossSegmentYaml) })
             {
                 foreach (var side in new[] { "Server", "TypedClient", "EndpointPerOperation" })

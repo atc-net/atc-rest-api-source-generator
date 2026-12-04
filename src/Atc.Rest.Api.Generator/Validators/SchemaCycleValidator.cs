@@ -26,6 +26,7 @@ public static class SchemaCycleValidator
         }
 
         var edges = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+
         foreach (var schema in schemas)
         {
             var targets = new List<string>();
@@ -36,6 +37,7 @@ public static class SchemaCycleValidator
         var reported = new HashSet<string>(StringComparer.Ordinal);
         var state = new Dictionary<string, bool>(StringComparer.Ordinal); // true: on the current path, false: done
         var path = new List<string>();
+
         foreach (var name in schemas.Keys)
         {
             Walk(name, edges, state, path, reported, diagnostics, sourceFilePath);
@@ -98,6 +100,7 @@ public static class SchemaCycleValidator
 
         state[name] = true;
         path.Add(name);
+
         foreach (var target in edges[name])
         {
             Walk(target, edges, state, path, reported, diagnostics, sourceFilePath);

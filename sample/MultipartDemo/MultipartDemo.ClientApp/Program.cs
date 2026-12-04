@@ -119,6 +119,7 @@ try
     if (accounts is not null)
     {
         Console.WriteLine($"   Found {accounts.Count} accounts:");
+
         foreach (var account in accounts.Take(5))
         {
             Console.WriteLine($"   - {account.Name} (ID: {account.Id}, Tag: {account.Tag})");
@@ -146,6 +147,7 @@ try
 
     // 6. VERIFY DELETE - Try to get deleted account
     Console.WriteLine("6. VERIFY DELETE - Attempting to get deleted account (999)...");
+
     try
     {
         var shouldBeNull = await client
@@ -178,6 +180,7 @@ catch (ApiException ex)
     // An error response: the generated exception carries its status, body and headers
     Console.WriteLine($"API Error: {(int?)ex.StatusCode} {ex.StatusCode}");
     Console.WriteLine($"  Body: {ex.Content}");
+
     if (ex.RetryAfter is { } retryAfter)
     {
         Console.WriteLine($"  Retry after: {retryAfter.TotalSeconds:0} s");

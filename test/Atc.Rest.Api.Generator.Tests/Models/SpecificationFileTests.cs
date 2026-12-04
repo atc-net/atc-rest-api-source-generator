@@ -42,6 +42,7 @@ public class SpecificationFileTests
     public void FromFile_ExistingYamlFile_ReadsContentAndParsesTheDocument()
     {
         var directory = CreateTempDirectory();
+
         try
         {
             var filePath = Path.Combine(directory, "Shop.yaml");
@@ -71,6 +72,7 @@ public class SpecificationFileTests
     public void FromFile_WithBaseName_MarksAPartFileAndExtractsThePartName()
     {
         var directory = CreateTempDirectory();
+
         try
         {
             var filePath = Path.Combine(directory, "Shop_Users.yaml");
@@ -94,6 +96,7 @@ public class SpecificationFileTests
     public void FromFile_UnparsableYaml_KeepsTheContentWithANullDocument()
     {
         var directory = CreateTempDirectory();
+
         try
         {
             var filePath = Path.Combine(directory, "Broken.yaml");

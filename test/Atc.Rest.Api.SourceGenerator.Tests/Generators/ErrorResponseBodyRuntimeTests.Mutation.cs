@@ -20,6 +20,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
             .ToDictionary(p => (string)p!["testProject"]!, p => p!.AsObject(), StringComparer.Ordinal);
 
         var projects = new List<JsonObject>();
+
         foreach (var testProject in Directory.GetDirectories(Path.Combine(root, "test"))
             .Where(d => File.Exists(Path.Combine(d, "stryker-config.json")))
             .Select(Path.GetFileName)
@@ -92,6 +93,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
         var statuses = new Dictionary<string, int>(StringComparer.Ordinal);
         var files = new List<JsonObject>();
         var survivors = new List<JsonObject>();
+
         foreach (var (path, file) in document["files"]?.AsObject() ?? [])
         {
             var relative = Path.GetRelativePath(sourceRoot, path).Replace('\\', '/');
@@ -100,6 +102,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
             {
                 var status = (string?)mutant["status"] ?? "?";
                 statuses[status] = statuses.GetValueOrDefault(status) + 1;
+
                 if (status == "Survived")
                 {
                     var replacement = (string?)mutant["replacement"] ?? string.Empty;

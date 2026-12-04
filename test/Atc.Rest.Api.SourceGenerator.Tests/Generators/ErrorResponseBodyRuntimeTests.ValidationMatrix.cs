@@ -174,6 +174,7 @@ public partial class ErrorResponseBodyRuntimeTests
     public async Task EndToEnd_EveryConstraintIsValidated(string hostKey)
     {
         var matrix = await CollectValidationMatrixAsync(hostKey);
+
         if (Environment.GetEnvironmentVariable("VALIDATION_E2E_DIR") is { Length: > 0 } dumpDirectory)
         {
             await File.WriteAllTextAsync(Path.Combine(dumpDirectory, hostKey + ".json"), matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -181,6 +182,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var known = KnownValidationFailures.GetValueOrDefault(hostKey) ?? new Dictionary<string, string>(StringComparer.Ordinal);
         var failures = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var item in matrix["cases"]!.AsArray())
         {
             foreach (var cell in item!["clients"]!.AsObject())
@@ -239,6 +241,7 @@ public partial class ErrorResponseBodyRuntimeTests
             if (list.Count > 0)
             {
                 sb.AppendLine("      parameters:");
+
                 foreach (var p in list)
                 {
                     sb.AppendLine(CultureInfo.InvariantCulture, $"        - {p}");
@@ -319,6 +322,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine("      type: object");
         sb.AppendLine("      required: [requiredName]");
         sb.AppendLine("      properties:");
+
         foreach (var f in ValidationFields)
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"        {f.Key}: {f.Schema}");
@@ -339,6 +343,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine();
         sb.AppendLine("namespace ErrorBodies.RuntimeTest;");
         sb.AppendLine();
+
         foreach (var operation in operations)
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"public sealed class {operation}HandlerImpl : I{operation}Handler");
@@ -360,6 +365,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine("{");
         sb.AppendLine("    public static void Register(IServiceCollection services)");
         sb.AppendLine("    {");
+
         foreach (var operation in operations)
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"        services.AddScoped<I{operation}Handler, {operation}HandlerImpl>();");
@@ -393,6 +399,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var orderProperties = document!.Components!.Schemas!["Order"].Properties!;
 
         var cases = new JsonArray();
+
         foreach (var row in ValidationRows)
         {
             var isRequired = row.Key == "requiredName";
@@ -400,6 +407,7 @@ public partial class ErrorResponseBodyRuntimeTests
             var attributes = generated.GetValidationAttributes(isRequired);
             var written = $"{generated.ToCSharpTypeForModel(isRequired)}{(attributes.Count == 0 ? " (bound by its type)" : " [" + string.Join(", ", attributes) + "]")}";
             var cells = new JsonObject();
+
             foreach (var location in ValidationLocations)
             {
                 if (!ValidationApplies(row.Key, row.Sent, location.Id))
@@ -470,6 +478,7 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         // The field under test with what the row sends; the required one always valid unless the row leaves it out
         var values = new List<(string Key, string[] Values)>();
+
         if (sent is not null)
         {
             values.Add((key, sent));
@@ -486,6 +495,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var pairs = values.SelectMany(v => v.Values.Select(x => new KeyValuePair<string, string>(v.Key, x))).ToList();
+
         switch (location)
         {
             case "path":
@@ -495,6 +505,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 return new HttpRequestMessage(HttpMethod.Get, "/query?" + string.Join('&', pairs.Select(p => $"{p.Key}={Uri.EscapeDataString(p.Value)}")));
             case "header":
                 var header = new HttpRequestMessage(HttpMethod.Get, "/header");
+
                 foreach (var p in pairs)
                 {
                     header.Headers.TryAddWithoutValidation(ValidationHeaderName(p.Key), p.Value);
@@ -507,6 +518,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 return cookie;
             case "json" or "json-list" or "json-oneof" or "webhook":
                 var json = new JsonObject();
+
                 foreach (var (k, v) in values)
                 {
                     json[k] = ValidationFields.FirstOrDefault(f => f.Key == k).IsArray
@@ -531,6 +543,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 return new HttpRequestMessage(HttpMethod.Post, "/form") { Content = new FormUrlEncodedContent(pairs) };
             case "multipart":
                 var multipart = new MultipartFormDataContent();
+
                 foreach (var p in pairs)
                 {
                     multipart.Add(new StringContent(p.Value), p.Key);
@@ -558,6 +571,7 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var keys = new List<string>();
         string? detail = null;
+
         if (status == 400)
         {
             try
@@ -609,6 +623,7 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var isArray = ValidationFields.FirstOrDefault(f => f.Key == key).IsArray;
         var isEmpty = sent is { Length: 0 } || sent?.Any(s => s.Length == 0) == true;
+
         if (location == "path")
         {
             return !ValidationPathFields.Contains(key, StringComparer.Ordinal)

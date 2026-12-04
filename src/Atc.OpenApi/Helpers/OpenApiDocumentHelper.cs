@@ -131,6 +131,7 @@ public static class OpenApiDocumentHelper
 
         OpenApiDocument? document;
         OpenApiDiagnostic? diagnostic;
+
         try
         {
             // JSON text (a specification after its overlays, or written as JSON) is read as JSON: SharpYaml, under
@@ -182,12 +183,14 @@ public static class OpenApiDocumentHelper
             originals.Add(value);
             return match.Groups["key"].Value + match.Groups["quote"].Value + PlaceholderNamespace + (originals.Count - 1).ToString(CultureInfo.InvariantCulture) + match.Groups["quote"].Value;
         });
+
         if (originals.Count == 0)
         {
             return null;
         }
 
         OpenApiDocument? document;
+
         try
         {
             using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(copy));
@@ -201,6 +204,7 @@ public static class OpenApiDocumentHelper
         }
 
         var found = new List<string>();
+
         foreach (var pair in document?.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal))
         {
             CollectPlaceholders(pair.Key, pair.Value, depth: 0);

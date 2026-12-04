@@ -145,6 +145,7 @@ public static class MarkerConfigInspector
 
         var type = property.PropertyType;
         isDictionary = false;
+
         if (type.IsGenericType &&
             type.GetGenericTypeDefinition() == typeof(Dictionary<,>) &&
             type.GetGenericArguments()[0] == typeof(string))
@@ -186,6 +187,7 @@ public static class MarkerConfigInspector
     {
         PropertyInfo? setting = null;
         var type = configType;
+
         foreach (var segment in path.Split('.'))
         {
             var name = segment.Split('[')[0];
@@ -220,6 +222,7 @@ public static class MarkerConfigInspector
         }
 
         var entries = config is null ? null : setting.GetValue(config) as Dictionary<string, string>;
+
         foreach (var entry in value.EnumerateObject())
         {
             var problem = !Validators.RuleSeverityOverrides.IsRule(entry.Name)
@@ -267,6 +270,7 @@ public static class MarkerConfigInspector
         object? config)
     {
         JsonDocument document;
+
         try
         {
             document = JsonDocument.Parse(json ?? string.Empty);
@@ -279,6 +283,7 @@ public static class MarkerConfigInspector
         using (document)
         {
             var problems = new List<string>();
+
             if (document.RootElement.ValueKind == JsonValueKind.Object)
             {
                 Inspect(document.RootElement, configType, config, path: null, problems);
@@ -303,9 +308,11 @@ public static class MarkerConfigInspector
     {
         var settings = SettingsOf(configType);
         var defaults = Activator.CreateInstance(configType);
+
         foreach (var jsonProperty in element.EnumerateObject())
         {
             var settingPath = path is null ? jsonProperty.Name : $"{path}.{jsonProperty.Name}";
+
             if (path is null && string.Equals(jsonProperty.Name, SchemaProperty, StringComparison.Ordinal))
             {
                 continue;
@@ -319,6 +326,7 @@ public static class MarkerConfigInspector
             }
 
             var value = jsonProperty.Value;
+
             if (IsStringMap(setting))
             {
                 InspectRuleSeverities(value, setting, config, settingPath, problems);
@@ -330,6 +338,7 @@ public static class MarkerConfigInspector
                 if (!values.Accepts(value))
                 {
                     var defaultValue = setting.GetValue(defaults);
+
                     if (config is not null)
                     {
                         setting.SetValue(config, defaultValue);
@@ -348,6 +357,7 @@ public static class MarkerConfigInspector
             }
 
             var section = config is null ? null : setting.GetValue(config);
+
             if (!isDictionary)
             {
                 Inspect(value, sectionType, section, settingPath, problems);
@@ -355,6 +365,7 @@ public static class MarkerConfigInspector
             }
 
             var entries = section as IDictionary;
+
             foreach (var entry in value.EnumerateObject().Where(e => e.Value.ValueKind == JsonValueKind.Object))
             {
                 var entrySection = entries is not null && entries.Contains(entry.Name) ? entries[entry.Name] : null;

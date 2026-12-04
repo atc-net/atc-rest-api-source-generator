@@ -12,6 +12,7 @@ public class HarnessVerdictTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-harness-verdict", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             var records = ErrorResponseBodyRuntimeTests.ReadHarnessResults(work, "fetch", 1, "TypeError: fetch failed\n    at node:internal\nError: boom", ["a/one", "b/two"]);
@@ -34,6 +35,7 @@ public class HarnessVerdictTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-harness-verdict", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             var records = ErrorResponseBodyRuntimeTests.ReadHarnessResults(work, "axios", 0, string.Empty, ["only"]);
@@ -53,6 +55,7 @@ public class HarnessVerdictTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-harness-verdict", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             File.WriteAllText(Path.Combine(work, "results-fetch.json"), """[{"name":"a/one","status":"ok"}]""");

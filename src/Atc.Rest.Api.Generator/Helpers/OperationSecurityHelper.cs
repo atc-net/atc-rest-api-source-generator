@@ -90,6 +90,7 @@ public static class OperationSecurityHelper
         }
 
         var schemes = new List<OperationSecurityScheme>();
+
         foreach (var requirement in requirements)
         {
             foreach (var entry in requirement)

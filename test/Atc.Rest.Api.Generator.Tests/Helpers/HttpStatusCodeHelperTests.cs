@@ -177,6 +177,7 @@ public class HttpStatusCodeHelperTests
             .ToLookup(f => (int)f.GetRawConstantValue()!, f => f.Name);
 
         var wrong = new List<string>();
+
         for (var code = 100; code < 600; code++)
         {
             var known = HttpStatusCodeHelper.TryGetStatusCodesConstant(

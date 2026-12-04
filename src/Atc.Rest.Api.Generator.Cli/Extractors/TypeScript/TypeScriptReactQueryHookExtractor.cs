@@ -86,6 +86,7 @@ public static class TypeScriptReactQueryHookExtractor
 
         // Classify operations first to determine imports
         var hookInfos = new List<HookInfo>();
+
         foreach (var (path, method, operation) in operations)
         {
             // A hook for the safe metadata verbs has no meaning - and as a mutation it would invalidate the queries.
@@ -257,6 +258,7 @@ public static class TypeScriptReactQueryHookExtractor
 
         // TanStack Query imports: the <segment>Queries factory first, then the hooks
         var queryImports = new List<string>();
+
         if (needsQueryOptions)
         {
             queryImports.Add("queryOptions");
@@ -302,6 +304,7 @@ public static class TypeScriptReactQueryHookExtractor
         // (queryKey, queryFn for queries; mutationFn for mutations). Without these, callers
         // would need to wrap the hook to override staleTime, gcTime, onSuccess, etc.
         var optionImports = new List<string>();
+
         if (needsUseQuery)
         {
             optionImports.Add("UseQueryOptions");
@@ -329,6 +332,7 @@ public static class TypeScriptReactQueryHookExtractor
         }
 
         sb.AppendLine("import { useApiService } from './useApiService';");
+
         if (needsQueryOptions)
         {
             // The factory takes the service, so a loader or server code can use it without the provider
@@ -415,6 +419,7 @@ public static class TypeScriptReactQueryHookExtractor
         foreach (var info in queries)
         {
             AppendQueryOptionsEntry(sb, info, segmentCamel, namingStrategy, convertDates, brandedIds);
+
             if (info.Pagination is not null)
             {
                 AppendInfiniteQueryOptionsEntry(sb, info, segmentCamel, namingStrategy, convertDates, brandedIds);
@@ -439,6 +444,7 @@ public static class TypeScriptReactQueryHookExtractor
         // The key: headers and cookies are left out so the cache does not fragment on per-request headers
         // (correlation ids), unless a header is part of what the read returns (KeyHeaders).
         var keyArgs = new List<string>();
+
         foreach (var p in info.PathParams)
         {
             keyArgs.Add(TypeScriptOperationHelper.ParameterIdentifier(p, namingStrategy));
@@ -506,6 +512,7 @@ public static class TypeScriptReactQueryHookExtractor
         var (declarations, names) = QueryInputs(info, queryParams, headerParams, namingStrategy, convertDates, brandedIds);
 
         var keyArgs = new List<string>();
+
         foreach (var p in info.PathParams)
         {
             keyArgs.Add(TypeScriptOperationHelper.ParameterIdentifier(p, namingStrategy));
@@ -599,6 +606,7 @@ public static class TypeScriptReactQueryHookExtractor
         // Spread caller options so they override the generated defaults (retry); the guard below keeps the
         // caller's enabled as a narrowing. The Omit on the options type still blocks queryKey/queryFn.
         sb.AppendLine("    ...options,");
+
         if (!isSuspense)
         {
             AppendEnabledGuard(sb, info, namingStrategy);
@@ -658,6 +666,7 @@ public static class TypeScriptReactQueryHookExtractor
     {
         var declarations = new List<string>();
         var names = new List<string>();
+
         foreach (var param in info.PathParams)
         {
             var name = TypeScriptOperationHelper.ParameterIdentifier(param, namingStrategy);
@@ -712,6 +721,7 @@ public static class TypeScriptReactQueryHookExtractor
         var guards = info.PathParams
             .Select(p => TypeScriptOperationHelper.ParameterIdentifier(p, namingStrategy) + " != null")
             .ToList();
+
         if (info.HasBody)
         {
             guards.Add("body != null");

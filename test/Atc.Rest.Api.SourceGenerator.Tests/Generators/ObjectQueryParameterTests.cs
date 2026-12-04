@@ -171,6 +171,7 @@ public sealed class ObjectQueryParameterTests
         get
         {
             var data = new TheoryData<bool, string, int, string>();
+
             foreach (var useRequestDelegateGenerator in new[] { false, true })
             {
                 data.Add(useRequestDelegateGenerator, "/items", 200, "filter=<null> paging=<null> limit=<null>");
@@ -207,6 +208,7 @@ public sealed class ObjectQueryParameterTests
         var (status, _, body) = await host.SendRawAsync(HttpMethod.Get, path, accept: null);
 
         Assert.True(status == expectedStatus, $"{status}: {body}");
+
         if (expectedStatus == 200)
         {
             Assert.Equal(expected, body);

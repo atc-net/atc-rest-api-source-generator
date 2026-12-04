@@ -68,6 +68,7 @@ public static class StreamingMediaType
         out StreamingFraming framing)
     {
         framing = StreamingFraming.JsonArray;
+
         if (string.IsNullOrEmpty(mediaType))
         {
             return false;

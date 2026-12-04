@@ -14,6 +14,7 @@ public sealed class JsonPathComplianceTests
     public static TheoryData<int, string> CaseNames()
     {
         var data = new TheoryData<int, string>();
+
         for (var i = 0; i < Cases.Value.Count; i++)
         {
             data.Add(i, (string)Cases.Value[i]!["name"]!);

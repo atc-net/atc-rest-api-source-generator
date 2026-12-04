@@ -20,6 +20,7 @@ public partial class UsersQuery
     {
         var texts = idsText.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
         var ids = new List<Guid>();
+
         foreach (var text in texts)
         {
             if (!Guid.TryParse(text, out var id))
@@ -40,6 +41,7 @@ public partial class UsersQuery
         }
 
         isQuerying = true;
+
         try
         {
             var (users, error) = await Gateway.QueryUsersAsync(ids);

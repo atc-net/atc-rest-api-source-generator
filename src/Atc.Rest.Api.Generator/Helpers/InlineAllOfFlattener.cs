@@ -164,6 +164,7 @@ public static class InlineAllOfFlattener
         }
 
         var type = JsonSchemaType.Object;
+
         if (schema.Type?.HasFlag(JsonSchemaType.Null) == true)
         {
             type |= JsonSchemaType.Null;

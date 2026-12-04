@@ -121,6 +121,7 @@ public sealed class WrappedReferenceParameterTests
         get
         {
             var data = new TheoryData<bool, string, int, string>();
+
             foreach (var useRequestDelegateGenerator in new[] { false, true })
             {
                 data.Add(useRequestDelegateGenerator, "/points?state=busy-blocked", 200, "state=BusyBlocked");
@@ -149,6 +150,7 @@ public sealed class WrappedReferenceParameterTests
         var (status, _, body) = await host.SendRawAsync(HttpMethod.Get, path, accept: null);
 
         Assert.True(status == expectedStatus, $"{status}: {body}");
+
         if (expectedStatus == 200)
         {
             Assert.Equal(expectedBody, body);

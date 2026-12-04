@@ -42,6 +42,7 @@ public static class TypeScriptFetchApiClientExtractor
         sb.Append(headerContent);
 
         AppendImports(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml);
+
         if (convertDates)
         {
             TypeScriptOperationHelper.AppendDateOnlyHelper(sb);
@@ -50,6 +51,7 @@ public static class TypeScriptFetchApiClientExtractor
         AppendApiClientOptionsInterface(sb, hasRetry, hasSequenceBodies);
         TypeScriptApiClientRuntime.AppendRequestOptionsInterface(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasModelOrFile, hasResponseHeaders, hasSequenceBodies);
         TypeScriptOperationHelper.AppendParseEventStreamHelper(sb);
+
         if (hasResponseHeaders)
         {
             TypeScriptResponseHeaders.AppendRuntime(sb, axios: false);
@@ -74,6 +76,7 @@ public static class TypeScriptFetchApiClientExtractor
     {
         sb.AppendLine("import { ApiError, decodeText, errorMessage } from '../errors/ApiError';");
         sb.AppendLine("import { ValidationError } from '../errors/ValidationError';");
+
         if (hasXml)
         {
             sb.AppendLine("import { isXmlMediaType, parseXml, readProblemXml, withResponse, xmlSuccessArm, type XmlOptions } from '../helpers/xmlRuntime';");
@@ -181,6 +184,7 @@ public static class TypeScriptFetchApiClientExtractor
         }
 
         AppendRequestMethod(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasResponseHeaders, hasSequenceBodies);
+
         if (hasSequenceBodies)
         {
             TypeScriptRequestRecords.AppendFetchRecordsBodyMethod(sb, hasWireNames);
@@ -233,6 +237,7 @@ public static class TypeScriptFetchApiClientExtractor
         sb.AppendLine("  async request<T>(method: string, path: string, options?: RequestOptions): Promise<ApiResult<T>> {");
         sb.AppendLine("    const url = this.buildUrl(path, { ...options?.query, ...(await this.credentials(options?.security, 'query')) });");
         sb.AppendLine("    const headers = await this.getHeaders(options?.headers, options?.security);");
+
         if (hasXml)
         {
             sb.AppendLine("    if (options?.xml?.accept) {");
@@ -242,12 +247,14 @@ public static class TypeScriptFetchApiClientExtractor
 
         sb.AppendLine();
         sb.AppendLine("    let fetchBody: BodyInit | undefined;");
+
         if (hasSequenceBodies)
         {
             sb.AppendLine("    let streamed = false;");
         }
 
         sb.AppendLine("    if (options?.body !== undefined) {");
+
         if (hasSequenceBodies)
         {
             // A body of records: streamed as the source yields them, or buffered
@@ -269,6 +276,7 @@ public static class TypeScriptFetchApiClientExtractor
         sb.AppendLine("      } else if (options.body instanceof Blob) {");
         sb.AppendLine("        headers.set('Content-Type', options.contentType ?? (options.body.type || 'application/octet-stream'));");
         sb.AppendLine("        fetchBody = options.body;");
+
         if (hasXml)
         {
             sb.AppendLine("      } else if (options.xml?.write) {");
@@ -288,6 +296,7 @@ public static class TypeScriptFetchApiClientExtractor
         sb.AppendLine("      body: fetchBody,");
         sb.AppendLine("      signal: options?.signal,");
         sb.AppendLine("    };");
+
         if (hasSequenceBodies)
         {
             AppendDuplex(sb);
@@ -326,6 +335,7 @@ public static class TypeScriptFetchApiClientExtractor
         sb.AppendLine("      response = await interceptor(response);");
         sb.AppendLine("    }");
         sb.AppendLine();
+
         if (hasXml)
         {
             AppendReadXmlResponse(sb, hasResponseHeaders);
@@ -414,6 +424,7 @@ public static class TypeScriptFetchApiClientExtractor
         sb.AppendLine("      body: streamBody,");
         sb.AppendLine("      signal: options?.signal,");
         sb.AppendLine("    };");
+
         if (hasSequenceBodies)
         {
             AppendDuplex(sb);
@@ -606,6 +617,7 @@ public static class TypeScriptFetchApiClientExtractor
         sb.AppendLine("    // Malformed or empty bodies are non-fatal - the message then falls back to the status text.");
         sb.AppendLine("    let errorBody: unknown = undefined;");
         sb.AppendLine("    try {");
+
         if (hasXml)
         {
             // An application/problem+xml error (RFC 9457 Appendix B), read into a ProblemDetails object

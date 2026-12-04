@@ -483,6 +483,7 @@ public static class OperationParameterExtractor
         // OAS 3.2 in:querystring uses `content` (not `schema`) — the full raw query string
         // is always typed as string. Schema is null so skip enum-detection and type-mapping.
         string paramType;
+
         if (paramLocation == ParameterLocation.QueryString)
         {
             paramType = parameter.Required ? "string" : "string?";
@@ -856,6 +857,7 @@ public static class OperationParameterExtractor
         out bool isArrayOfInlineEnum)
     {
         isArrayOfInlineEnum = false;
+
         if (inlineEnumsByValuesKey is null || schema is not OpenApiSchema actualSchema)
         {
             return null;
@@ -865,6 +867,7 @@ public static class OperationParameterExtractor
         // enum) or the array items. The generated type name is the same in both
         // cases; only the wrapping differs (List&lt;T&gt; vs T).
         OpenApiSchema? enumSchema = null;
+
         if (actualSchema.IsInlineEnum)
         {
             enumSchema = actualSchema;

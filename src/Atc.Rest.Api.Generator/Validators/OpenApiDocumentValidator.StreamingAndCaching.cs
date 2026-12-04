@@ -127,6 +127,7 @@ public static partial class OpenApiDocumentValidator
 
                 var location = $"{operationEntry.Key.ToString().ToUpperInvariant()} {name}";
                 var scope = isWebhook ? null : SpecSuppressions.Operation(operationEntry.Key.Method, name);
+
                 foreach (var entry in content)
                 {
                     var framing = StreamingMediaType.Classify(entry.Key);

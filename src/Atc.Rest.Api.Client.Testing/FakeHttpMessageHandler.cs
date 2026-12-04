@@ -159,6 +159,7 @@ public sealed class FakeHttpMessageHandler : HttpMessageHandler
 
         int position;
         KeyedResponse? keyed;
+
         lock (gate)
         {
             requests.Add(request);

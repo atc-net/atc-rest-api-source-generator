@@ -136,6 +136,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectEndToEndMatrixAsync();
+
         if (Environment.GetEnvironmentVariable("ERRORBODY_E2E_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(), TestContext.Current.CancellationToken);
@@ -166,6 +167,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectEndToEndMatrixAsync(plainHost: true);
+
         if (Environment.GetEnvironmentVariable("ERRORBODY_E2E_PLAIN_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(), TestContext.Current.CancellationToken);
@@ -195,6 +197,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var matrix = await CollectEndToEndMatrixAsync(switchedOff: true);
+
         if (Environment.GetEnvironmentVariable("ERRORBODY_E2E_OFF_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(), TestContext.Current.CancellationToken);
@@ -224,6 +227,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var matrix = await CollectEndToEndMatrixAsync(openApi31: true);
         Assert.Equal("3.1.0", (string?)matrix["openApi"]);
+
         if (Environment.GetEnvironmentVariable("ERRORBODY_E2E_31_JSON") is { Length: > 0 } dumpPath)
         {
             await File.WriteAllTextAsync(dumpPath, matrix.ToJsonString(), TestContext.Current.CancellationToken);
@@ -487,10 +491,12 @@ public partial class ErrorResponseBodyRuntimeTests
     private static List<string> FailingCells(JsonObject matrix)
     {
         var failures = new List<string>();
+
         foreach (var node in matrix["cases"]!.AsArray())
         {
             var item = node!.AsObject();
             var name = (string)item["id"]!;
+
             if ((string?)item["wire"]!["verdict"] == VerdictFail)
             {
                 failures.Add($"{name} [wire]: {(string?)item["wire"]!["why"]}");
@@ -536,6 +542,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var wire = (await host.CaptureWireAsync()).ToDictionary(w => w.Case, StringComparer.Ordinal);
 
         var rows = new Dictionary<string, Dictionary<string, string[]>>(StringComparer.Ordinal);
+
         foreach (var client in MatrixClients.Where(c => c.Format is not null))
         {
             var marker = client.Format == "Custom" ? MontaCustomMarker : ClientOperationMarker(client.Format!);
@@ -552,6 +559,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var typeScript = RunTypeScriptClients(host.BaseAddress, matrixCases);
 
         var casesArray = new JsonArray();
+
         foreach (var probeCase in matrixCases)
         {
             var observed = wire[probeCase.Name];
@@ -569,6 +577,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 wireVerdict = host.Factories[probeCase.OperationId].ContainsKey(factoryName)
                     ? (VerdictFail, $"a {factoryName} factory was generated for a status that is never a final response")
                     : (VerdictPass, "no factory is generated: a 1xx is never a final response (RFC 9110 §15.2); ATC_API_OPR030 warns");
+
                 foreach (var client in MatrixClients)
                 {
                     clients[client.Id] = Cell(VerdictNotApplicable, "not applicable: nothing to call or read for a status that is never a final response", "-");
@@ -578,6 +587,7 @@ public partial class ErrorResponseBodyRuntimeTests
             foreach (var client in MatrixClients.Where(c => !clients.ContainsKey(c.Id)))
             {
                 JsonObject cell;
+
                 if (probeCase.OperationId.StartsWith("getStatus", StringComparison.Ordinal))
                 {
                     cell = client.Id.StartsWith("ts-", StringComparison.Ordinal)
@@ -806,6 +816,7 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         int[] codes;
         string type;
+
         switch (operationId)
         {
             case "setAllNone":
@@ -870,6 +881,7 @@ public partial class ErrorResponseBodyRuntimeTests
         string format)
     {
         var operationId = probeCase.OperationId;
+
         if (WritesDefaultBody(probeCase))
         {
             // A status the client adds itself is split by media type - with every format, Custom included: the
@@ -926,6 +938,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         JsonNode? node;
+
         try
         {
             node = JsonNode.Parse(wire.Body);
@@ -1049,6 +1062,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var problemWithStatus = isProblem && TryReadStatus(wire.Body, out var bodyStatus) && bodyStatus == status;
+
         if (probeCase.Mode.StartsWith("throw", StringComparison.Ordinal))
         {
             // "no detail for 5xx outside Development" (the host runs as Production).
@@ -1109,6 +1123,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var accessor = row[4];
         var summary = $"{row[1]} · {accessor}";
+
         if (int.Parse(row[1], CultureInfo.InvariantCulture) != wire.Status)
         {
             return Cell(VerdictFail, $"status {row[1]}, the wire said {wire.Status}", summary);
@@ -1134,6 +1149,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var expected = ExpectedAccessor(probeCase, wire.Status, format);
         var rawBody = wire.Body == "(empty)" ? string.Empty : wire.Body;
+
         if (expected is null)
         {
             // Neither declared nor added: no typed accessor, the raw body in Content.
@@ -1178,6 +1194,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var body = IsJsonMedia(wire.MediaType.ToLowerInvariant()) ? TryParseJson(rawBody) : null;
         var isProblem = string.Equals(wire.MediaType, "application/problem+json", StringComparison.OrdinalIgnoreCase);
+
         if (expectedType == "string")
         {
             // The body unquoted (a JSON string) or as-is (text); an application/problem+json body is read as a
@@ -1228,6 +1245,7 @@ public partial class ErrorResponseBodyRuntimeTests
         string summary)
     {
         var fields = new Dictionary<string, JsonNode?>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var (key, node) in value)
         {
             if (key == "Extensions" && node is JsonObject extensions)
@@ -1244,6 +1262,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         var wireFields = new Dictionary<string, JsonNode?>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var (key, node) in wire)
         {
             wireFields[key] = node;
@@ -1463,6 +1482,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var finalStatus = kind == "redirect" ? 200 : code;
         var success = finalStatus < 300;
         var body = kind is "body" or "redirect" ? SuccessItem.ToJsonString() : string.Empty;
+
         if (throwStyle)
         {
             return success
@@ -1504,6 +1524,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var arm = (string?)result["arm"] ?? "(none)";
         var status = (int?)result["httpStatus"] ?? 0;
         var summary = result["threw"] is { } threw ? Short((string)threw!) : $"{status} · {arm}" + (result["data"] is { } data ? $" · data: {Short(data.ToJsonString())}" : string.Empty);
+
         if (kind == "informational")
         {
             return Cell(VerdictFail, "a 1xx is no final response: it should not be generated", summary);
@@ -1709,6 +1730,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var bodyText = wire.Body == "(empty)" ? string.Empty : wire.Body;
         JsonNode? expectedBody = null;
         var bodyDefined = false;
+
         if (bodyText.Length > 0 && IsJsonMedia(media))
         {
             expectedBody = TryParseJson(bodyText);
@@ -1747,6 +1769,7 @@ public partial class ErrorResponseBodyRuntimeTests
         var mediaType = media.Split(';')[0].Trim();
         var isMessageText = mediaType is "" or "text/plain" or "application/json" || mediaType.EndsWith("+json", StringComparison.Ordinal);
         string expectedMessage;
+
         if (expectedBody is JsonValue s && s.GetValueKind() == JsonValueKind.String &&
             ((string?)s)?.Trim() is { Length: > 0 and <= 200 } text && isMessageText)
         {
@@ -1805,6 +1828,7 @@ public partial class ErrorResponseBodyRuntimeTests
             ["why"] = why,
             ["summary"] = summary,
         };
+
         if (loss is not null)
         {
             cell["loss"] = loss;
@@ -1853,6 +1877,7 @@ public partial class ErrorResponseBodyRuntimeTests
             .Order(StringComparer.Ordinal)
             .ToList();
         var untrackedHashes = new JsonObject();
+
         foreach (var file in untracked)
         {
             var hashed = RunTool("git", $"hash-object \"{file}\"", root);
@@ -1908,12 +1933,14 @@ public partial class ErrorResponseBodyRuntimeTests
     {
         var work = Path.Combine(Path.GetTempPath(), "atc-errorbody-e2e", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
+
         try
         {
             var yamlPath = Path.Combine(work, ProjectName + ".yaml");
             File.WriteAllText(yamlPath, Spec(Yaml));
 
             var cli = FindCliExecutable();
+
             foreach (var client in (string[])["Fetch", "Axios"])
             {
                 var output = Path.Combine(work, client.ToLowerInvariant());
@@ -1940,6 +1967,7 @@ public partial class ErrorResponseBodyRuntimeTests
             NodeWorkspace.Link(work);
 
             var result = new Dictionary<string, (Dictionary<string, JsonObject>, Dictionary<string, string[]>)>(StringComparer.Ordinal);
+
             foreach (var client in (string[])["fetch", "axios"])
             {
                 var run = RunTool("npx", $"tsx harness.mts {client}", work, TimeSpan.FromMinutes(5));
@@ -1976,6 +2004,7 @@ public partial class ErrorResponseBodyRuntimeTests
     private static Dictionary<string, string[]> ReadArms(string clientDirectory)
     {
         var arms = new Dictionary<string, string[]>(StringComparer.Ordinal);
+
         foreach (var file in Directory.GetFiles(clientDirectory, "*Client.ts"))
         {
             var source = File.ReadAllText(file);
@@ -2071,6 +2100,7 @@ public partial class ErrorResponseBodyRuntimeTests
         process.Start();
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
+
         if (!process.WaitForExit((int)(timeout ?? TimeSpan.FromMinutes(1)).TotalMilliseconds))
         {
             try
@@ -2086,6 +2116,7 @@ public partial class ErrorResponseBodyRuntimeTests
         }
 
         process.WaitForExit();
+
         lock (sync)
         {
             return (process.ExitCode, output.ToString());

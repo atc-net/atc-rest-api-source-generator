@@ -288,6 +288,7 @@ public static class ResponseHeaderFactoryHelper
 
         var headers = new List<DeclaredResponseHeader>();
         var taken = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var response in responses)
         {
             foreach (var header in response?.Headers ?? new Dictionary<string, IOpenApiHeader>(StringComparer.Ordinal))
@@ -335,6 +336,7 @@ public static class ResponseHeaderFactoryHelper
     {
         var enums = new List<(string TypeName, OpenApiSchema Schema)>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var response in operation?.Responses?.Values ?? Enumerable.Empty<IOpenApiResponse>())
         {
             foreach (var header in response?.Headers ?? new Dictionary<string, IOpenApiHeader>(StringComparer.Ordinal))
@@ -381,6 +383,7 @@ public static class ResponseHeaderFactoryHelper
         sb.AppendLine("using System;");
         sb.AppendLine("using System.CodeDom.Compiler;");
         sb.AppendLine("using System.Collections.Generic;");
+
         foreach (var name in usings ?? [])
         {
             sb.AppendLine($"using {name};");
@@ -421,6 +424,7 @@ public static class ResponseHeaderFactoryHelper
         sb.AppendLine(4, "/// </summary>");
         sb.AppendLine(4, "public IReadOnlyDictionary<string, IEnumerable<string>> Headers { get; }");
         sb.AppendLine();
+
         foreach (var line in ClientProperties(headers, extensibleEnums))
         {
             if (line.Length == 0)
@@ -459,6 +463,7 @@ public static class ResponseHeaderFactoryHelper
         bool extensibleEnums = true)
     {
         var lines = new List<string>();
+
         if (headers is null || headers.Count == 0)
         {
             return lines;
@@ -470,6 +475,7 @@ public static class ResponseHeaderFactoryHelper
             lines.Add("/// <summary>");
             lines.Add($"/// The <c>{header.Name.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;")}</c> response header; null when it is absent or is not a value of this type.");
             lines.Add("/// </summary>");
+
             if (header.Kind == ResponseHeaderValueKind.Model)
             {
                 lines.Add($"public {ClientType(header.Type, isArray: false)} {header.PropertyName}");
@@ -651,6 +657,7 @@ public static class ResponseHeaderFactoryHelper
         };
 
         var arguments = new List<string>();
+
         for (var i = 0; i < fields.Count; i++)
         {
             var field = fields[i];
@@ -719,6 +726,7 @@ public static class ResponseHeaderFactoryHelper
         var required = target.Required ?? new HashSet<string>(StringComparer.Ordinal);
         var names = new PropertyNameRegistry();
         var fields = new List<ResponseHeaderField>();
+
         foreach (var property in properties)
         {
             // Named as the model names it
@@ -804,6 +812,7 @@ public static class ResponseHeaderFactoryHelper
 
         var written = new List<string>();
         var passedOn = new List<string>();
+
         foreach (var header in declared)
         {
             if (IsWrittenByTheFactory(header.Key, taken))
@@ -848,6 +857,7 @@ public static class ResponseHeaderFactoryHelper
         HashSet<string> factoryNames)
     {
         var headers = string.Join(", ", written);
+
         if (content.StartsWith("new(", StringComparison.Ordinal) && content.EndsWith(")", StringComparison.Ordinal))
         {
             var result = content.Substring("new(".Length, content.Length - "new(".Length - 1);

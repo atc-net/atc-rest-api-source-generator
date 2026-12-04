@@ -80,6 +80,7 @@ public static class ApiOptionsExtractor
         contentBuilder.AppendLine($"[GeneratedCode(\"{GeneratorInfo.Name}\", \"{GeneratorInfo.Version}\")]");
         contentBuilder.AppendLine("public class ApiMiddlewareOptions");
         contentBuilder.AppendLine("public Action<IApplicationBuilder>? AfterErrorHandling { get; set; }");
+
         if (useGlobalErrorHandler)
         {
             contentBuilder.AppendLine("public Action<GlobalErrorHandlingOptions>? ConfigureErrorHandling { get; set; }");

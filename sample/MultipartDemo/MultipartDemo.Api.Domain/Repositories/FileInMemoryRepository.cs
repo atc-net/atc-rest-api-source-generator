@@ -48,6 +48,7 @@ public sealed class FileInMemoryRepository
         IEnumerable<(string FileName, string ContentType, byte[] Content)> fileInfos)
     {
         var addedFiles = new List<StoredFile>();
+
         foreach (var (fileName, contentType, content) in fileInfos)
         {
             var file = new StoredFile

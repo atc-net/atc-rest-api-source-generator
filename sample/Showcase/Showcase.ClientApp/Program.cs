@@ -128,6 +128,7 @@ try
     if (accounts is not null)
     {
         Console.WriteLine($"   Found {accounts.Count} accounts:");
+
         foreach (var account in accounts.Take(5))
         {
             Console.WriteLine($"   - {account.Name} (ID: {account.Id}, Tag: {account.Tag})");
@@ -155,6 +156,7 @@ try
 
     // 6. VERIFY DELETE - Try to get deleted account
     Console.WriteLine("6. VERIFY DELETE - Attempting to get deleted account (999)...");
+
     try
     {
         var shouldBeNull = await client
@@ -206,11 +208,13 @@ try
     Console.WriteLine("8. STREAMING - Listing async-enumerable accounts...");
     Console.WriteLine("   Streaming accounts as they arrive:");
     var streamedCount = 0;
+
     await foreach (var account in client
                        .ListAsyncEnumerableAccountsAsync(CancellationToken.None)
                        .ConfigureAwait(false))
     {
         streamedCount++;
+
         if (streamedCount <= 3)
         {
             Console.WriteLine($"   - {account.Name} (ID: {account.Id})");
@@ -254,6 +258,7 @@ try
 
     // 10. GET FILE BY ID (non-existent) - /files/{id}
     Console.WriteLine("10. GET FILE BY ID - Getting non-existent file with ID '999'...");
+
     try
     {
         await filesClient

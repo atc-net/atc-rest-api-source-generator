@@ -119,6 +119,7 @@ public static class OperationNamesExtractor
         builder.AppendLine("{");
 
         var written = AppendConstants(builder, 4, operations, nested: false, webhooksClass: webhooks.Count > 0);
+
         if (webhooks.Count > 0)
         {
             if (written)
@@ -165,6 +166,7 @@ public static class OperationNamesExtractor
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var any = false;
+
         foreach (var (name, label, summary) in operations)
         {
             var constant = ConstantName(name, nested);

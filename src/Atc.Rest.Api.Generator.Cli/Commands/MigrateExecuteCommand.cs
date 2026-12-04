@@ -40,6 +40,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
 
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Solution:[/]      {solutionPath}");
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Specification:[/] {specPath}");
+
         foreach (var note in settings.PathNotes)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]Note:[/]          {note}");
@@ -66,6 +67,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
             if (!report.CanMigrate)
             {
                 AnsiConsole.MarkupLine("[red]✗ Project cannot be migrated. Please fix the blocking issues first.[/]");
+
                 foreach (var issue in report.BlockingIssues)
                 {
                     AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]•[/] {issue}");
@@ -266,6 +268,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
 
         var map = ContractsNamespaceMap.Build(merged.Document, projectName);
         var sources = new List<(string Path, string Content)>();
+
         foreach (var filePath in Directory.EnumerateFiles(solutionRoot, "*.cs", SearchOption.AllDirectories))
         {
             if (IsBuildOutput(solutionRoot, filePath))
@@ -278,6 +281,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
                 ? ContractsNamespaceRewriter.Rewrite(content, map)
                 : (content, Array.Empty<string>());
             sources.Add((Path.GetRelativePath(solutionRoot, filePath), updated));
+
             if (replacements.Count == 0)
             {
                 continue;
@@ -292,6 +296,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
             fileUpdate.Replacements.AddRange(replacements);
             summary.DomainCodeUpdates.Add(fileUpdate);
             summary.DomainCodeTotalReplacements += replacements.Count;
+
             if (!summary.ModifiedFiles.Contains(filePath, StringComparer.Ordinal))
             {
                 summary.ModifiedFiles.Add(filePath);
@@ -891,6 +896,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.CreatedFiles.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Files to Create[/]");
+
             foreach (var file in summary.CreatedFiles)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [green]+[/] {file}");
@@ -902,6 +908,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.DeletedFolders.Count > 0 || summary.DeletedFiles.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Files/Folders to Delete[/]");
+
             foreach (var folder in summary.DeletedFolders)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]-[/] {folder}");
@@ -918,6 +925,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.CallShapeFindings.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Code written for the old generator's shapes ({summary.CallShapeFindings.Count}, best-effort - review each)[/]");
+
             foreach (var finding in summary.CallShapeFindings.Take(100))
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]![/] {finding}");
@@ -934,6 +942,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.ObsoletePackages.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Packages the source generator makes obsolete (remove them when nothing else uses them)[/]");
+
             foreach (var package in summary.ObsoletePackages)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]![/] {package}");
@@ -945,6 +954,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.PreservedFiles.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Hand-written files kept in the generated folders (move them where they belong)[/]");
+
             foreach (var file in summary.PreservedFiles)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]![/] {file}");
@@ -956,6 +966,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.ModifiedFiles.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Files to Modify[/]");
+
             foreach (var file in summary.ModifiedFiles.Distinct(StringComparer.Ordinal))
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]~[/] {file}");
@@ -967,6 +978,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.RenamedProjects.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Projects to Rename[/]");
+
             foreach (var rename in summary.RenamedProjects)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [cyan]↳[/] {rename}");
@@ -978,6 +990,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.UpdatedReferences.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Project References to Update[/]");
+
             foreach (var reference in summary.UpdatedReferences)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [cyan]↳[/] {reference}");
@@ -989,6 +1002,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.UpdatedGlobalUsings.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]GlobalUsings.cs Namespace Updates[/]");
+
             foreach (var update in summary.UpdatedGlobalUsings)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [cyan]↳[/] {update}");
@@ -1008,10 +1022,12 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.DomainCodeUpdates.Count > 0)
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[blue]Domain Code Namespace Updates ({summary.DomainCodeTotalReplacements} replacements)[/]");
+
             foreach (var fileUpdate in summary.DomainCodeUpdates)
             {
                 var relativePath = Path.GetFileName(fileUpdate.FilePath);
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [yellow]~[/] {relativePath} ({fileUpdate.Replacements.Count} replacements)");
+
                 foreach (var replacement in fileUpdate.Replacements)
                 {
                     AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"    [cyan]↳[/] {replacement}");
@@ -1024,6 +1040,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.HostProjectUpdates.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Host Project Updates[/]");
+
             foreach (var update in summary.HostProjectUpdates)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [cyan]↳[/] {update}");
@@ -1035,6 +1052,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (summary.ParameterMigrations.Count > 0)
         {
             AnsiConsole.MarkupLine("[blue]Parameter Name Migrations[/]");
+
             foreach (var migration in summary.ParameterMigrations)
             {
                 AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [cyan]↳[/] {migration}");
@@ -1066,6 +1084,7 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         if (!gitStatus.IsGitRepository)
         {
             AnsiConsole.MarkupLine("[yellow]![/] Not a git repository. Cannot check for uncommitted changes.");
+
             if (!force)
             {
                 return await AnsiConsole.ConfirmAsync("Do you want to proceed anyway?", defaultValue: false);

@@ -69,6 +69,7 @@ public sealed class StringFormatGenerationTests
 
         var model = sources.Single(s => s.HintName.EndsWith(".Models.Thing.g.cs", StringComparison.Ordinal)).Source;
         const string asString = @"global::System\.Text\.Json\.Serialization\.JsonNumberHandling\(global::System\.Text\.Json\.Serialization\.JsonNumberHandling\.AllowReadingFromString \| global::System\.Text\.Json\.Serialization\.JsonNumberHandling\.WriteAsString\)\] ";
+
         foreach (var (type, name) in new[] { ("long", "A"), ("long", "B"), ("int", "C"), ("List<long>", "I"), ("Dictionary<string, int>", "J"), ("long", "K") })
         {
             Assert.True(Regex.IsMatch(model, $@"{asString}{type} {name}\b", RegexOptions.None, TimeSpan.FromSeconds(1)), model);

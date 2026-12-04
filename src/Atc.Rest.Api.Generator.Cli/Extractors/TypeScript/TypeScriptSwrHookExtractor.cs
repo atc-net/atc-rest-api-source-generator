@@ -125,6 +125,7 @@ public static class TypeScriptSwrHookExtractor
         foreach (var info in hookInfos)
         {
             body.AppendLine();
+
             if (info.IsStreaming)
             {
                 AppendStreamHook(body, info, segmentCamel, namingStrategy, convertDates, brandedIds);
@@ -132,6 +133,7 @@ public static class TypeScriptSwrHookExtractor
             else if (info.IsQuery)
             {
                 AppendQueryHook(body, info, segmentCamel, namingStrategy, convertDates, brandedIds);
+
                 if (info.Pagination is not null)
                 {
                     body.AppendLine();
@@ -172,6 +174,7 @@ public static class TypeScriptSwrHookExtractor
         }
 
         var swrImports = new List<string>();
+
         if (hasMutations)
         {
             swrImports.Add("useSWRConfig");
@@ -211,6 +214,7 @@ public static class TypeScriptSwrHookExtractor
         // Only the types the hooks actually name, so noUnusedLocals stays quiet.
         var modelImports = new SortedSet<string>(StringComparer.Ordinal);
         var enumImports = new SortedSet<string>(StringComparer.Ordinal);
+
         foreach (var typeName in importTypes.Where(t => TypeScriptOperationHelper.ReferencesIdentifier(bodyText, t)))
         {
             if (enumNames?.Contains(typeName) == true)
@@ -259,6 +263,7 @@ public static class TypeScriptSwrHookExtractor
 
         var hookParams = new List<string>();
         var keyArgs = new List<string>();
+
         foreach (var param in info.PathParams)
         {
             var name = TypeScriptOperationHelper.ParameterIdentifier(param, namingStrategy);
@@ -306,12 +311,14 @@ public static class TypeScriptSwrHookExtractor
         var guards = info.PathParams
             .Select(p => TypeScriptOperationHelper.ParameterIdentifier(p, namingStrategy) + " != null")
             .ToList();
+
         if (info.HasBody)
         {
             guards.Add("body != null");
         }
 
         var key = segmentCamel + "Keys." + keyName + "(" + string.Join(", ", keyArgs) + ")";
+
         if (guards.Count > 0)
         {
             key = string.Join(" && ", guards) + " ? " + key + " : null";
@@ -369,6 +376,7 @@ public static class TypeScriptSwrHookExtractor
         sb.AppendLine(revalidateInfinite ? "  const { mutate, cache } = useSWRConfig();" : "  const { mutate } = useSWRConfig();");
         sb.Append("  return useSWRMutation<").Append(dataType).Append(", ApiError, ").Append(keyType).Append(", ").Append(variablesType).AppendLine(">(");
         sb.Append("    ").Append(segmentCamel).AppendLine("Keys.all,");
+
         if (argPattern is null)
         {
             sb.AppendLine("    async () => {");
@@ -386,6 +394,7 @@ public static class TypeScriptSwrHookExtractor
         sb.AppendLine("      ...config,");
         sb.AppendLine("      onSuccess: (data, key, currentConfig) => {");
         sb.Append("        void mutate((cacheKey) => Array.isArray(cacheKey) && cacheKey[0] === '").Append(segmentCamel).AppendLine("');");
+
         if (revalidateInfinite)
         {
             // The filter above skips infinite lists (SWR keeps them under $inf$ keys): revalidate the segment's ones by key.
@@ -424,6 +433,7 @@ public static class TypeScriptSwrHookExtractor
 
         var hookParams = new List<string>();
         var keyArgs = new List<string>();
+
         foreach (var param in info.PathParams)
         {
             var name = TypeScriptOperationHelper.ParameterIdentifier(param, namingStrategy);
@@ -471,6 +481,7 @@ public static class TypeScriptSwrHookExtractor
         var guards = info.PathParams
             .Select(p => TypeScriptOperationHelper.ParameterIdentifier(p, namingStrategy) + " == null")
             .ToList();
+
         if (info.HasBody)
         {
             guards.Add("body == null");
@@ -483,6 +494,7 @@ public static class TypeScriptSwrHookExtractor
         sb.AppendLine("  const api = useApiService();");
         sb.Append("  return useSWRInfinite<").Append(dataType).AppendLine(", ApiError>(");
         sb.AppendLine("    (_pageIndex, previousPage) => {");
+
         if (guards.Count > 0)
         {
             sb.Append("      if (").Append(string.Join(" || ", guards)).AppendLine(") {");

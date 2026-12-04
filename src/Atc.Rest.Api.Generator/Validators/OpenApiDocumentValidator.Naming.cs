@@ -147,6 +147,7 @@ public static partial class OpenApiDocumentValidator
 
             // Get the actual schema (handle references)
             var actualSchema = schema;
+
             if (schema is OpenApiSchemaReference { Target: not null } schemaRef)
             {
                 actualSchema = schemaRef.Target;

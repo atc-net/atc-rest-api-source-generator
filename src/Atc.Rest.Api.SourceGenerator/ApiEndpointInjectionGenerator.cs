@@ -152,6 +152,7 @@ public class ApiEndpointInjectionGenerator : IIncrementalGenerator
                 .Where(y => YamlFileHelper.IsPartFile(y.Path, classInfo.ProjectName))
                 .ToList();
             OpenApiDocument? openApiDoc;
+
             if (partFiles.Count > 0)
             {
                 openApiDoc = SpecificationLoader.Merge(context, matchingYaml, partFiles, MarkerFileHelper.MultiPartConfigurationOf(markers), overlays);
@@ -159,6 +160,7 @@ public class ApiEndpointInjectionGenerator : IIncrementalGenerator
             else
             {
                 var content = matchingYaml.Content;
+
                 if (overlays.Count > 0)
                 {
                     var (effective, _) = SpecificationOverlays.Apply(content, overlays);

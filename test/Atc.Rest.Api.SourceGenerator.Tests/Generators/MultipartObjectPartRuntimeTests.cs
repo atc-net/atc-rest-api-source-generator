@@ -220,6 +220,7 @@ public sealed class MultipartObjectPartRuntimeTests
         await using var host = await StartAsync(useRequestDelegateGenerator: false);
         using var form = new MultipartFormDataContent();
         form.Add(new StringContent("parcel"), "label");
+
         if (field != "address")
         {
             AddPart(form, "address", "<Address><street>Main Street 1</street></Address>", "application/xml", asFilePart: false);
@@ -273,6 +274,7 @@ public sealed class MultipartObjectPartRuntimeTests
         bool asFilePart)
     {
         var part = new StringContent(text, Encoding.UTF8, mediaType);
+
         if (asFilePart)
         {
             form.Add(part, name, "blob");

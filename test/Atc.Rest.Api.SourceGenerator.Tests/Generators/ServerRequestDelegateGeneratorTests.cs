@@ -87,6 +87,7 @@ public sealed class ServerRequestDelegateGeneratorTests
         get
         {
             var data = new TheoryData<bool, string, int, string>();
+
             foreach (var useRequestDelegateGenerator in new[] { false, true })
             {
                 data.Add(useRequestDelegateGenerator, "/items?tag=t", 200, "search=<null> sort=name tag=t tags=<null> legacy=<null> limit=<null> site=<null> anything=<null>");
@@ -119,6 +120,7 @@ public sealed class ServerRequestDelegateGeneratorTests
         var (status, _, body) = await host.SendRawAsync(HttpMethod.Get, path, accept: null);
 
         Assert.True(status == expectedStatus, $"{status}: {body}");
+
         if (expectedStatus == 200)
         {
             Assert.Equal(expectedBody, body);

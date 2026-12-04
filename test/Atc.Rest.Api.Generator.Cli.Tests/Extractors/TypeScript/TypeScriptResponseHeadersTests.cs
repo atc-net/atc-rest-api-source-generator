@@ -7,6 +7,7 @@ public class TypeScriptResponseHeadersTests
     public static TheoryData<int> StatusCodes()
     {
         var codes = new TheoryData<int>();
+
         for (var code = 200; code < 600; code++)
         {
             codes.Add(code);
@@ -87,6 +88,7 @@ public class TypeScriptResponseHeadersTests
             responseHeaders: Options);
 
         var lines = declaration.Split('\n');
+
         foreach (var arm in (string[])["unauthorized", "forbidden", "conflict", "unprocessableEntity", "tooManyRequests", "clientError", "serverError"])
         {
             Assert.Single(lines, line => line.Contains($"status: '{arm}';", StringComparison.Ordinal) && line.Contains("; headers: ", StringComparison.Ordinal));

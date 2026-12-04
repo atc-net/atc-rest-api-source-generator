@@ -19,6 +19,7 @@ public static partial class OpenApiDocumentValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         foreach (var path in document.Paths ?? [])
         {
             foreach (var operation in path.Value?.Operations ?? [])
@@ -56,6 +57,7 @@ public static partial class OpenApiDocumentValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         foreach (var path in document.Paths ?? [])
         {
             foreach (var operation in path.Value?.Operations ?? [])
@@ -72,6 +74,7 @@ public static partial class OpenApiDocumentValidator
                 var queryNames = new HashSet<string>(
                     resolved.Where(p => p.In == ParameterLocation.Query && p.Name is not null).Select(p => p.Name!),
                     StringComparer.Ordinal);
+
                 foreach (var queryObject in resolved.Select(p => p.GetQueryObject()).OfType<OpenApiParameterExtensions.QueryObject>().Where(o => !o.DeepObject))
                 {
                     foreach (var property in queryObject.Properties.Where(p => queryNames.Contains(p.WireName)))
@@ -250,6 +253,7 @@ public static partial class OpenApiDocumentValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         foreach (var (pathKey, pathItem, isWebhook) in PathItemsAndWebhooks(document))
         {
             foreach (var operationEntry in pathItem?.Operations ?? new Dictionary<HttpMethod, OpenApiOperation>())
@@ -261,6 +265,7 @@ public static partial class OpenApiDocumentValidator
                 }
 
                 var operationId = operation.OperationId ?? $"{operationEntry.Key.ToString().ToUpperInvariant()} {pathKey}";
+
                 foreach (var (key, status, statusDeclared) in ResponseRangeNormalizer.RangesOf(operation))
                 {
                     var outcome = statusDeclared
@@ -288,6 +293,7 @@ public static partial class OpenApiDocumentValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         foreach (var (pathKey, pathItem, isWebhook) in PathItemsAndWebhooks(document))
         {
             foreach (var operationEntry in pathItem?.Operations ?? new Dictionary<HttpMethod, OpenApiOperation>())
@@ -1043,10 +1049,12 @@ public static partial class OpenApiDocumentValidator
 
             var hasJson = content.Any(e => ResponseBodyClassifier.Classify(e.Key, e.Value.Schema) == ResponseBodyKind.Json);
             var xmlEntries = content.Where(e => ResponseBodyClassifier.Classify(e.Key, e.Value.Schema) == ResponseBodyKind.Xml).Select(e => e.Key).ToList();
+
             if (ErrorResponseShapeResolver.IsErrorStatusCode(status))
             {
                 // An error: an XML body is written as declared only as a declared XML model
                 var shape = ErrorResponseShapeResolver.Resolve(response);
+
                 foreach (var xml in xmlEntries.Where(_ => !hasJson))
                 {
                     if (!(shape.Kind == ErrorResponseKind.XmlObject && string.Equals(shape.MediaType, xml, StringComparison.OrdinalIgnoreCase)))
@@ -1060,6 +1068,7 @@ public static partial class OpenApiDocumentValidator
 
             var xmlOnly = content.XmlOnlyBody;
             var alternative = content.XmlAlternative;
+
             foreach (var xml in xmlEntries)
             {
                 var generated = string.Equals(xmlOnly?.MediaType, xml, StringComparison.OrdinalIgnoreCase) ||
@@ -1077,6 +1086,7 @@ public static partial class OpenApiDocumentValidator
             if (!string.Equals(status, "200", StringComparison.Ordinal) && ResponseBodyClassifier.PrimaryBody(content) is { } primary)
             {
                 var primaryIsFile = primary.Kind == ResponseBodyKind.Binary;
+
                 foreach (var other in content.Keys)
                 {
                     var kind = ResponseBodyClassifier.Classify(other, content[other].Schema);
@@ -1104,6 +1114,7 @@ public static partial class OpenApiDocumentValidator
 
             var xmlOnly = requestContent.XmlOnlyBody;
             var alternative = requestContent.XmlAlternative;
+
             foreach (var xml in requestContent.Where(e => ResponseBodyClassifier.Classify(e.Key, e.Value.Schema) == ResponseBodyKind.Xml).Select(e => e.Key))
             {
                 var body = string.Equals(xmlOnly?.MediaType, xml, StringComparison.OrdinalIgnoreCase)
@@ -1249,12 +1260,14 @@ public static partial class OpenApiDocumentValidator
     private static List<string> SplitPascalCaseWords(string input)
     {
         var words = new List<string>();
+
         if (string.IsNullOrEmpty(input))
         {
             return words;
         }
 
         var start = 0;
+
         for (var i = 1; i < input.Length; i++)
         {
             if (char.IsUpper(input[i]))
@@ -1279,6 +1292,7 @@ public static partial class OpenApiDocumentValidator
     {
         var diagnostics = new List<DiagnosticMessage>();
         var byName = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var path in document.Paths ?? [])
         {
             foreach (var operation in path.Value?.Operations ?? [])
@@ -1315,6 +1329,7 @@ public static partial class OpenApiDocumentValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         foreach (var path in document.Paths ?? [])
         {
             foreach (var parameter in path.Value?.Parameters ?? [])
@@ -1325,6 +1340,7 @@ public static partial class OpenApiDocumentValidator
             foreach (var operation in path.Value?.Operations ?? [])
             {
                 var name = operation.Value?.OperationId ?? $"{operation.Key.Method.ToUpperInvariant()} {path.Key}";
+
                 foreach (var parameter in operation.Value?.Parameters ?? [])
                 {
                     Check(parameter, $"operation '{name}'", name, SpecSuppressions.Operation(operation.Key.Method, path.Key));
@@ -1444,6 +1460,7 @@ public static partial class OpenApiDocumentValidator
         // Path-level parameters apply to every operation beneath the path, so an oversized array
         // declared there is a problem for this operation too.
         var parameters = new List<IOpenApiParameter>();
+
         if (pathItem.Parameters is not null)
         {
             parameters.AddRange(pathItem.Parameters);
@@ -1468,6 +1485,7 @@ public static partial class OpenApiDocumentValidator
             var itemLength = EstimateSerializedItemLength(schema.Items);
 
             string reason;
+
             if (maxItems is null or <= 0)
             {
                 reason = "it declares no 'maxItems', so the serialized length is unbounded";

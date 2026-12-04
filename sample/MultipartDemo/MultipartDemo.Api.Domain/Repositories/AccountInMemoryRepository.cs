@@ -43,6 +43,7 @@ public sealed class AccountInMemoryRepository
         await Task.Delay(1).ConfigureAwait(false);
 
         var query = accounts.AsEnumerable();
+
         if (limit.HasValue)
         {
             query = query.Take(limit.Value);

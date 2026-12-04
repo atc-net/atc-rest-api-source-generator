@@ -35,6 +35,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
         // (assembly, file, line) -> covered, and for a branch line its branches (covered, total)
         var lines = new Dictionary<(string Assembly, string File, int Line), bool>();
         var branches = new Dictionary<(string Assembly, string File, int Line), (int Covered, int Total)>();
+
         foreach (var file in files)
         {
             var document = System.Xml.Linq.XDocument.Load(file);
@@ -51,6 +52,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
                     var fileName = ((string?)testClass.Attribute("filename") ?? "?").Replace('\\', '/');
                     var at = fileName.IndexOf("/src/", StringComparison.OrdinalIgnoreCase);
                     fileName = at >= 0 ? fileName[(at + 5)..] : fileName;
+
                     foreach (var line in testClass.Element("lines")?.Elements("line") ?? [])
                     {
                         var key = (assembly, fileName, (int?)line.Attribute("number") ?? 0);
@@ -77,6 +79,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
             => total == 0 ? 100 : System.Math.Round(100.0 * covered / total, 1);
 
         var assemblies = new JsonArray();
+
         foreach (var (assembly, what) in CoveredAssemblies)
         {
             var own = lines.Where(l => string.Equals(l.Key.Assembly, assembly, StringComparison.Ordinal)).ToList();
@@ -87,6 +90,7 @@ public sealed partial class ErrorResponseBodyRuntimeTests
 
             var ownBranches = branches.Where(b => string.Equals(b.Key.Assembly, assembly, StringComparison.Ordinal)).ToList();
             var perFile = new JsonArray();
+
             foreach (var file in own.GroupBy(l => l.Key.File, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
                 var fileBranches = ownBranches.Where(b => string.Equals(b.Key.File, file.Key, StringComparison.Ordinal)).ToList();

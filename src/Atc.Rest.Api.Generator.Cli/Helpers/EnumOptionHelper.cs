@@ -19,6 +19,7 @@ public static class EnumOptionHelper
         where TEnum : struct, Enum
     {
         result = default;
+
         if (string.IsNullOrWhiteSpace(value))
         {
             return false;

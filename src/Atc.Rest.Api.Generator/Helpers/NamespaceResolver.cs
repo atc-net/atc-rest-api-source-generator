@@ -60,6 +60,7 @@ public static class NamespaceResolver
     public static string ToValidNamespace(string? name)
     {
         var segments = new List<string>();
+
         foreach (var segment in (name ?? string.Empty).Split('.'))
         {
             var valid = ToValidSegment(segment);
@@ -118,6 +119,7 @@ public static class NamespaceResolver
 
         var sb = new StringBuilder(segment.Length + 1);
         var startOfWord = true;
+
         foreach (var c in segment)
         {
             if (!char.IsLetterOrDigit(c) && c != '_')

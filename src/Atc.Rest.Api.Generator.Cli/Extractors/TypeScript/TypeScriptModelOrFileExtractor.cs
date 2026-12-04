@@ -27,6 +27,7 @@ public static class TypeScriptModelOrFileExtractor
         bool hasModelOrFile)
     {
         ArgumentNullException.ThrowIfNull(sb);
+
         if (!hasModelOrFile)
         {
             return;
@@ -55,6 +56,7 @@ public static class TypeScriptModelOrFileExtractor
         bool hasModelOrFile)
     {
         ArgumentNullException.ThrowIfNull(sb);
+
         if (!hasModelOrFile)
         {
             return;

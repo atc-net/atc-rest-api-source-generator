@@ -434,6 +434,7 @@ public sealed class OptionalPropertyRuntimeTests
         var receipt = assembly.GetTypes().Single(t => t.Name == "Receipt");
         var order = assembly.GetTypes().Single(t => t.Name == "Order");
         var nullability = new NullabilityInfoContext();
+
         foreach (var (type, name) in new[] { (receipt, "serialNumber"), (receipt, "id"), (order, "secret") })
         {
             var parameter = type.GetConstructors().Single().GetParameters().Single(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));

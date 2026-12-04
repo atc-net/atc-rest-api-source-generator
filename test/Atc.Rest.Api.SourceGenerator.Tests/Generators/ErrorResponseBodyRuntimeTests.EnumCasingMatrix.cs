@@ -74,6 +74,7 @@ public partial class ErrorResponseBodyRuntimeTests
     public async Task EndToEnd_EveryEnumValueBindsInAnyCasing(string hostKey)
     {
         var matrix = await CollectEnumCasingMatrixAsync(hostKey);
+
         if (Environment.GetEnvironmentVariable("ENUMCASING_E2E_DIR") is { Length: > 0 } dumpDirectory)
         {
             await File.WriteAllTextAsync(Path.Combine(dumpDirectory, hostKey + ".json"), matrix.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), TestContext.Current.CancellationToken);
@@ -81,6 +82,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         var known = KnownEnumCasingFailures.GetValueOrDefault(hostKey) ?? new Dictionary<string, string>(StringComparer.Ordinal);
         var failures = new Dictionary<string, string>(StringComparer.Ordinal);
+
         foreach (var item in matrix["cases"]!.AsArray())
         {
             foreach (var cell in item!["clients"]!.AsObject())
@@ -142,6 +144,7 @@ public partial class ErrorResponseBodyRuntimeTests
             if (list.Count > 0)
             {
                 sb.AppendLine("      parameters:");
+
                 foreach (var p in list)
                 {
                     sb.AppendLine(CultureInfo.InvariantCulture, $"        - {p}");
@@ -170,6 +173,7 @@ public partial class ErrorResponseBodyRuntimeTests
 
         sb.AppendLine("components:");
         sb.AppendLine("  schemas:");
+
         foreach (var s in shapes)
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"    {s.Schema}:");
@@ -180,6 +184,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine("    Echo:");
         sb.AppendLine("      type: object");
         sb.AppendLine("      properties:");
+
         foreach (var s in shapes)
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"        {s.Key}: {{ $ref: '#/components/schemas/{s.Schema}' }}");
@@ -219,6 +224,7 @@ public partial class ErrorResponseBodyRuntimeTests
         Handler("ByQueryObject", "p.Filter ?? new Echo()");
         Handler("ByHeader", Echo(s => $"p.{s.Schema}"));
         Handler("ByCookie", Echo(s => $"p.{s.Schema}"));
+
         foreach (var body in (string[])["ByJson", "ByForm", "ByMultipart", "ByXml"])
         {
             Handler(body, "p.Request");
@@ -232,6 +238,7 @@ public partial class ErrorResponseBodyRuntimeTests
         sb.AppendLine();
         sb.AppendLine("    public static void Register(IServiceCollection services)");
         sb.AppendLine("    {");
+
         foreach (var operation in (string[])["ByPath", "ByQuery", "ByQueryList", "ByQueryObject", "ByHeader", "ByCookie", "ByJson", "ByForm", "ByMultipart", "ByXml"])
         {
             sb.AppendLine(CultureInfo.InvariantCulture, $"        services.AddScoped<I{operation}Handler, {operation}HandlerImpl>();");
@@ -293,6 +300,7 @@ public partial class ErrorResponseBodyRuntimeTests
         using var client = new HttpClient { BaseAddress = host.BaseAddress };
         var extensible = hostKey == "enumCasingExtensible";
         var cases = new JsonArray();
+
         foreach (var shape in EnumCasingShapes)
         {
             foreach (var sent in shape.Targets.SelectMany(EnumCasingVariants).Distinct(StringComparer.Ordinal))
@@ -302,6 +310,7 @@ public partial class ErrorResponseBodyRuntimeTests
                 // An extensible enum keeps a value no listed value is in one casing, as it was sent
                 var expected = listed ?? (extensible ? sent : null);
                 var cells = new JsonObject();
+
                 foreach (var location in EnumCasingLocations)
                 {
                     using var request = EnumCasingRequest(shape.Key, shape.Schema, location.Id, sent);
@@ -342,6 +351,7 @@ public partial class ErrorResponseBodyRuntimeTests
         string sent)
     {
         var encoded = Uri.EscapeDataString(sent);
+
         switch (location)
         {
             case "path":
@@ -394,6 +404,7 @@ public partial class ErrorResponseBodyRuntimeTests
         string body)
     {
         string? echoed = null;
+
         if (status == 200)
         {
             try

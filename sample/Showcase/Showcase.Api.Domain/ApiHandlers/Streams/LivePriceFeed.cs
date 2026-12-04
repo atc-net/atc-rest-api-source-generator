@@ -75,6 +75,7 @@ public sealed class LivePriceFeed : IDisposable
         lock (gate)
         {
             replay.Enqueue(tick);
+
             if (replay.Count > ReplayCapacity)
             {
                 replay.Dequeue();

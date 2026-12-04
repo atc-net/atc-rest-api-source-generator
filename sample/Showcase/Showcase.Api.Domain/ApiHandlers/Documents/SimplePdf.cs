@@ -12,6 +12,7 @@ internal static class SimplePdf
     {
         var text = new StringBuilder();
         text.Append("BT /F1 18 Tf 72 760 Td (").Append(Escape(title)).Append(") Tj ET\n");
+
         for (var i = 0; i < lines.Count; i++)
         {
             text.Append("BT /F1 11 Tf 72 ")
@@ -34,6 +35,7 @@ internal static class SimplePdf
         using var pdf = new MemoryStream();
         Write(pdf, "%PDF-1.4\n");
         var offsets = new List<long>();
+
         for (var i = 0; i < objects.Length; i++)
         {
             offsets.Add(pdf.Position);
@@ -44,6 +46,7 @@ internal static class SimplePdf
         var table = new StringBuilder();
         table.Append("xref\n0 ").Append((objects.Length + 1).ToString(CultureInfo.InvariantCulture)).Append('\n');
         table.Append("0000000000 65535 f \n");
+
         foreach (var offset in offsets)
         {
             table.Append(offset.ToString("D10", CultureInfo.InvariantCulture)).Append(" 00000 n \n");

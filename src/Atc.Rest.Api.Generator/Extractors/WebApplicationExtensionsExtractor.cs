@@ -49,6 +49,7 @@ public static class WebApplicationExtensionsExtractor
         contentBuilder.AppendLine("public static class UnifiedWebApplicationExtensions");
         contentBuilder.AppendLine("public static WebApplication UseApi(this WebApplication app, Action<ApiMiddlewareOptions>? configure = null)");
         contentBuilder.AppendLine("var options = new ApiMiddlewareOptions();");
+
         if (useGlobalErrorHandler)
         {
             contentBuilder.AppendLine("app.UseGlobalErrorHandler(options.ConfigureErrorHandling);");
@@ -126,6 +127,7 @@ public static class WebApplicationExtensionsExtractor
             ? "Authentication and authorization - the specification requires a signed-in caller"
             : null;
         middleware.AddRange((features.LimiterNeedsUser ? new[] { authentication, rateLimiter } : new[] { rateLimiter, authentication }).OfType<string>());
+
         if (features.HasOutputCaching)
         {
             middleware.Add("Output cache - after authentication, so an authenticated caller's answer is not cached");

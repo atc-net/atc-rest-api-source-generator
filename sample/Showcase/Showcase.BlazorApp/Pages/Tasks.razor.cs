@@ -23,6 +23,7 @@ public partial class Tasks
     private async Task LoadTasksAsync()
     {
         isLoading = true;
+
         try
         {
             tasks = await Gateway
@@ -50,6 +51,7 @@ public partial class Tasks
         }
 
         isLoading = true;
+
         try
         {
             var task = new Showcase.Generated.Tasks.Models.Task(0, newTaskName, newTaskTag ?? string.Empty);
@@ -91,6 +93,7 @@ public partial class Tasks
         }
 
         isLoading = true;
+
         try
         {
             var updated = await Gateway.UpdateTaskByIdAsync(
@@ -138,6 +141,7 @@ public partial class Tasks
         }
 
         isLoading = true;
+
         try
         {
             await Gateway

@@ -101,6 +101,7 @@ public static class ExtensibleEnumContentGenerator
     {
         var used = new HashSet<string>(parameters.Values.Select(v => v.Name), StringComparer.Ordinal);
         var members = new List<(string Name, string Literal)>();
+
         foreach (var value in parameters.Values)
         {
             var memberName = value.Name;
@@ -135,9 +136,11 @@ public static class ExtensibleEnumContentGenerator
         sb.AppendLine("    /// </summary>");
         sb.AppendLine("    public static class Names");
         sb.AppendLine("    {");
+
         for (var i = 0; i < members.Count; i++)
         {
             sb.AppendLine($"        public const string {members[i].Name} = {members[i].Literal};");
+
             if (i < members.Count - 1)
             {
                 sb.AppendLine();
@@ -164,6 +167,7 @@ public static class ExtensibleEnumContentGenerator
         sb.AppendLine("    /// </summary>");
         sb.AppendLine($"    public static IReadOnlyList<{name}> KnownValues {{ get; }} = new[]");
         sb.AppendLine("    {");
+
         foreach (var member in members)
         {
             sb.AppendLine($"        {member.Name},");

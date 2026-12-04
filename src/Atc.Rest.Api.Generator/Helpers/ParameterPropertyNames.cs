@@ -37,6 +37,7 @@ public sealed class ParameterPropertyNames
         IList<IOpenApiParameter>? pathParameters)
     {
         var effective = new List<(string Name, ParameterLocation In, string? ReferenceId)>();
+
         foreach (var parameterOrReference in (pathParameters ?? []).Concat(operation?.Parameters ?? []))
         {
             var resolved = parameterOrReference.Resolve();
@@ -52,6 +53,7 @@ public sealed class ParameterPropertyNames
 
         var taken = new HashSet<string>(StringComparer.Ordinal);
         var result = new Dictionary<(string Name, ParameterLocation In), string>();
+
         foreach (var group in effective
                      .GroupBy(p => Local(p.Name, p.In, p.ReferenceId), StringComparer.Ordinal)
                      .OrderBy(g => g.Key, StringComparer.Ordinal))

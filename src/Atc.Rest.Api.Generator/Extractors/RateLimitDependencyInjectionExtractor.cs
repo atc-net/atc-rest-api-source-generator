@@ -66,6 +66,7 @@ public static class RateLimitDependencyInjectionExtractor
 
         // System.Linq for the repeat-call guard (services.Any(...))
         var alwaysIncludeNamespaces = new List<string> { NamespaceConstants.SystemCodeDomCompiler, NamespaceConstants.SystemLinq };
+
         if (emitRetryAfter)
         {
             alwaysIncludeNamespaces.Add(NamespaceConstants.SystemGlobalization);

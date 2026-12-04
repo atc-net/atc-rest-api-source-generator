@@ -42,6 +42,7 @@ internal static class NativeAotToolchain
             RedirectStandardOutput = true,
             UseShellExecute = false,
         };
+
         foreach (var argument in arguments)
         {
             startInfo.ArgumentList.Add(argument);

@@ -20,6 +20,7 @@ public static class QueryObjectHelper
         OpenApiDocument openApiDoc)
     {
         var result = new Dictionary<string, Dictionary<string, OpenApiParameterExtensions.QueryObject>>(StringComparer.Ordinal);
+
         foreach (var path in openApiDoc?.Paths ?? [])
         {
             if (path.Value?.Operations is null)
@@ -35,6 +36,7 @@ public static class QueryObjectHelper
                 }
 
                 var objects = new Dictionary<string, OpenApiParameterExtensions.QueryObject>(StringComparer.Ordinal);
+
                 foreach (var parameter in (path.Value.Parameters ?? []).Concat(operation.Value.Parameters ?? []))
                 {
                     if (parameter.Resolve().Parameter?.GetQueryObject() is { } queryObject)
@@ -63,6 +65,7 @@ public static class QueryObjectHelper
         OpenApiDocument openApiDoc)
     {
         var result = new Dictionary<string, OpenApiParameterExtensions.QueryObject>(StringComparer.Ordinal);
+
         foreach (var queryObject in ByParametersRecord(openApiDoc).Values.SelectMany(objects => objects.Values))
         {
             result[OpenApiSchemaExtensions.SanitizeSchemaName(queryObject.SchemaName)] = queryObject;

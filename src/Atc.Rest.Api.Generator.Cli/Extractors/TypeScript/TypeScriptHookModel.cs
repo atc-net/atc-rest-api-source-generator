@@ -67,6 +67,7 @@ internal static class TypeScriptHookModel
         // Hook signature: pathParams..., body (a streamed search's criteria, or the records streamed in), query?,
         // headers?, options?: { enabled?: boolean }
         var hookParams = new List<string>();
+
         foreach (var param in info.PathParams)
         {
             var paramName = TypeScriptOperationHelper.ParameterIdentifier(param, namingStrategy);
@@ -78,6 +79,7 @@ internal static class TypeScriptHookModel
         // of the stream (a remount, enabled again, another path parameter) - a source is never sent twice. A JSON body
         // restarts the stream when its value changes
         var isRecordsBody = info.HasBody && info.BodyType.StartsWith("AsyncIterable<", StringComparison.Ordinal);
+
         if (info.HasBody)
         {
             hookParams.Add(isRecordsBody ? "body: () => " + info.BodyType : "body: " + info.BodyType);
@@ -100,6 +102,7 @@ internal static class TypeScriptHookModel
         // Client call args mirror the streaming client method:
         //   pathParams..., query, headers, controller.signal
         var clientCallParts = new List<string>();
+
         foreach (var p in info.PathParams)
         {
             clientCallParts.Add(TypeScriptOperationHelper.ParameterIdentifier(p, namingStrategy));
@@ -128,6 +131,7 @@ internal static class TypeScriptHookModel
         // stable dependency value (avoid re-running the effect on every parent re-render).
         // The api instance too: a new client (a new base URL, a new token) restarts the stream
         var depParts = new List<string> { "enabled", "api" };
+
         foreach (var p in info.PathParams)
         {
             depParts.Add(TypeScriptOperationHelper.ParameterIdentifier(p, namingStrategy));
@@ -149,6 +153,7 @@ internal static class TypeScriptHookModel
         sb.AppendLine("  const [status, setStatus] = useState<'idle' | 'streaming' | 'success' | 'error'>('idle');");
         sb.AppendLine("  const [error, setError] = useState<Error | null>(null);");
         sb.AppendLine("  const controllerRef = useRef<AbortController | null>(null);");
+
         if (isRecordsBody)
         {
             // The latest function that makes the records: a new function on every render does not restart the stream
@@ -174,6 +179,7 @@ internal static class TypeScriptHookModel
         if (needsKeyDep)
         {
             var keyParts = new List<string>();
+
             if (hasJsonBody)
             {
                 keyParts.Add("body");
@@ -367,6 +373,7 @@ internal static class TypeScriptHookModel
     {
         var used = new HashSet<string>(StringComparer.Ordinal) { "all" };
         var result = new List<HookInfo>(hookInfos.Count);
+
         foreach (var info in hookInfos)
         {
             if (info.IsStreaming || !info.IsQuery)
@@ -380,6 +387,7 @@ internal static class TypeScriptHookModel
             {
                 keyName = info.MethodName;
                 var suffix = 1;
+
                 while (IsTaken(keyName, info))
                 {
                     suffix++;
@@ -388,6 +396,7 @@ internal static class TypeScriptHookModel
             }
 
             used.Add(keyName);
+
             if (info.Pagination is not null)
             {
                 used.Add(keyName + "Infinite");
@@ -514,6 +523,7 @@ internal static class TypeScriptHookModel
         var hasFileUploadArg = false;
         var fileUploadParam = string.Empty;
         var fileUploadArgName = string.Empty;
+
         if (isFileUpload && bodySchema is not null)
         {
             (hasFileUploadArg, fileUploadParam, fileUploadArgName) = GetFileUploadInfo(bodySchema, bodyContentType, namingStrategy);
@@ -617,6 +627,7 @@ internal static class TypeScriptHookModel
         {
             var formParts = new List<string>();
             var required = new HashSet<string>(StringComparer.Ordinal);
+
             if (bodySchema is OpenApiSchema actualSchema && actualSchema.Required is not null)
             {
                 foreach (var r in actualSchema.Required)
@@ -775,6 +786,7 @@ internal static class TypeScriptHookModel
         }
 
         var token = tokenExpression + " ?? undefined";
+
         if (!pagination.IsHeader)
         {
             var key = TypeScriptOperationHelper.PropertyKey((pagination.Parameter.Name ?? string.Empty).ApplyNamingStrategy(namingStrategy));
@@ -892,6 +904,7 @@ internal static class TypeScriptHookModel
             // File upload with path params — merge path params into mutation arg
             var pathParamParts = new List<string>();
             var pathParamNames = new List<string>();
+
             foreach (var param in info.PathParams)
             {
                 var paramName = TypeScriptOperationHelper.ParameterIdentifier(param, namingStrategy);

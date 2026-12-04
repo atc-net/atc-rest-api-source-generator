@@ -75,6 +75,7 @@ public static class TypeScriptXmlHelperExtractor
             .ToList();
 
         var mapping = new StringBuilder();
+
         foreach (var key in models)
         {
             AppendModel(mapping, key, (OpenApiSchema)openApiDoc.Components!.Schemas![key], openApiDoc, models, namingStrategy, convertDates);
@@ -135,6 +136,7 @@ public static class TypeScriptXmlHelperExtractor
         sb.Append("/** Reads a {@link ").Append(typeName).AppendLine("} from its XML element (names match by local name). */");
         sb.Append("export function ").Append(read).Append("(element: Element): ").Append(typeName).AppendLine(" {");
         sb.Append("  return compact<").Append(typeName).AppendLine(">({");
+
         foreach (var (wireName, propertySchema) in properties)
         {
             sb.Append("    ").Append(ObjectKey(PropertyKey(wireName, namingStrategy))).Append(": ")
@@ -153,6 +155,7 @@ public static class TypeScriptXmlHelperExtractor
           .Append("', prefix = '").Append(Js(rootPrefix ?? string.Empty)).AppendLine("'): string {");
         sb.AppendLine("  const v = value as unknown as Record<string, unknown>;");
         sb.AppendLine("  return xmlElement(name, namespace, prefix, [");
+
         foreach (var (wireName, propertySchema) in properties.Where(p => IsAttribute(p.Schema.Xml)))
         {
             sb.Append("    xmlAttribute('").Append(Js(XmlName(propertySchema.Xml) ?? wireName)).Append("', ")
@@ -160,6 +163,7 @@ public static class TypeScriptXmlHelperExtractor
         }
 
         sb.AppendLine("  ].join(''), [");
+
         foreach (var (wireName, propertySchema) in properties.Where(p => !IsAttribute(p.Schema.Xml)))
         {
             sb.Append("    ").Append(WriteExpression(wireName, propertySchema, $"v['{Js(PropertyKey(wireName, namingStrategy))}']", models, convertDates)).AppendLine(",");

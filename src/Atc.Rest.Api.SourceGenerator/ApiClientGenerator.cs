@@ -97,6 +97,7 @@ public class ApiClientGenerator : IIncrementalGenerator
 
         // Everything from here runs under the catch: a failure before the base file is known is reported on the marker
         var filePath = marker.Path;
+
         try
         {
             GeneratorFaultInjection.ThrowIfRequested(RuleIdentifiers.ClientGenerationError);
@@ -293,6 +294,7 @@ public class ApiClientGenerator : IIncrementalGenerator
             DeprecationDetector.HasDeprecatedMembers(openApiDoc),
             $"global::{NamespaceBuilder.BuildBase(projectName)}.{EnumWireConverterExtractor.ClassName}",
             readEnumMemberNames: config.ReadEnumMemberNames);
+
         if (config.ReadEnumMemberNames)
         {
             DiagnosticHelpers.ReportReadEnumMemberNamesOn(context, ".atc-rest-api-client");
@@ -304,6 +306,7 @@ public class ApiClientGenerator : IIncrementalGenerator
         var customErrorTypeName = isTypedClient
             ? config.CustomErrorResponseModel?.Name
             : EmitEndpointPerOperationSupport(generatedContext, openApiDoc, projectName, config);
+
         if (isTypedClient)
         {
             EmitTypedClientSupport(generatedContext, openApiDoc, projectName, packages, modelNames);
@@ -452,6 +455,7 @@ public class ApiClientGenerator : IIncrementalGenerator
         if (HasTypedClientBufferedFileDownload(openApiDoc))
         {
             GenerateDownloadedFile(generatedContext, projectName, includeEndpointResponse: false);
+
             if (HasModelOrFileResponse(openApiDoc))
             {
                 GenerateContentOrFile(generatedContext, projectName);
@@ -517,6 +521,7 @@ public class ApiClientGenerator : IIncrementalGenerator
                 string.Equals(k.ToPascalCaseForDotNet(), customName, StringComparison.Ordinal)) == true;
             var customNamespace = collides ? $"{projectName}.Generated.CustomErrors" : $"{projectName}.Generated";
             GenerateCustomErrorResponse(generatedContext, config.CustomErrorResponseModel, customNamespace, projectName);
+
             if (collides)
             {
                 return $"global::{customNamespace}.{customName}";
@@ -1090,6 +1095,7 @@ public class ApiClientGenerator : IIncrementalGenerator
         bool extensibleEnums)
     {
         var usings = new List<string>();
+
         if (hasSharedModels)
         {
             usings.Add(NamespaceBuilder.ForModels(projectName));
@@ -1101,6 +1107,7 @@ public class ApiClientGenerator : IIncrementalGenerator
         }
 
         var componentTypeNames = TypeConflictRegistry.ComponentTypeNamesOf(openApiDoc);
+
         foreach (var path in openApiDoc.Paths ?? new OpenApiPaths())
         {
             if (path.Key.ShouldSkipForPathSegment(pathSegment) || path.Value?.Operations is null)
@@ -1295,6 +1302,7 @@ public class ApiClientGenerator : IIncrementalGenerator
         sb.AppendLine("{");
         sb.AppendLine(4, "public JsonSerializerOptions SerializerOptions { get; } = new JsonSerializerOptions");
         sb.AppendLine(4, "{");
+
         foreach (var member in HttpClientExtractor.DefaultJsonSerializerOptionsInitializers(openApiDoc, projectName))
         {
             sb.AppendLine(8, member);
@@ -1583,6 +1591,7 @@ public class ApiClientGenerator : IIncrementalGenerator
         sb.AppendLine(4, "{");
         sb.AppendLine(8, "// Ensure Atc.Rest.Client core services are registered (IHttpMessageFactory, IContractSerializer)");
         sb.AppendLine(8, "services.AddAtcRestClientCore();");
+
         if (hasEnums)
         {
             // Every generated enum as the specification writes it, ahead of Atc.Rest.Client's own enum converter (which
@@ -1882,6 +1891,7 @@ public class ApiClientGenerator : IIncrementalGenerator
         }
 
         var codeDocGenerator = new CodeDocumentationTagsGenerator();
+
         foreach (var paramRecord in parameterRecords)
         {
             // One record per file (a file-scoped namespace per file)

@@ -70,6 +70,7 @@ public sealed class SchemaUsageReachability
 
         var requests = new HashSet<string>(StringComparer.Ordinal);
         var responses = new HashSet<string>(StringComparer.Ordinal);
+
         foreach (var pathItem in openApiDoc.Paths?.Values ?? Enumerable.Empty<IOpenApiPathItem>())
         {
             AddPathItem(pathItem, requests, responses);
@@ -140,6 +141,7 @@ public sealed class SchemaUsageReachability
     {
         var inRequests = false;
         var inResponses = false;
+
         foreach (var name in SelfAndBases(schemaName))
         {
             inRequests |= requestSchemas.Contains(name);
@@ -159,6 +161,7 @@ public sealed class SchemaUsageReachability
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var pending = new Queue<string>();
         pending.Enqueue(schemaName);
+
         while (pending.Count > 0)
         {
             var name = pending.Dequeue();
@@ -242,6 +245,7 @@ public sealed class SchemaUsageReachability
             foreach (var response in operation.Responses?.Values ?? Enumerable.Empty<IOpenApiResponse>())
             {
                 AddContent(response?.Content, responses);
+
                 foreach (var header in response?.Headers?.Values ?? Enumerable.Empty<IOpenApiHeader>())
                 {
                     Walk(header?.Schema, responses);

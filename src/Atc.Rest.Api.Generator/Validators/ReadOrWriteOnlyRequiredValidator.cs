@@ -16,15 +16,18 @@ internal static class ReadOrWriteOnlyRequiredValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         if (document.Components?.Schemas is not { Count: > 0 } schemas)
         {
             return diagnostics;
         }
 
         var usage = SchemaUsageReachability.Compute(document);
+
         foreach (var entry in schemas)
         {
             var schemaName = entry.Key;
+
             if (entry.Value is not OpenApiSchema schema)
             {
                 continue;
@@ -69,6 +72,7 @@ internal static class ReadOrWriteOnlyRequiredValidator
         var isReadOnly = property.ReadOnly || property.Dereferenced?.ReadOnly == true;
         var isWriteOnly = property.WriteOnly || property.Dereferenced?.WriteOnly == true;
         var name = $"'{schemaName}.{propertyName}'";
+
         if (isReadOnly && isWriteOnly)
         {
             return $"{name} is listed in 'required' but is both readOnly and writeOnly, so it is generated optional (nullable, = null). Mark it readOnly or writeOnly, not both.";

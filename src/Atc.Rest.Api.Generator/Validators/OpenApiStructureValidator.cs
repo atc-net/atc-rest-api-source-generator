@@ -19,6 +19,7 @@ public static class OpenApiStructureValidator
         string sourceFilePath)
     {
         var diagnostics = new List<DiagnosticMessage>();
+
         if (document is null)
         {
             return diagnostics;
@@ -36,6 +37,7 @@ public static class OpenApiStructureValidator
         foreach (var path in document.Paths ?? [])
         {
             var pointer = $"#/paths/{path.Key}";
+
             if (path.Value is null)
             {
                 Missing(pointer);
@@ -43,9 +45,11 @@ public static class OpenApiStructureValidator
             }
 
             Parameters(path.Value.Parameters, pointer + "/parameters", Missing, visited);
+
             foreach (var operation in path.Value.Operations ?? [])
             {
                 var operationPointer = $"{pointer}/{operation.Key.Method.ToLowerInvariant()}";
+
                 if (operation.Value is null)
                 {
                     Missing(operationPointer);
@@ -53,6 +57,7 @@ public static class OpenApiStructureValidator
                 }
 
                 Parameters(operation.Value.Parameters, operationPointer + "/parameters", Missing, visited);
+
                 if (operation.Value.RequestBody is { } requestBody)
                 {
                     Content(requestBody.Content, operationPointer + "/requestBody/content", Missing, visited);
@@ -143,6 +148,7 @@ public static class OpenApiStructureValidator
         }
 
         Content(response.Content, pointer + "/content", missing, visited);
+
         foreach (var header in response.Headers ?? new Dictionary<string, IOpenApiHeader>(StringComparer.Ordinal))
         {
             if (header.Value is null)
