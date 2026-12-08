@@ -269,8 +269,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
         }
 
         // Override generation mode if specified
-        if (!string.IsNullOrWhiteSpace(settings.GenerationMode) &&
-            EnumOptionHelper.TryParse<GenerationModeType>(settings.GenerationMode, out var mode))
+        if (settings.GenerationMode.TryParseEnumByName<GenerationModeType>(out var mode))
         {
             config.GenerationMode = mode;
         }
@@ -282,8 +281,7 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
         }
 
         // Override client granularity if specified
-        if (!string.IsNullOrWhiteSpace(settings.ClientGranularity) &&
-            EnumOptionHelper.TryParse<ClientGranularityType>(settings.ClientGranularity, out var granularity))
+        if (settings.ClientGranularity.TryParseEnumByName<ClientGranularityType>(out var granularity))
         {
             config.ClientGranularity = granularity;
         }

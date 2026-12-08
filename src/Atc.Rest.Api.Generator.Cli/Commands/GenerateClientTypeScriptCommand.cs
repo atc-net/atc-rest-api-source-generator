@@ -279,32 +279,27 @@ public sealed class GenerateClientTypeScriptCommand : Command<GenerateClientType
             config.IncludeDeprecated = true;
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.EnumStyle) &&
-            EnumOptionHelper.TryParse<TypeScriptEnumStyle>(settings.EnumStyle, out var enumStyle))
+        if (settings.EnumStyle.TryParseEnumByName<TypeScriptEnumStyle>(out var enumStyle))
         {
             config.EnumStyle = enumStyle;
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.HooksStyle) &&
-            EnumOptionHelper.TryParse<TypeScriptHooksStyle>(settings.HooksStyle, out var hooksStyle))
+        if (settings.HooksStyle.TryParseEnumByName<TypeScriptHooksStyle>(out var hooksStyle))
         {
             config.HooksStyle = hooksStyle;
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.HooksMode) &&
-            EnumOptionHelper.TryParse<TypeScriptHooksMode>(settings.HooksMode, out var hooksMode))
+        if (settings.HooksMode.TryParseEnumByName<TypeScriptHooksMode>(out var hooksMode))
         {
             config.HooksMode = hooksMode;
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.ClientType) &&
-            EnumOptionHelper.TryParse<TypeScriptHttpClient>(settings.ClientType, out var httpClient))
+        if (settings.ClientType.TryParseEnumByName<TypeScriptHttpClient>(out var httpClient))
         {
             config.HttpClient = httpClient;
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.NamingStrategy) &&
-            EnumOptionHelper.TryParse<TypeScriptNamingStrategy>(settings.NamingStrategy, out var namingStrategy))
+        if (settings.NamingStrategy.TryParseEnumByName<TypeScriptNamingStrategy>(out var namingStrategy))
         {
             config.NamingStrategy = namingStrategy;
         }
