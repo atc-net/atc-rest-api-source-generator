@@ -4,7 +4,8 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// <c>status != DeviceStatus.Online</c> compiles unchanged on an extensible enum, and a value the specification adds
 /// later is "not Online" there - often for good. <c>ATC_API_CLT004</c> (off by default, an <c>.editorconfig</c> line
 /// turns it on) points at each comparison with one listed value, so the code decides what an unknown value means; one
-/// in a condition that also reads <c>IsKnown</c> has decided, and is not reported.
+/// in a condition that also reads <c>IsKnown</c>, or of a value <c>KnownOr</c> gives - always a listed one - has
+/// decided, and is not reported.
 /// </summary>
 public class ExtensibleEnumComparisonAnalyzerTests
 {
@@ -58,9 +59,11 @@ public class ExtensibleEnumComparisonAnalyzerTests
                     DeviceStatus.Offline == status,
                     maybe == DeviceStatus.Online,
 
-                    // Not reported: decided with IsKnown, two values, two listed values, a C# enum
+                    // Not reported: decided with IsKnown or KnownOr, two values, two listed values, a C# enum
                     status.IsKnown && status != DeviceStatus.Online,
                     !status.IsKnown || status == DeviceStatus.Offline,
+                    status.KnownOr(DeviceStatus.Offline) != DeviceStatus.Online,
+                    DeviceStatus.Online == maybe.KnownOr(DeviceStatus.Offline),
                     status == other,
                     DeviceStatus.Online == DeviceStatus.Offline,
                     colour != Colour.Red,

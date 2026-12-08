@@ -75,14 +75,14 @@ public sealed class ExtensibleEnumUsageAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.Syntax.GetLocation(), method.Name, type.Name, Advice(method.Name, type.Name)));
     }
 
-    // What to write instead. A parse leads with the IsKnown check: the struct's own TryParse accepts every value (an
-    // unlisted one too), so the one-word swap Enum.TryParse -> T.TryParse would drop a fallback for an unknown value
+    // What to write instead. A parse leads with the fallback: the struct's own TryParse accepts every value (an unlisted
+    // one too), so the one-word swap Enum.TryParse -> T.TryParse would drop a fallback for an unknown value
     private static string Advice(
         string methodName,
         string typeName)
         => methodName switch
         {
-            "TryParse" or "Parse" => $"Keep a fallback for a value the specification does not list with IsKnown: new {typeName}(text) is {{ IsKnown: true }} value ? value : <fallback>. '{typeName}.TryParse' accepts every value, an unlisted one too",
+            "TryParse" or "Parse" => $"Keep a fallback for a value the specification does not list: new {typeName}(text).KnownOr(<fallback>). '{typeName}.TryParse' accepts every value, an unlisted one too",
             "IsDefined" => $"Use new {typeName}(text).IsKnown",
             "GetValues" or "GetValuesAsUnderlyingType" or "GetNames" or "GetName" => $"Use {typeName}.KnownValues (the listed values) or {typeName}.Names",
             _ => $"Use the struct's own members: {typeName}.KnownValues, {typeName}.Names, IsKnown or new {typeName}(...)",
