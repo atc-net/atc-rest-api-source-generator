@@ -37,7 +37,7 @@ public sealed class ListNotificationsHandler : IListNotificationsHandler
 
         foreach (var name in topicNames)
         {
-            if (Enum.TryParse<NotificationType>(name, ignoreCase: true, out var topic))
+            if (name.TryParseEnumByName<NotificationType>(out var topic))
             {
                 topics.Add(topic);
             }

@@ -21,13 +21,10 @@ public sealed class ListUsersHandler : IListUsersHandler
         // Parse role if provided
         UserRoleType? role = null;
 
-        if (parameters.Role is not null)
+        if (parameters.Role is { } apiRole &&
+            apiRole.TryMapTo(out UserRoleType parsedRole))
         {
-            var roleString = parameters.Role.ToString();
-            if (Enum.TryParse<UserRoleType>(roleString, ignoreCase: true, out var parsedRole))
-            {
-                role = parsedRole;
-            }
+            role = parsedRole;
         }
 
         var users = await repository.GetAll(
@@ -55,7 +52,7 @@ public sealed class ListUsersHandler : IListUsersHandler
             Age: user.Age,
             Bio: user.Bio,
             AvatarUrl: string.IsNullOrEmpty(user.AvatarUrl) ? null : new Uri(user.AvatarUrl),
-            Role: Enum.TryParse<UserRole>(user.Role.ToString(), out var apiRole) ? apiRole : UserRole.Guest,
+            Role: user.Role.MapTo(UserRole.Guest),
             Address: new Address(
                 Street: user.Address.Street,
                 City: user.Address.City,

@@ -52,7 +52,7 @@ public sealed class QueryUsersHandler : IQueryUsersHandler
             Age: user.Age,
             Bio: user.Bio,
             AvatarUrl: string.IsNullOrEmpty(user.AvatarUrl) ? null : new Uri(user.AvatarUrl),
-            Role: Enum.TryParse<UserRole>(user.Role.ToString(), out var apiRole) ? apiRole : UserRole.Guest,
+            Role: user.Role.MapTo(UserRole.Guest),
             Address: new Address(
                 Street: user.Address.Street,
                 City: user.Address.City,
