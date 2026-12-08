@@ -327,8 +327,7 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
             config.NoCodingRules = true;
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.ProjectStructure) &&
-            EnumOptionHelper.TryParse<ProjectStructureType>(settings.ProjectStructure, out var projectStructure))
+        if (settings.ProjectStructure.TryParseEnumByName<ProjectStructureType>(out var projectStructure))
         {
             config.ProjectStructure = projectStructure;
         }
@@ -366,14 +365,12 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
         }
 
         // Apply host UI overrides
-        if (!string.IsNullOrWhiteSpace(settings.HostUi) &&
-            EnumOptionHelper.TryParse<HostUiType>(settings.HostUi, out var hostUi))
+        if (settings.HostUi.TryParseEnumByName<HostUiType>(out var hostUi))
         {
             config.HostUi = hostUi;
         }
 
-        if (!string.IsNullOrWhiteSpace(settings.HostUiMode) &&
-            EnumOptionHelper.TryParse<HostUiModeType>(settings.HostUiMode, out var hostUiMode))
+        if (settings.HostUiMode.TryParseEnumByName<HostUiModeType>(out var hostUiMode))
         {
             config.HostUiMode = hostUiMode;
         }
@@ -425,15 +422,13 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
         }
 
         // Override sub-folder strategy if specified
-        if (!string.IsNullOrWhiteSpace(settings.SubFolderStrategy) &&
-            EnumOptionHelper.TryParse<SubFolderStrategyType>(settings.SubFolderStrategy, out var subFolderStrategy))
+        if (settings.SubFolderStrategy.TryParseEnumByName<SubFolderStrategyType>(out var subFolderStrategy))
         {
             config.SubFolderStrategy = subFolderStrategy;
         }
 
         // Override versioning strategy if specified
-        if (!string.IsNullOrWhiteSpace(settings.VersioningStrategy) &&
-            EnumOptionHelper.TryParse<VersioningStrategyType>(settings.VersioningStrategy, out var versioningStrategy))
+        if (settings.VersioningStrategy.TryParseEnumByName<VersioningStrategyType>(out var versioningStrategy))
         {
             config.VersioningStrategy = versioningStrategy;
         }

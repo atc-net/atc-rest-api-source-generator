@@ -85,14 +85,14 @@ public sealed class GenerateClientCommandSettings : BaseGenerateCommandSettings
 
         // Validate generation mode if provided
         if (!string.IsNullOrWhiteSpace(GenerationMode) &&
-            !EnumOptionHelper.TryParse<GenerationModeType>(GenerationMode, out _))
+            !GenerationMode.TryParseEnumByName<GenerationModeType>(out _))
         {
             return ValidationResult.Error($"Invalid generation mode: '{GenerationMode}'. Valid values: {EnumOptionHelper.ValidValues<GenerationModeType>()}.");
         }
 
         // Validate client granularity if provided; an unknown value used to fall back to PerArea without a word
         if (!string.IsNullOrWhiteSpace(ClientGranularity) &&
-            !EnumOptionHelper.TryParse<ClientGranularityType>(ClientGranularity, out _))
+            !ClientGranularity.TryParseEnumByName<ClientGranularityType>(out _))
         {
             return ValidationResult.Error($"Invalid client granularity: '{ClientGranularity}'. Valid values: {EnumOptionHelper.ValidValues<ClientGranularityType>()}.");
         }

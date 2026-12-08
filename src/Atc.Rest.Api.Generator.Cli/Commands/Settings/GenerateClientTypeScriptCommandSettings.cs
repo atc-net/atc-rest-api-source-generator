@@ -246,42 +246,42 @@ public sealed class GenerateClientTypeScriptCommandSettings : CommandSettings
 
         // Validate enum style if provided
         if (!string.IsNullOrWhiteSpace(EnumStyle) &&
-            !EnumOptionHelper.TryParse<TypeScriptEnumStyle>(EnumStyle, out _))
+            !EnumStyle.TryParseEnumByName<TypeScriptEnumStyle>(out _))
         {
             return ValidationResult.Error($"Invalid enum style: '{EnumStyle}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptEnumStyle>()}.");
         }
 
         // Validate hooks style if provided
         if (!string.IsNullOrWhiteSpace(HooksStyle) &&
-            !EnumOptionHelper.TryParse<TypeScriptHooksStyle>(HooksStyle, out _))
+            !HooksStyle.TryParseEnumByName<TypeScriptHooksStyle>(out _))
         {
             return ValidationResult.Error($"Invalid hooks style: '{HooksStyle}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHooksStyle>()}.");
         }
 
         // Validate hooks mode if provided
         if (!string.IsNullOrWhiteSpace(HooksMode) &&
-            !EnumOptionHelper.TryParse<TypeScriptHooksMode>(HooksMode, out _))
+            !HooksMode.TryParseEnumByName<TypeScriptHooksMode>(out _))
         {
             return ValidationResult.Error($"Invalid hooks mode: '{HooksMode}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHooksMode>()}.");
         }
 
         // The hooks mode chooses between React Query's hooks: with SWR or without hooks it would be ignored
         if (!string.IsNullOrWhiteSpace(HooksMode) &&
-            !(EnumOptionHelper.TryParse<TypeScriptHooksStyle>(HooksStyle, out var hooks) && hooks == TypeScriptHooksStyle.ReactQuery))
+            !(HooksStyle.TryParseEnumByName<TypeScriptHooksStyle>(out var hooks) && hooks == TypeScriptHooksStyle.ReactQuery))
         {
             return ValidationResult.Error($"--hooks-mode applies to --hooks ReactQuery only (--hooks is '{HooksStyle ?? TypeScriptHooksStyle.None.ToString()}').");
         }
 
         // Validate client type if provided
         if (!string.IsNullOrWhiteSpace(ClientType) &&
-            !EnumOptionHelper.TryParse<TypeScriptHttpClient>(ClientType, out _))
+            !ClientType.TryParseEnumByName<TypeScriptHttpClient>(out _))
         {
             return ValidationResult.Error($"Invalid client type: '{ClientType}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHttpClient>()}.");
         }
 
         // Validate naming strategy if provided
         if (!string.IsNullOrWhiteSpace(NamingStrategy) &&
-            !EnumOptionHelper.TryParse<TypeScriptNamingStrategy>(NamingStrategy, out _))
+            !NamingStrategy.TryParseEnumByName<TypeScriptNamingStrategy>(out _))
         {
             return ValidationResult.Error($"Invalid naming strategy: '{NamingStrategy}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptNamingStrategy>()}.");
         }

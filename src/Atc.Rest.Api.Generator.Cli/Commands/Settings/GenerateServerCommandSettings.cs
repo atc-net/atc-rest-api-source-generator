@@ -154,14 +154,14 @@ public sealed class GenerateServerCommandSettings : BaseGenerateCommandSettings
 
         // Validate sub-folder strategy if provided
         if (!string.IsNullOrWhiteSpace(SubFolderStrategy) &&
-            !EnumOptionHelper.TryParse<SubFolderStrategyType>(SubFolderStrategy, out _))
+            !SubFolderStrategy.TryParseEnumByName<SubFolderStrategyType>(out _))
         {
             return ValidationResult.Error($"Invalid sub-folder strategy: '{SubFolderStrategy}'. Valid values: {EnumOptionHelper.ValidValues<SubFolderStrategyType>()}.");
         }
 
         // Validate versioning strategy if provided
         if (!string.IsNullOrWhiteSpace(VersioningStrategy) &&
-            !EnumOptionHelper.TryParse<VersioningStrategyType>(VersioningStrategy, out _))
+            !VersioningStrategy.TryParseEnumByName<VersioningStrategyType>(out _))
         {
             return ValidationResult.Error($"Invalid versioning strategy: '{VersioningStrategy}'. Valid values: {string.Join(", ", Enum.GetNames<VersioningStrategyType>())}.");
         }
@@ -185,7 +185,7 @@ public sealed class GenerateServerCommandSettings : BaseGenerateCommandSettings
 
         // Validate project structure if provided
         if (!string.IsNullOrWhiteSpace(ProjectStructure) &&
-            !EnumOptionHelper.TryParse<ProjectStructureType>(ProjectStructure, out _))
+            !ProjectStructure.TryParseEnumByName<ProjectStructureType>(out _))
         {
             return ValidationResult.Error($"Invalid project structure: '{ProjectStructure}'. Valid values: {EnumOptionHelper.ValidValues<ProjectStructureType>()}.");
         }
@@ -208,14 +208,14 @@ public sealed class GenerateServerCommandSettings : BaseGenerateCommandSettings
 
         // Validate host UI type if provided
         if (!string.IsNullOrWhiteSpace(HostUi) &&
-            !EnumOptionHelper.TryParse<HostUiType>(HostUi, out _))
+            !HostUi.TryParseEnumByName<HostUiType>(out _))
         {
             return ValidationResult.Error($"Invalid host UI type: '{HostUi}'. Valid values: {EnumOptionHelper.ValidValues<HostUiType>()}.");
         }
 
         // Validate host UI mode if provided
         if (!string.IsNullOrWhiteSpace(HostUiMode) &&
-            !EnumOptionHelper.TryParse<HostUiModeType>(HostUiMode, out _))
+            !HostUiMode.TryParseEnumByName<HostUiModeType>(out _))
         {
             return ValidationResult.Error($"Invalid host UI mode: '{HostUiMode}'. Valid values: {EnumOptionHelper.ValidValues<HostUiModeType>()}.");
         }

@@ -43,6 +43,10 @@ public sealed class GenerateClientTypeScriptCommandSettingsTests : IDisposable
     [InlineData(null, null, null, "-1", null, "Invalid client type: '-1'")]
     [InlineData(null, null, null, null, "0", "Invalid naming strategy: '0'")]
 
+    // One value per option: a comma list names no member
+    [InlineData("Union,Enum", null, null, null, null, "Invalid enum style: 'Union,Enum'")]
+    [InlineData(null, null, null, "Fetch, Axios", null, "Invalid client type: 'Fetch, Axios'")]
+
     // The hooks mode chooses between React Query's hooks: with SWR, no hooks or no --hooks it would be ignored
     [InlineData(null, "Swr", "Suspense", null, null, "--hooks-mode applies to --hooks ReactQuery only")]
     [InlineData(null, "None", "Both", null, null, "--hooks-mode applies to --hooks ReactQuery only")]
@@ -107,6 +111,7 @@ public sealed class GenerateClientTypeScriptCommandSettingsTests : IDisposable
     [InlineData("Union", "ReactQuery", "Suspense", "Fetch", "CamelCase")]
     [InlineData("enum", "swr", null, "axios", "pascalcase")]
     [InlineData("union", "reactquery", "both", "fetch", "original")]
+    [InlineData(" Union ", " ReactQuery ", " Both ", " Fetch ", " Original ")]
     [InlineData(null, null, null, null, null)]
     public void Validate_AcceptsKnownValues(
         string? enumStyle,
