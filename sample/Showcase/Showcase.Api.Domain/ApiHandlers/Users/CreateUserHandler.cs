@@ -47,9 +47,7 @@ public sealed class CreateUserHandler : ICreateUserHandler
             Longitude: request.Address.Longitude);
 
         // Map API role to domain role
-        var role = Enum.TryParse<UserRoleType>(request.Role.ToString(), ignoreCase: true, out var parsedRole)
-            ? parsedRole
-            : UserRoleType.Guest;
+        var role = request.Role.MapTo(UserRoleType.Guest);
 
         var user = await repository.Create(
             firstName: request.FirstName,
@@ -79,7 +77,7 @@ public sealed class CreateUserHandler : ICreateUserHandler
             Age: user.Age,
             Bio: user.Bio,
             AvatarUrl: string.IsNullOrEmpty(user.AvatarUrl) ? null : new Uri(user.AvatarUrl),
-            Role: Enum.TryParse<UserRole>(user.Role.ToString(), out var apiRole) ? apiRole : UserRole.Guest,
+            Role: user.Role.MapTo(UserRole.Guest),
             Address: new Address(
                 Street: user.Address.Street,
                 City: user.Address.City,
