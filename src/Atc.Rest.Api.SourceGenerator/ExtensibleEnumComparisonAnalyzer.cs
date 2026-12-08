@@ -5,7 +5,7 @@ namespace Atc.Rest.Api.SourceGenerator;
 /// <c>team.Kind != TeamKind.Professional</c> compiles unchanged from a C# enum, and a value the specification adds
 /// later is "not Professional" there for good - often the opposite of what the code means. The note asks for the
 /// decision the compiler cannot show: what an unknown value means. A comparison in a condition that also reads the
-/// value's <c>IsKnown</c> is decided, and not reported.
+/// value's <c>IsKnown</c>, or of a value <c>KnownOr</c> gives (always a listed one), is decided, and not reported.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
@@ -13,7 +13,7 @@ public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Rule = new(
         RuleIdentifiers.ExtensibleEnumComparedWithOneValue,
         "An extensible enum compared with one listed value",
-        "'{0}' compares '{1}' with one listed value: a value the specification does not list yet is {2} here. Decide what an unknown value means - check IsKnown first, or switch on the value with a default.",
+        "'{0}' compares '{1}' with one listed value: a value the specification does not list yet is {2} here. Decide what an unknown value means - check IsKnown first, give a fallback with KnownOr, or switch on the value with a default.",
         RuleIdentifiers.Category,
         DiagnosticSeverity.Info,
         isEnabledByDefault: false,
@@ -45,8 +45,10 @@ public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
         }
 
         // One side is a value of an extensible enum, the other one of its listed values (a static member of the type)
-        var type = ComparedType(Unwrap(comparison.LeftOperand), Unwrap(comparison.RightOperand));
-        if (type is null || IsDecided(comparison, type))
+        var left = Unwrap(comparison.LeftOperand);
+        var right = Unwrap(comparison.RightOperand);
+        var type = ComparedType(left, right);
+        if (type is null || IsKnownOr(left, type) || IsKnownOr(right, type) || IsDecided(comparison, type))
         {
             return;
         }
@@ -104,6 +106,17 @@ public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
         => operand is IConversionOperation { IsImplicit: true } conversion
             ? Unwrap(conversion.Operand)
             : operand;
+
+    // status.KnownOr(fallback), on the struct or on a nullable one (the generated extension): always a listed value, so
+    // what an unknown value means is decided by the fallback
+    private static bool IsKnownOr(
+        IOperation operand,
+        ITypeSymbol type)
+        => operand is IInvocationOperation { TargetMethod: { Name: "KnownOr" } method } &&
+           SymbolEqualityComparer.Default.Equals(method.ReturnType, type) &&
+           (SymbolEqualityComparer.Default.Equals(method.ContainingType, type) ||
+            (method.IsExtensionMethod && method.ContainingType.Name == type.Name + "Extensions" &&
+             SymbolEqualityComparer.Default.Equals(method.ContainingType.ContainingNamespace, type.ContainingNamespace)));
 
     // In a condition of && and || that reads IsKnown of the type, what an unknown value means is decided
     private static bool IsDecided(
