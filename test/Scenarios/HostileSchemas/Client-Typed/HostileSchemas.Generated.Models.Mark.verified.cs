@@ -80,6 +80,15 @@ public readonly record struct Mark : IParsable<Mark>
     public bool IsKnown => Value is Names.Empty or Names.A or Names.Value2nd or Names.WithSpace or Names.KebabCase;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new Mark(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public Mark KnownOr(Mark fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(Mark)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -204,11 +213,17 @@ public sealed class MarkJsonConverter : JsonConverter<Mark>
 }
 
 /// <summary>
-/// The value of a <see cref="Mark"/> that may be absent, as the specification writes it.
+/// A <see cref="Mark"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class MarkExtensions
 {
     public static string? ToWireValue(this Mark? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static Mark KnownOr(this Mark? value, Mark fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

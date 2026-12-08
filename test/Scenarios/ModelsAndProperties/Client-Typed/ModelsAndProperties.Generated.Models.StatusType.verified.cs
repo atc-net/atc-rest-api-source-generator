@@ -85,6 +85,15 @@ public readonly record struct StatusType : IParsable<StatusType>
     public bool IsKnown => Value is Names.Draft or Names.Pending or Names.Active or Names.Inactive or Names.Archived or Names.Deleted;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new StatusType(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public StatusType KnownOr(StatusType fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(StatusType)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -214,11 +223,17 @@ public sealed class StatusTypeJsonConverter : JsonConverter<StatusType>
 }
 
 /// <summary>
-/// The value of a <see cref="StatusType"/> that may be absent, as the specification writes it.
+/// A <see cref="StatusType"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class StatusTypeExtensions
 {
     public static string? ToWireValue(this StatusType? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static StatusType KnownOr(this StatusType? value, StatusType fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

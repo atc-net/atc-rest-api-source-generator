@@ -80,6 +80,15 @@ public readonly record struct Priority : IParsable<Priority>
     public bool IsKnown => Value is Names.Default or Names.Low or Names.Medium or Names.High or Names.Critical;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new Priority(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public Priority KnownOr(Priority fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(Priority)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -204,11 +213,17 @@ public sealed class PriorityJsonConverter : JsonConverter<Priority>
 }
 
 /// <summary>
-/// The value of a <see cref="Priority"/> that may be absent, as the specification writes it.
+/// A <see cref="Priority"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class PriorityExtensions
 {
     public static string? ToWireValue(this Priority? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static Priority KnownOr(this Priority? value, Priority fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

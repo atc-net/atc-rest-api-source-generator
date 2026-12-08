@@ -70,6 +70,15 @@ public readonly record struct BooleanLike : IParsable<BooleanLike>
     public bool IsKnown => Value is Names.True or Names.False or Names.Unknown;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new BooleanLike(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public BooleanLike KnownOr(BooleanLike fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(BooleanLike)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -184,11 +193,17 @@ public sealed class BooleanLikeJsonConverter : JsonConverter<BooleanLike>
 }
 
 /// <summary>
-/// The value of a <see cref="BooleanLike"/> that may be absent, as the specification writes it.
+/// A <see cref="BooleanLike"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class BooleanLikeExtensions
 {
     public static string? ToWireValue(this BooleanLike? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static BooleanLike KnownOr(this BooleanLike? value, BooleanLike fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

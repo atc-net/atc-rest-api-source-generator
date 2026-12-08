@@ -72,6 +72,15 @@ public readonly record struct GetItemLogsParametersLogLevel : IParsable<GetItemL
     public bool IsKnown => Value is Names.Debug or Names.Info or Names.Warn or Names.Error;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new GetItemLogsParametersLogLevel(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public GetItemLogsParametersLogLevel KnownOr(GetItemLogsParametersLogLevel fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(GetItemLogsParametersLogLevel)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -191,11 +200,17 @@ public sealed class GetItemLogsParametersLogLevelJsonConverter : JsonConverter<G
 }
 
 /// <summary>
-/// The value of a <see cref="GetItemLogsParametersLogLevel"/> that may be absent, as the specification writes it.
+/// A <see cref="GetItemLogsParametersLogLevel"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class GetItemLogsParametersLogLevelExtensions
 {
     public static string? ToWireValue(this GetItemLogsParametersLogLevel? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static GetItemLogsParametersLogLevel KnownOr(this GetItemLogsParametersLogLevel? value, GetItemLogsParametersLogLevel fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

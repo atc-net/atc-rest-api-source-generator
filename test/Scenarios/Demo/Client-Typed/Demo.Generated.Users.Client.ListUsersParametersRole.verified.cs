@@ -72,6 +72,15 @@ public readonly record struct ListUsersParametersRole : IParsable<ListUsersParam
     public bool IsKnown => Value is Names.Admin or Names.Manager or Names.Employee or Names.Guest;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new ListUsersParametersRole(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public ListUsersParametersRole KnownOr(ListUsersParametersRole fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(ListUsersParametersRole)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -191,11 +200,17 @@ public sealed class ListUsersParametersRoleJsonConverter : JsonConverter<ListUse
 }
 
 /// <summary>
-/// The value of a <see cref="ListUsersParametersRole"/> that may be absent, as the specification writes it.
+/// A <see cref="ListUsersParametersRole"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class ListUsersParametersRoleExtensions
 {
     public static string? ToWireValue(this ListUsersParametersRole? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static ListUsersParametersRole KnownOr(this ListUsersParametersRole? value, ListUsersParametersRole fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }
