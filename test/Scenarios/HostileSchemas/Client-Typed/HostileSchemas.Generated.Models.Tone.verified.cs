@@ -65,6 +65,15 @@ public readonly record struct Tone : IParsable<Tone>
     public bool IsKnown => Value is Names.Warm or Names.Cold;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new Tone(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public Tone KnownOr(Tone fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(Tone)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -174,11 +183,17 @@ public sealed class ToneJsonConverter : JsonConverter<Tone>
 }
 
 /// <summary>
-/// The value of a <see cref="Tone"/> that may be absent, as the specification writes it.
+/// A <see cref="Tone"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class ToneExtensions
 {
     public static string? ToWireValue(this Tone? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static Tone KnownOr(this Tone? value, Tone fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

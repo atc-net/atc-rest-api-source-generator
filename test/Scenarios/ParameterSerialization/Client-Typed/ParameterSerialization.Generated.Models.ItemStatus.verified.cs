@@ -62,6 +62,15 @@ public readonly record struct ItemStatus : IParsable<ItemStatus>
     public bool IsKnown => Value is Names.InStock or Names.SoldOut;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new ItemStatus(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public ItemStatus KnownOr(ItemStatus fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(ItemStatus)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -171,11 +180,17 @@ public sealed class ItemStatusJsonConverter : JsonConverter<ItemStatus>
 }
 
 /// <summary>
-/// The value of a <see cref="ItemStatus"/> that may be absent, as the specification writes it.
+/// A <see cref="ItemStatus"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class ItemStatusExtensions
 {
     public static string? ToWireValue(this ItemStatus? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static ItemStatus KnownOr(this ItemStatus? value, ItemStatus fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

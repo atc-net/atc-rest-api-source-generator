@@ -62,6 +62,15 @@ public readonly record struct SystemInfoStatus : IParsable<SystemInfoStatus>
     public bool IsKnown => Value is Names.On or Names.Off;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new SystemInfoStatus(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public SystemInfoStatus KnownOr(SystemInfoStatus fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(SystemInfoStatus)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -171,11 +180,17 @@ public sealed class SystemInfoStatusJsonConverter : JsonConverter<SystemInfoStat
 }
 
 /// <summary>
-/// The value of a <see cref="SystemInfoStatus"/> that may be absent, as the specification writes it.
+/// A <see cref="SystemInfoStatus"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class SystemInfoStatusExtensions
 {
     public static string? ToWireValue(this SystemInfoStatus? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static SystemInfoStatus KnownOr(this SystemInfoStatus? value, SystemInfoStatus fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

@@ -75,6 +75,15 @@ public readonly record struct NoteKind : IParsable<NoteKind>
     public bool IsKnown => Value is Names.Plain or Names.Its or Names.SayHi or Names.BackSlash;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new NoteKind(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public NoteKind KnownOr(NoteKind fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(NoteKind)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -194,11 +203,17 @@ public sealed class NoteKindJsonConverter : JsonConverter<NoteKind>
 }
 
 /// <summary>
-/// The value of a <see cref="NoteKind"/> that may be absent, as the specification writes it.
+/// A <see cref="NoteKind"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class NoteKindExtensions
 {
     public static string? ToWireValue(this NoteKind? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static NoteKind KnownOr(this NoteKind? value, NoteKind fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

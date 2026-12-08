@@ -70,6 +70,15 @@ public readonly record struct EnumTypesInlineEnum : IParsable<EnumTypesInlineEnu
     public bool IsKnown => Value is Names.Option1 or Names.Option2 or Names.Option3;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new EnumTypesInlineEnum(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public EnumTypesInlineEnum KnownOr(EnumTypesInlineEnum fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(EnumTypesInlineEnum)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -184,11 +193,17 @@ public sealed class EnumTypesInlineEnumJsonConverter : JsonConverter<EnumTypesIn
 }
 
 /// <summary>
-/// The value of a <see cref="EnumTypesInlineEnum"/> that may be absent, as the specification writes it.
+/// A <see cref="EnumTypesInlineEnum"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class EnumTypesInlineEnumExtensions
 {
     public static string? ToWireValue(this EnumTypesInlineEnum? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static EnumTypesInlineEnum KnownOr(this EnumTypesInlineEnum? value, EnumTypesInlineEnum fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

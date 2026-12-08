@@ -116,7 +116,7 @@ public sealed class ExtensibleEnumWireTests
               enum: [1, 2, 3]
             Awkward:
               type: string
-              enum: [Value, Names, IsKnown, KnownValues, Parse, TryParse, ToString, ToWireValue, Equals, GetHashCode, Awkward]
+              enum: [Value, Names, IsKnown, KnownValues, KnownOr, Parse, TryParse, ToString, ToWireValue, Equals, GetHashCode, Awkward]
             AwkwardHolder:
               type: object
               properties:
@@ -322,13 +322,7 @@ public sealed class ExtensibleEnumWireTests
             }
             """;
         var sources = Sources(client);
-        var usings = string.Join(
-            Environment.NewLine,
-            sources
-                .Select(s => Regex.Match(s.Source, @"^namespace (?<ns>[\w.]+);", RegexOptions.Multiline | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1)).Groups["ns"].Value)
-                .Where(ns => ns.Length > 0)
-                .Distinct(StringComparer.Ordinal)
-                .Select(ns => $"global using {ns};"));
+        var usings = ConsumerUsings(sources);
         sources.Add(("Consumer.cs", usings + Environment.NewLine + consumer));
         var assembly = CompilationVerificationHarness.EmitAndLoad(sources);
 
@@ -364,6 +358,41 @@ public sealed class ExtensibleEnumWireTests
         Assert.Equal("in-maintenance", nullableExtension.Invoke(null, [inMaintenance]));
     }
 
+    /// <summary>
+    /// <c>KnownOr</c> keeps a value the specification lists and gives the fallback for any other - a value read from
+    /// text or from another system, <see langword="default"/>, and an optional value that is absent - so the fallback a
+    /// C# enum's parse had takes one call: <c>new DeviceStatus(text).KnownOr(DeviceStatus.Offline)</c>.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Clients))]
+    public void KnownOr_KeepsAListedValue_AndGivesTheFallbackForAnyOther(
+        string client)
+    {
+        const string consumer = """
+            namespace Consumer;
+
+            public static class Fallbacks
+            {
+                public static DeviceStatus FromText(string text) => new DeviceStatus(text).KnownOr(DeviceStatus.Offline);
+
+                public static DeviceStatus Default() => default(DeviceStatus).KnownOr(DeviceStatus.Offline);
+
+                public static DeviceStatus Optional(DeviceStatus? status) => status.KnownOr(DeviceStatus.Offline);
+            }
+            """;
+        var sources = Sources(client);
+        sources.Add(("Consumer.cs", ConsumerUsings(sources) + Environment.NewLine + consumer));
+        var assembly = CompilationVerificationHarness.EmitAndLoad(sources);
+        var fallbacks = assembly.GetType("Consumer.Fallbacks", throwOnError: true)!;
+        var online = Static(TypeOf(assembly, "DeviceStatus"), "Online");
+
+        Assert.Equal("in-maintenance", Value(fallbacks.GetMethod("FromText")!.Invoke(null, ["IN-MAINTENANCE"])!));
+        Assert.Equal("offline", Value(fallbacks.GetMethod("FromText")!.Invoke(null, ["rebooting"])!));
+        Assert.Equal("offline", Value(fallbacks.GetMethod("Default")!.Invoke(null, null)!));
+        Assert.Equal("online", Value(fallbacks.GetMethod("Optional")!.Invoke(null, [online])!));
+        Assert.Equal("offline", Value(fallbacks.GetMethod("Optional")!.Invoke(null, [null])!));
+    }
+
     [Theory]
     [MemberData(nameof(Clients))]
     public void Default_HasNoValue_IsNotKnown_AndIsWrittenAsNull(string client)
@@ -386,7 +415,7 @@ public sealed class ExtensibleEnumWireTests
 
         var known = ((System.Collections.IEnumerable)awkward.GetProperty("KnownValues")!.GetValue(null)!).Cast<object>().Select(Value).ToList();
 
-        Assert.Equal(["Value", "Names", "IsKnown", "KnownValues", "Parse", "TryParse", "ToString", "ToWireValue", "Equals", "GetHashCode", "Awkward"], known);
+        Assert.Equal(["Value", "Names", "IsKnown", "KnownValues", "KnownOr", "Parse", "TryParse", "ToString", "ToWireValue", "Equals", "GetHashCode", "Awkward"], known);
         Assert.True(IsKnown(JsonSerializer.Deserialize("\"Value\"", awkward, Web)!));
     }
 
@@ -434,6 +463,17 @@ public sealed class ExtensibleEnumWireTests
             client == "TypedClient" ? """{ "generationMode": "TypedClient" }""" : ErrorResponseBodyRuntimeTests.ClientOperationMarker("ProblemDetails"),
             includeMinimalApi: false,
             Yaml);
+
+    // A global using for each namespace of the generated code, so consumer code names its types as an app does
+    private static string ConsumerUsings(
+        List<(string HintName, string Source)> sources)
+        => string.Join(
+            Environment.NewLine,
+            sources
+                .Select(s => Regex.Match(s.Source, @"^namespace (?<ns>[\w.]+);", RegexOptions.Multiline | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1)).Groups["ns"].Value)
+                .Where(ns => ns.Length > 0)
+                .Distinct(StringComparer.Ordinal)
+                .Select(ns => $"global using {ns};"));
 
     private static Type TypeOf(
         Assembly assembly,

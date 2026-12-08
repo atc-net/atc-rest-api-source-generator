@@ -65,6 +65,15 @@ public readonly record struct ProfileStatus : IParsable<ProfileStatus>
     public bool IsKnown => Value is Names.Active or Names.Inactive;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new ProfileStatus(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public ProfileStatus KnownOr(ProfileStatus fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(ProfileStatus)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -174,11 +183,17 @@ public sealed class ProfileStatusJsonConverter : JsonConverter<ProfileStatus>
 }
 
 /// <summary>
-/// The value of a <see cref="ProfileStatus"/> that may be absent, as the specification writes it.
+/// A <see cref="ProfileStatus"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class ProfileStatusExtensions
 {
     public static string? ToWireValue(this ProfileStatus? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static ProfileStatus KnownOr(this ProfileStatus? value, ProfileStatus fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

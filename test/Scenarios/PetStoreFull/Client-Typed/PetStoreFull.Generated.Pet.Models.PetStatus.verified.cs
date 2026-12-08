@@ -70,6 +70,15 @@ public readonly record struct PetStatus : IParsable<PetStatus>
     public bool IsKnown => Value is Names.Available or Names.Pending or Names.Sold;
 
     /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/>: for a value read from
+    /// text or from another system, <c>new PetStatus(text).KnownOr(...)</c>.
+    /// </summary>
+    /// <param name="fallback">The value for one the specification does not list, and for <see langword="default"/>.</param>
+    /// <returns>The value, or <paramref name="fallback"/>.</returns>
+    public PetStatus KnownOr(PetStatus fallback)
+        => IsKnown ? this : fallback;
+
+    /// <summary>
     /// A value as it is sent on the wire, written out: <c>(PetStatus)"value"</c>.
     /// </summary>
     /// <param name="value">The value.</param>
@@ -184,11 +193,17 @@ public sealed class PetStatusJsonConverter : JsonConverter<PetStatus>
 }
 
 /// <summary>
-/// The value of a <see cref="PetStatus"/> that may be absent, as the specification writes it.
+/// A <see cref="PetStatus"/> that may be absent: its value as the specification writes it, or a listed one.
 /// </summary>
 [GeneratedCode("Atc.Rest.Api.SourceGenerator", "1.0.0")]
 public static class PetStatusExtensions
 {
     public static string? ToWireValue(this PetStatus? value)
         => value is { } present ? present.ToWireValue() : null;
+
+    /// <summary>
+    /// The value when the specification lists it, otherwise <paramref name="fallback"/> - also when it is absent.
+    /// </summary>
+    public static PetStatus KnownOr(this PetStatus? value, PetStatus fallback)
+        => value is { } present ? present.KnownOr(fallback) : fallback;
 }

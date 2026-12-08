@@ -17,7 +17,7 @@ public static class ExtensibleEnumContentGenerator
     /// </summary>
     private static readonly HashSet<string> ReservedMemberNames = new(StringComparer.Ordinal)
     {
-        "Value", "IsKnown", "KnownValues", "Names", "Parse", "TryParse", "ToString", "ToWireValue",
+        "Value", "IsKnown", "KnownOr", "KnownValues", "Names", "Parse", "TryParse", "ToString", "ToWireValue",
         "Equals", "GetHashCode", "GetType", "Deconstruct", "MemberwiseClone", "ReferenceEquals", "Finalize",
     };
 
@@ -200,6 +200,15 @@ public static class ExtensibleEnumContentGenerator
         sb.AppendLine("    /// </summary>");
         sb.AppendLine($"    public bool IsKnown => Value is {string.Join(" or ", members.Select(m => "Names." + m.Name))};");
         sb.AppendLine();
+        sb.AppendLine("    /// <summary>");
+        sb.AppendLine("    /// The value when the specification lists it, otherwise <paramref name=\"fallback\"/>: for a value read from");
+        sb.AppendLine($"    /// text or from another system, <c>new {name}(text).KnownOr(...)</c>.");
+        sb.AppendLine("    /// </summary>");
+        sb.AppendLine("    /// <param name=\"fallback\">The value for one the specification does not list, and for <see langword=\"default\"/>.</param>");
+        sb.AppendLine("    /// <returns>The value, or <paramref name=\"fallback\"/>.</returns>");
+        sb.AppendLine($"    public {name} KnownOr({name} fallback)");
+        sb.AppendLine("        => IsKnown ? this : fallback;");
+        sb.AppendLine();
 
         // Explicit: an implicit conversion took a null for a string (`none ? null : Status.Online`) and threw
         sb.AppendLine("    /// <summary>");
@@ -350,13 +359,19 @@ public static class ExtensibleEnumContentGenerator
         string? generatedCode)
     {
         sb.AppendLine("/// <summary>");
-        sb.AppendLine($"/// The value of a <see cref=\"{name}\"/> that may be absent, as the specification writes it.");
+        sb.AppendLine($"/// A <see cref=\"{name}\"/> that may be absent: its value as the specification writes it, or a listed one.");
         sb.AppendLine("/// </summary>");
         AppendGeneratedCode(sb, generatedCode);
         sb.AppendLine($"{modifier} static class {name}Extensions");
         sb.AppendLine("{");
         sb.AppendLine($"    public static string? ToWireValue(this {name}? value)");
         sb.AppendLine("        => value is { } present ? present.ToWireValue() : null;");
+        sb.AppendLine();
+        sb.AppendLine("    /// <summary>");
+        sb.AppendLine("    /// The value when the specification lists it, otherwise <paramref name=\"fallback\"/> - also when it is absent.");
+        sb.AppendLine("    /// </summary>");
+        sb.AppendLine($"    public static {name} KnownOr(this {name}? value, {name} fallback)");
+        sb.AppendLine("        => value is { } present ? present.KnownOr(fallback) : fallback;");
         sb.Append('}');
     }
 
