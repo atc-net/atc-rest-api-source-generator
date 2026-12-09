@@ -16,10 +16,6 @@ public static class CommandAppExtensions
         {
             ArgumentNullException.ThrowIfNull(app);
 
-            // A parse or validation failure (or an unexpected exception) is a single red line and exit code 1, like the
-            // commands do; the message is never parsed as markup, so a path with a '[' in it is printed as it is
-            CommandAppHelper.UseSingleLineExceptionHandler(app);
-
             app.Configure(config =>
             {
                 config.SetApplicationName(Program.PackageId);

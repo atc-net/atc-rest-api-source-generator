@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Atc.Console.Spectre" Version="4.1.0" />
+    <PackageReference Include="Atc.Console.Spectre" Version="4.1.1" />
     <PackageReference Include="Atc.DotNet" Version="4.1.0" />
     <PackageReference Include="JsonSchema.Net" Version="9.7.1" />
   </ItemGroup>
