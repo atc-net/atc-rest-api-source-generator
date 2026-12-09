@@ -43,6 +43,4 @@ Dependencies live in three places - NuGet (`*.csproj`, `Directory.Build.props`),
 scripts/check-outdated.sh             # or: nuget, npm, actions
 ```
 
-`npm outdated` and `npm update` stay inside each `package.json` range (`^6.1.0` never shows 7.x), so they miss the majors. Before a release, take the minor and patch updates, and either take each major or keep it pinned with an `ignore` and its reason in `.github/dependabot.yml`. The majors of `test/NodeWorkspace` are the versions the generated TypeScript is checked against, so each is a PR of its own.
-
-Repository automation such as `.github/dependabot.yml` only runs from `main`: change it in a small PR of its own, not on a long feature branch.
+Dependencies are updated by hand; no bot opens update PRs. `npm outdated` and `npm update` stay inside each `package.json` range (`^6.1.0` never shows 7.x), so they miss the majors. Before a release, take the minor and patch updates, and either take each major or keep it pinned with a version range and its reason in a comment next to the reference (as `Verify.XunitV3` is). The majors of `test/NodeWorkspace` are the versions the generated TypeScript is checked against, so each is a PR of its own.
