@@ -139,7 +139,7 @@ public sealed class SpecMergeCommandTests : IDisposable
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
         Assert.False(isSuccessful);
-        Assert.Contains("specification path", cleanOutput, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("--specification or --files must be set.", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

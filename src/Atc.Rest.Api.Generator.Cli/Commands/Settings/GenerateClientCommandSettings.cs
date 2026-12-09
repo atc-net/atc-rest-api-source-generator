@@ -87,20 +87,20 @@ public sealed class GenerateClientCommandSettings : BaseGenerateCommandSettings
         if (!string.IsNullOrWhiteSpace(GenerationMode) &&
             !GenerationMode.TryParseEnumByName<GenerationModeType>(out _))
         {
-            return ValidationResult.Error($"Invalid generation mode: '{GenerationMode}'. Valid values: {EnumOptionHelper.ValidValues<GenerationModeType>()}.");
+            return ValidationResult.Error($"--generation-mode '{GenerationMode}' is not valid. Valid values: {EnumOptionHelper.ValidValues<GenerationModeType>()}.");
         }
 
         // Validate client granularity if provided; an unknown value used to fall back to PerArea without a word
         if (!string.IsNullOrWhiteSpace(ClientGranularity) &&
             !ClientGranularity.TryParseEnumByName<ClientGranularityType>(out _))
         {
-            return ValidationResult.Error($"Invalid client granularity: '{ClientGranularity}'. Valid values: {EnumOptionHelper.ValidValues<ClientGranularityType>()}.");
+            return ValidationResult.Error($"--client-granularity '{ClientGranularity}' is not valid. Valid values: {EnumOptionHelper.ValidValues<ClientGranularityType>()}.");
         }
 
         // Validate client project name override doesn't contain spaces
         if (!string.IsNullOrWhiteSpace(ClientProjectName) && ClientProjectName.Contains(' ', StringComparison.Ordinal))
         {
-            return ValidationResult.Error("Client project name cannot contain spaces.");
+            return ValidationResult.Error("--client-project cannot contain spaces.");
         }
 
         return ValidationResult.Success();

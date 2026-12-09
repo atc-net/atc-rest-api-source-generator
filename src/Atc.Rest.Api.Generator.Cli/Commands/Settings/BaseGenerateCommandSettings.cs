@@ -76,38 +76,38 @@ public class BaseGenerateCommandSettings : CommandSettings
 
         if (string.IsNullOrWhiteSpace(SpecificationPath))
         {
-            return ValidationResult.Error("Specification path is required. Use -s or --specification.");
+            return ValidationResult.Error("--specification is not set.");
         }
 
         SpecificationPath = PathHelper.ResolveRelativePath(SpecificationPath);
 
         if (!File.Exists(SpecificationPath))
         {
-            return ValidationResult.Error($"Specification file not found: {SpecificationPath}");
+            return ValidationResult.Error($"--specification file not found: {SpecificationPath}");
         }
 
         var extension = Path.GetExtension(SpecificationPath).ToLowerInvariant();
         if (extension is not ".yaml" and not ".yml" and not ".json")
         {
-            return ValidationResult.Error("Specification file must be a YAML (.yaml, .yml) or JSON (.json) file.");
+            return ValidationResult.Error("--specification must be a YAML (.yaml, .yml) or JSON (.json) file.");
         }
 
         if (string.IsNullOrWhiteSpace(OutputPath))
         {
-            return ValidationResult.Error("Output path is required. Use -o or --output.");
+            return ValidationResult.Error("--output is not set.");
         }
 
         OutputPath = PathHelper.ResolveRelativePath(OutputPath);
 
         if (string.IsNullOrWhiteSpace(ProjectName))
         {
-            return ValidationResult.Error("Project name is required. Use -n or --name.");
+            return ValidationResult.Error("--name is not set.");
         }
 
         // Validate project name format (basic validation)
         if (ProjectName.Contains(' ', StringComparison.Ordinal))
         {
-            return ValidationResult.Error("Project name cannot contain spaces.");
+            return ValidationResult.Error("--name cannot contain spaces.");
         }
 
         // Validate options file if explicitly provided
@@ -118,7 +118,7 @@ public class BaseGenerateCommandSettings : CommandSettings
             if (!File.Exists(OptionsPath) &&
                 !Directory.Exists(OptionsPath))
             {
-                return ValidationResult.Error($"Options file or directory not found: {OptionsPath}");
+                return ValidationResult.Error($"--options file or directory not found: {OptionsPath}");
             }
         }
 

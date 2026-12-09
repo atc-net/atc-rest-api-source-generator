@@ -35,18 +35,18 @@ public sealed class SpecOverlayApplyCommandSettings : CommandSettings
     {
         if (string.IsNullOrWhiteSpace(SpecificationPath))
         {
-            return ValidationResult.Error("Specification path is required. Use -s or --specification.");
+            return ValidationResult.Error("--specification is not set.");
         }
 
         SpecificationPath = Path.GetFullPath(PathHelper.ResolveRelativePath(SpecificationPath));
         if (!File.Exists(SpecificationPath))
         {
-            return ValidationResult.Error($"Specification file not found: {SpecificationPath}");
+            return ValidationResult.Error($"--specification file not found: {SpecificationPath}");
         }
 
         if (Overlays.Length == 0)
         {
-            return ValidationResult.Error("At least one overlay is required. Use --overlay.");
+            return ValidationResult.Error("--overlay is not set.");
         }
 
         if (OverlayCliHelper.FindMissing(Overlays) is { } missing)
@@ -56,7 +56,7 @@ public sealed class SpecOverlayApplyCommandSettings : CommandSettings
 
         if (string.IsNullOrWhiteSpace(OutputPath))
         {
-            return ValidationResult.Error("Output path is required. Use -o or --output.");
+            return ValidationResult.Error("--output is not set.");
         }
 
         OutputPath = Path.GetFullPath(PathHelper.ResolveRelativePath(OutputPath));

@@ -15,7 +15,7 @@ public sealed class OptionsCommandSettingsTests
         var result = settings.Validate();
 
         Assert.False(result.Successful);
-        Assert.Contains("Output path is required", result.Message, StringComparison.Ordinal);
+        Assert.Equal("--output is not set.", result.Message);
     }
 
     [Fact]

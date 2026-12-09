@@ -134,7 +134,7 @@ public sealed class OptionsCreateCommandTests : IDisposable
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
         Assert.False(isSuccessful);
-        Assert.Contains("required", cleanOutput, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("--output is not set.", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

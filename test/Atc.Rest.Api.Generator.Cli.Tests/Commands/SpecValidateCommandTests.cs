@@ -100,7 +100,7 @@ public sealed class SpecValidateCommandTests
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
         Assert.False(isSuccessful);
-        Assert.Contains("required", cleanOutput, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("--specification or --files must be set.", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -61,7 +61,7 @@ public sealed class SpecValidateCommandSettings : CommandSettings
 
         if (string.IsNullOrWhiteSpace(SpecificationPath) && string.IsNullOrWhiteSpace(ExplicitFiles))
         {
-            return ValidationResult.Error("Specification path is required. Use -s or --specification, or --files for explicit list.");
+            return ValidationResult.Error("--specification or --files must be set.");
         }
 
         if (!string.IsNullOrWhiteSpace(SpecificationPath))
@@ -71,7 +71,7 @@ public sealed class SpecValidateCommandSettings : CommandSettings
 
         if (!string.IsNullOrWhiteSpace(SpecificationPath) && !File.Exists(SpecificationPath))
         {
-            return ValidationResult.Error($"Specification file not found: {SpecificationPath}");
+            return ValidationResult.Error($"--specification file not found: {SpecificationPath}");
         }
 
         if (!string.IsNullOrWhiteSpace(SpecificationPath))
@@ -79,7 +79,7 @@ public sealed class SpecValidateCommandSettings : CommandSettings
             var extension = Path.GetExtension(SpecificationPath).ToLowerInvariant();
             if (extension is not ".yaml" and not ".yml" and not ".json")
             {
-                return ValidationResult.Error("Specification file must be a YAML (.yaml, .yml) or JSON (.json) file.");
+                return ValidationResult.Error("--specification must be a YAML (.yaml, .yml) or JSON (.json) file.");
             }
         }
 

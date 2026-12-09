@@ -76,7 +76,7 @@ public sealed class SpecSplitCommandSettings : CommandSettings
         // Specification path is required
         if (string.IsNullOrWhiteSpace(SpecificationPath))
         {
-            return ValidationResult.Error("Specification path (-s) is required.");
+            return ValidationResult.Error("--specification is not set.");
         }
 
         SpecificationPath = PathHelper.ResolveRelativePath(SpecificationPath);
@@ -84,20 +84,20 @@ public sealed class SpecSplitCommandSettings : CommandSettings
         // Verify file exists
         if (!File.Exists(SpecificationPath))
         {
-            return ValidationResult.Error($"Specification file not found: {SpecificationPath}");
+            return ValidationResult.Error($"--specification file not found: {SpecificationPath}");
         }
 
         // Validate strategy
         var validStrategies = new[] { "ByTag", "ByPathSegment", "ByDomain" };
         if (!validStrategies.Any(s => s.Equals(Strategy, StringComparison.OrdinalIgnoreCase)))
         {
-            return ValidationResult.Error($"Invalid split strategy. Valid options: {string.Join(", ", validStrategies)}");
+            return ValidationResult.Error($"--strategy '{Strategy}' is not valid. Valid values: {string.Join(", ", validStrategies)}.");
         }
 
         // Output path is required unless preview mode is enabled
         if (!Preview && string.IsNullOrWhiteSpace(OutputPath))
         {
-            return ValidationResult.Error("Output path (-o) is required unless using --preview mode.");
+            return ValidationResult.Error("--output is not set; it is required unless --dry-run (or --preview) is given.");
         }
 
         if (!string.IsNullOrWhiteSpace(OutputPath))
@@ -108,7 +108,7 @@ public sealed class SpecSplitCommandSettings : CommandSettings
         // Validate min operations
         if (MinOperations < 1)
         {
-            return ValidationResult.Error("Minimum operations must be at least 1.");
+            return ValidationResult.Error("--min-operations must be at least 1.");
         }
 
         return ValidationResult.Success();

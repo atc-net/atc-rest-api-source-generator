@@ -32,4 +32,21 @@ public sealed class MigrateValidateCommandSettingsTests : IDisposable
 
         Assert.Equal(tempPath, settings.GetSolutionDirectory());
     }
+
+    [Fact]
+    public void Validate_OutputReportThatIsNotJson_NamesTheOption()
+    {
+        using var fixture = new SettingsFixture();
+        var settings = new MigrateValidateCommandSettings
+        {
+            SpecificationPath = fixture.SpecPath,
+            SolutionPath = fixture.SolutionPath,
+            OutputReportPath = Path.Combine(fixture.Root, "report.txt"),
+        };
+
+        var result = settings.Validate();
+
+        Assert.False(result.Successful);
+        Assert.Equal("--output-report must be a JSON (.json) file.", result.Message);
+    }
 }

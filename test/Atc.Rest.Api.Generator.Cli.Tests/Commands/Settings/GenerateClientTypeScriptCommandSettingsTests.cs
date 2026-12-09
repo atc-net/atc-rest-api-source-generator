@@ -8,10 +8,10 @@ public sealed class GenerateClientTypeScriptCommandSettingsTests : IDisposable
         => fixture.Dispose();
 
     [Theory]
-    [InlineData("", "out", "Specification path is required")]
-    [InlineData("missing.yaml", "out", "Specification file not found")]
-    [InlineData("notes.txt", "out", "must be a YAML")]
-    [InlineData("api.yaml", "", "Output path is required")]
+    [InlineData("", "out", "--specification is not set.")]
+    [InlineData("missing.yaml", "out", "--specification file not found: ")]
+    [InlineData("notes.txt", "out", "--specification must be a YAML (.yaml, .yml) or JSON (.json) file.")]
+    [InlineData("api.yaml", "", "--output is not set.")]
     public void Validate_RejectsMissingOrWrongPaths(
         string spec,
         string output,
@@ -30,22 +30,22 @@ public sealed class GenerateClientTypeScriptCommandSettingsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("Flags", null, null, null, null, "Invalid enum style: 'Flags'")]
-    [InlineData(null, "Redux", null, null, null, "Invalid hooks style: 'Redux'")]
-    [InlineData(null, null, "Lazy", null, null, "Invalid hooks mode: 'Lazy'")]
-    [InlineData(null, null, null, "Ky", null, "Invalid client type: 'Ky'")]
-    [InlineData(null, null, null, null, "SnakeCase", "Invalid naming strategy: 'SnakeCase'")]
+    [InlineData("Flags", null, null, null, null, "--enum-style 'Flags' is not valid. Valid values: ")]
+    [InlineData(null, "Redux", null, null, null, "--hooks 'Redux' is not valid. Valid values: ")]
+    [InlineData(null, null, "Lazy", null, null, "--hooks-mode 'Lazy' is not valid. Valid values: ")]
+    [InlineData(null, null, null, "Ky", null, "--client-type 'Ky' is not valid. Valid values: ")]
+    [InlineData(null, null, null, null, "SnakeCase", "--naming-strategy 'SnakeCase' is not valid. Valid values: ")]
 
     // A number is no value of the option, though Enum.TryParse takes it
-    [InlineData("1", null, null, null, null, "Invalid enum style: '1'")]
-    [InlineData(null, "7", null, null, null, "Invalid hooks style: '7'")]
-    [InlineData(null, "ReactQuery", "2", null, null, "Invalid hooks mode: '2'")]
-    [InlineData(null, null, null, "-1", null, "Invalid client type: '-1'")]
-    [InlineData(null, null, null, null, "0", "Invalid naming strategy: '0'")]
+    [InlineData("1", null, null, null, null, "--enum-style '1' is not valid. Valid values: ")]
+    [InlineData(null, "7", null, null, null, "--hooks '7' is not valid. Valid values: ")]
+    [InlineData(null, "ReactQuery", "2", null, null, "--hooks-mode '2' is not valid. Valid values: ")]
+    [InlineData(null, null, null, "-1", null, "--client-type '-1' is not valid. Valid values: ")]
+    [InlineData(null, null, null, null, "0", "--naming-strategy '0' is not valid. Valid values: ")]
 
     // One value per option: a comma list names no member
-    [InlineData("Union,Enum", null, null, null, null, "Invalid enum style: 'Union,Enum'")]
-    [InlineData(null, null, null, "Fetch, Axios", null, "Invalid client type: 'Fetch, Axios'")]
+    [InlineData("Union,Enum", null, null, null, null, "--enum-style 'Union,Enum' is not valid. Valid values: ")]
+    [InlineData(null, null, null, "Fetch, Axios", null, "--client-type 'Fetch, Axios' is not valid. Valid values: ")]
 
     // The hooks mode chooses between React Query's hooks: with SWR, no hooks or no --hooks it would be ignored
     [InlineData(null, "Swr", "Suspense", null, null, "--hooks-mode applies to --hooks ReactQuery only")]
@@ -104,7 +104,7 @@ public sealed class GenerateClientTypeScriptCommandSettingsTests : IDisposable
         var result = settings.Validate();
 
         Assert.False(result.Successful);
-        Assert.Contains("Overlay file not found", result.Message, StringComparison.Ordinal);
+        Assert.Contains("--overlay file not found: ", result.Message, StringComparison.Ordinal);
     }
 
     [Theory]
