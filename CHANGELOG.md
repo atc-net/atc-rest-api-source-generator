@@ -3,6 +3,31 @@
 > ⬆️ **Upgrading from 2.x?** The entries below list the commits of each release. What to change in a project, and
 > why, is in the wiki: [Upgrading to v3](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Upgrading-to-v3).
 
+## [3.6.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.5.0...v3.6.0) (2026-12-09)
+
+
+### New features
+
+* **cli:** remove the FigletText header from the commands ([a9c28b4](https://github.com/atc-net/atc-rest-api-source-generator/commit/a9c28b45b34467b58ca1f700ee9ef7fb5c993af6))
+* **cli:** show the ATC startup banner before a command runs ([e0546f3](https://github.com/atc-net/atc-rest-api-source-generator/commit/e0546f3b1e8eec24feea3b6399304f6a2c3275c6))
+
+
+### Upgrades
+
+* **deps:** update Atc.Console.Spectre to the newest version ([f1f970f](https://github.com/atc-net/atc-rest-api-source-generator/commit/f1f970f1b1c3fae4654519ae737725eefff8c2a3))
+* **deps:** update the NuGet packages to the newest .NET 10 versions ([dcb22ef](https://github.com/atc-net/atc-rest-api-source-generator/commit/dcb22efe34bb9793f441350b1d422ec33fa56d58))
+
+
+### Bug fixes
+
+* **cli:** name the option in validation errors ([a737df2](https://github.com/atc-net/atc-rest-api-source-generator/commit/a737df2a4fc620ffb789d61ec711dcc0b2460eb8))
+* **cli:** print the version the banner shows for --version ([5295f42](https://github.com/atc-net/atc-rest-api-source-generator/commit/5295f4270cde61d360517da912065d7b233762f2))
+
+
+### Code refactoring
+
+* **cli:** set the application name, version and strict parsing together ([5d71281](https://github.com/atc-net/atc-rest-api-source-generator/commit/5d71281656c6600bef019aeff39899c8a5e704b4))
+
 ## [3.5.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.4.1...v3.5.0) (2026-12-09)
 
 
