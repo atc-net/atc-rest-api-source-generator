@@ -23,6 +23,18 @@ public sealed class UpdateCheckTests
         Assert.DoesNotContain("api.nuget.org", output, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("--version")]
+    [InlineData("-v")]
+    public async Task Version_PrintsOnlyTheVersionTheBannerShows(
+        string arguments)
+    {
+        var (exitCode, output) = await CliTestHelper.RunCliAsync(arguments, TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(Program.GetDisplayVersion(), output.Trim());
+    }
+
     [Fact]
     public async Task Command_PrintsNoHttpTrace()
     {

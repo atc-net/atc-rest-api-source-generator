@@ -26,7 +26,7 @@ public static class CommandAppExtensions
             app.Configure(config =>
             {
                 config.SetApplicationName("atc-rest-api-gen");
-                config.SetApplicationVersion(CliHelper.GetCurrentVersion().ToString());
+                config.SetApplicationVersion(Program.GetDisplayVersion());
 
                 config.AddBranch("spec", ConfigureSpecCommands());
                 config.AddBranch("generate", ConfigureGenerateCommands());

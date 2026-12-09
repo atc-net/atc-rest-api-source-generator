@@ -32,6 +32,19 @@ public class ProgramTests
         => Assert.False(Program.ShouldWriteStartupHeader(args, isOutputRedirected: false));
 
     [Fact]
+    public void GetDisplayVersion_IsTheInformationalVersionWithoutMetadata()
+    {
+        var informationalVersion = typeof(Program).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+            .InformationalVersion;
+
+        var version = Program.GetDisplayVersion();
+
+        Assert.Equal(informationalVersion.Split('+')[0], version);
+        Assert.DoesNotContain("+", version, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CreateUpdateCheckOptions_UsesTheToolPackageItsOptOutVariableAndATwoSecondBudget()
     {
         using var httpClient = new HttpClient();

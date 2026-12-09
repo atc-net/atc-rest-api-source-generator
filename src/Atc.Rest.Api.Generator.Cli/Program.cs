@@ -77,6 +77,16 @@ public static class Program
     }
 
     /// <summary>
+    /// The version the banner and <c>--version</c> show: the informational version without its <c>+</c> metadata,
+    /// e.g. <c>3.4.1</c>, or <c>dev</c> when the assembly has none.
+    /// </summary>
+    /// <returns>The version to show.</returns>
+    public static string GetDisplayVersion()
+        => typeof(Program).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+')[0] ?? "dev";
+
+    /// <summary>
     /// The options of the start-up update check: the tool's package, its own opt-out variable, the time budget
     /// and the version of the running CLI.
     /// </summary>
@@ -131,9 +141,4 @@ public static class Program
             args,
             CreateUpdateCheckOptions(startupProvider.GetRequiredService<INugetFeedClient>()));
     }
-
-    private static string GetDisplayVersion()
-        => typeof(Program).Assembly
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-            ?.InformationalVersion.Split('+')[0] ?? "dev";
 }
