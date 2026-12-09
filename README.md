@@ -255,6 +255,20 @@ atc-rest-api-gen options create -o ./
 
 See [Working with the CLI](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Working-with-CLI) for full documentation.
 
+### ⚙️ Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `ATC_REST_API_GEN_NO_UPDATE_CHECK=1` | Disable the NuGet update check on startup |
+
+In a terminal, the CLI starts with the ATC banner and checks nuget.org for a newer version, for at most 2 seconds.
+When there is one, it shows the `dotnet tool update -g atc-rest-api-gen` command.
+
+The banner and the update check are skipped when the output is redirected (a pipe, a CI log, a coding agent) and
+for `-v`/`--version`, so the output holds only what the command writes - no command writes machine-readable output
+to standard output, reports and specifications go to files. The update check is also skipped for `-h`/`--help`, when
+no command is given, and in CI environments (`CI` set to `true` or `1`).
+
 ## 📚 WIKI - Documentation
 
 Read the full documentation on the [WIKI](https://github.com/atc-net/atc-rest-api-source-generator/wiki)

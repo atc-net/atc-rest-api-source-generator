@@ -23,8 +23,8 @@ public static class Program
     private static readonly TimeSpan UpdateCheckBudget = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// Checks NuGet for a newer tool version (unless the command line or the environment says not to),
-    /// then runs the Spectre.Console command app with the given arguments.
+    /// Writes the ATC banner and checks NuGet for a newer tool version when the output goes to a terminal
+    /// (see <see cref="ShouldWriteStartupHeader"/>), then runs the Spectre.Console command app with the given arguments.
     /// </summary>
     /// <param name="args">The command-line arguments; no arguments shows the help.</param>
     /// <returns>The exit code of the executed command.</returns>
@@ -32,11 +32,7 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(args);
 
-        var shouldCheckForUpdates =
-            CliUpdateCheckHelper.ShouldCheckForUpdates(args) &&
-            !CliUpdateCheckHelper.IsUpdateCheckDisabled(Environment.GetEnvironmentVariable, NoUpdateCheckVariable);
-        var updateCheckArgs = args;
-
+        var startupArgs = args;
         args = ProgramCsHelper.SetHelpArgumentIfNeeded(args);
 
         // Redirected output (a pipe, a CI log) is not wrapped at a window's 80 columns
@@ -48,18 +44,36 @@ public static class Program
         var serviceCollection = ServiceCollectionFactory.Create(consoleLoggerConfiguration);
         ConfigureServices(serviceCollection);
 
-        if (shouldCheckForUpdates)
+        if (ShouldWriteStartupHeader(startupArgs, System.Console.IsOutputRedirected))
         {
-            await using var startupProvider = serviceCollection.BuildServiceProvider();
-            await CliUpdateCheckHelper.CheckForUpdatesAsync(
-                updateCheckArgs,
-                CreateUpdateCheckOptions(startupProvider.GetRequiredService<INugetFeedClient>()));
+            await WriteStartupHeaderAsync(startupArgs, serviceCollection);
         }
 
         var app = CommandAppFactory.Create(serviceCollection);
         app.ConfigureCommands();
 
         return await app.RunAsync(args);
+    }
+
+    /// <summary>
+    /// Tells whether the banner and the update check are written before the command runs. They are written
+    /// only to a terminal: not when the output is redirected (a pipe, a CI log, a coding agent), so that output
+    /// holds only what the command writes, and not for <c>-v</c> or <c>--version</c>. No option of the tool writes
+    /// machine-readable output to the standard output: reports and specifications are written to files.
+    /// </summary>
+    /// <param name="args">The command-line arguments.</param>
+    /// <param name="isOutputRedirected">Whether the standard output is redirected.</param>
+    /// <returns><see langword="true"/> when the banner and the update check are written; otherwise <see langword="false"/>.</returns>
+    public static bool ShouldWriteStartupHeader(
+        string[] args,
+        bool isOutputRedirected)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+
+        return !isOutputRedirected &&
+               !args.Any(arg =>
+                   arg.Equals(CommandConstants.ArgumentShortVersion, StringComparison.Ordinal) ||
+                   arg.Equals(CommandConstants.ArgumentLongVersion, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -95,4 +109,31 @@ public static class Program
             .AddTypedClient<INugetFeedClient>(httpClient => new NugetFeedClient(httpClient))
             .RemoveAllLoggers();
     }
+
+    private static async Task WriteStartupHeaderAsync(
+        string[] args,
+        IServiceCollection services)
+    {
+        System.Console.OutputEncoding = Encoding.UTF8;
+
+        StartupBanner.Print(GetDisplayVersion());
+
+        // Best effort: nuget.org is asked within the budget, and nothing is written when it does not answer,
+        // for help, a development build, in CI (CI=true) or when ATC_REST_API_GEN_NO_UPDATE_CHECK is set
+        if (!CliUpdateCheckHelper.ShouldCheckForUpdates(args) ||
+            CliUpdateCheckHelper.IsUpdateCheckDisabled(Environment.GetEnvironmentVariable, NoUpdateCheckVariable))
+        {
+            return;
+        }
+
+        await using var startupProvider = services.BuildServiceProvider();
+        await CliUpdateCheckHelper.CheckForUpdatesAsync(
+            args,
+            CreateUpdateCheckOptions(startupProvider.GetRequiredService<INugetFeedClient>()));
+    }
+
+    private static string GetDisplayVersion()
+        => typeof(Program).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+')[0] ?? "dev";
 }
