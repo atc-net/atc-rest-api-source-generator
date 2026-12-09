@@ -16,17 +16,15 @@ public static class CommandAppExtensions
         {
             ArgumentNullException.ThrowIfNull(app);
 
-            // An option the command does not have is an error, not silently ignored (a typo would do nothing)
-            CommandAppHelper.UseStrictParsing(app);
-
             // A parse or validation failure (or an unexpected exception) is a single red line and exit code 1, like the
             // commands do; the message is never parsed as markup, so a path with a '[' in it is printed as it is
             CommandAppHelper.UseSingleLineExceptionHandler(app);
 
             app.Configure(config =>
             {
-                config.SetApplicationName("atc-rest-api-gen");
+                config.SetApplicationName(Program.PackageId);
                 config.SetApplicationVersion(Program.GetDisplayVersion());
+                config.UseStrictParsing();
 
                 config.AddBranch("spec", ConfigureSpecCommands());
                 config.AddBranch("generate", ConfigureGenerateCommands());
