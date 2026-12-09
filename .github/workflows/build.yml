@@ -1,5 +1,13 @@
 name: "Build and test"
 
+# What each event runs (the scope job decides):
+#
+#   pull request          build (Ubuntu, Windows), tests (Ubuntu, Windows) and Playwright, side by side
+#   release pull request  the required jobs report without running their steps: it changes only the version and the
+#                         changelog, and the release job tests the tagged tree in full before it publishes
+#   push to main          build only (Ubuntu, Windows, macOS): the branch must be up to date before a pull request is
+#                         rebase-merged, so main holds the tree its pull request already tested
+#   weekly and by hand    everything: build on the three systems, tests, Playwright and the test-suite report
 on:
   push:
     branches:
@@ -9,67 +17,120 @@ on:
   pull_request:
     branches:
       - main
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
 
-# A new push to a pull request cancels the run it replaces; a run on main always finishes
+# A new push to a pull request cancels the run it replaces; a run on main always finishes. The event is part of the
+# group, so a push to main never cancels the pending weekly run
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Whether the change can affect the generator, the CLI or their tests. A pull request that only changes the Showcase
-  # React apps or their Playwright tests (a Dependabot npm update, say) is checked by the build and the Playwright job;
-  # the test and smoke-test jobs still run - they are required checks - but skip their steps
-  changes:
+  # The required checks (dotnet-build and dotnet-test on Ubuntu and Windows) must report on every pull request, so a
+  # pull request that does not need them still runs those jobs, with their steps skipped: a skipped matrix job would
+  # report under a name without the system, and the required check would wait for ever
+  scope:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      dotnet: ${{ steps.filter.outputs.dotnet }}
+      build: ${{ steps.scope.outputs.build }}
+      build-os: ${{ steps.scope.outputs.build-os }}
+      test: ${{ steps.scope.outputs.test }}
+      playwright: ${{ steps.scope.outputs.playwright }}
+      report: ${{ steps.scope.outputs.report }}
     steps:
       - name: 🛒 Checkout repository
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - name: 🔎 Find what the change touches
-        id: filter
+      - name: 🔎 Decide what this run does
+        id: scope
         shell: bash
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
         run: |
-          if [ "$EVENT" != "pull_request" ]; then
-            echo "dotnet=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          others=$(git diff --name-only "$BASE...HEAD" \
-            | grep -v -E '^(sample/Showcase/Showcase\.ReactApp\.(Fetch|Axios)|test/Showcase\.E2ETests)/' || true)
-          if [ -n "$others" ]; then
-            echo "dotnet=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Only the Showcase React apps or their Playwright tests changed - the .NET tests are skipped"
-            echo "dotnet=false" >> "$GITHUB_OUTPUT"
-          fi
+          all_os='["ubuntu-latest","windows-latest","macos-latest"]'
+          case "$EVENT" in
+            pull_request)
+              build_os='["ubuntu-latest","windows-latest"]'
+              report=false
+              # release-please's own branch in this repository, never a fork's branch of the same name
+              if [ "$HEAD_REF" = "release-please--branches--main" ] && [ "$HEAD_REPO" = "$REPO" ]; then
+                echo "A release pull request - the release job tests the tagged tree before it publishes"
+                build=false
+                test=false
+                playwright=false
+              else
+                build=true
+                playwright=true
+                # A change to only the Showcase React apps or their Playwright tests is checked by the build and the
+                # Playwright job
+                others=$(git diff --name-only "$BASE...HEAD" \
+                  | grep -v -E '^(sample/Showcase/Showcase\.ReactApp\.(Fetch|Axios)|test/Showcase\.E2ETests)/' || true)
+                if [ -n "$others" ]; then
+                  test=true
+                else
+                  echo "Only the Showcase React apps or their Playwright tests changed - the .NET tests are skipped"
+                  test=false
+                fi
+              fi
+              ;;
+            push)
+              build_os="$all_os"
+              build=true
+              test=false
+              playwright=false
+              report=false
+              ;;
+            *)
+              build_os="$all_os"
+              build=true
+              test=true
+              playwright=true
+              report=true
+              ;;
+          esac
+          {
+            echo "build=$build"
+            echo "build-os=$build_os"
+            echo "test=$test"
+            echo "playwright=$playwright"
+            echo "report=$report"
+          } >> "$GITHUB_OUTPUT"
 
   dotnet-build:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.scope.outputs.build-os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    needs: scope
+    env:
+      RUN_BUILD: ${{ needs.scope.outputs.build }}
     steps:
       - name: 🛒 Checkout repository
+        if: env.RUN_BUILD == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: ⚙️ Setup .NET
+        if: env.RUN_BUILD == 'true'
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: '10.0.x'
 
       - name: 📐 Ensure nuget.org added as package source on Windows
-        if: matrix.os == 'windows-latest'
+        if: (matrix.os == 'windows-latest') && env.RUN_BUILD == 'true'
         run: |
           if (-not (dotnet nuget list source | Select-String -Pattern "nuget.org")) {
             dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org
@@ -77,49 +138,55 @@ jobs:
         shell: pwsh
 
       - name: 🔁 Restore packages
+        if: env.RUN_BUILD == 'true'
         run: dotnet restore Atc.Rest.Api.SourceGenerator.slnx
 
       # Aspire 17 AppHosts build against the Aspire CLI bundle (DCP and the dashboard). Without it each AppHost runs
       # `aspire setup` itself during the build, and the AppHosts building in parallel collide on the package's file
       # lock (ASPIRE009) - so the bundle is set up once, before the build
       - name: 🧰 Set up the Aspire CLI bundle
+        if: env.RUN_BUILD == 'true'
         shell: bash
         run: dotnet dnx --yes aspire.cli@17.0.0 -- setup --install-path "$HOME/.aspire"
 
+      # The solution holds every sample, so this also builds them
       - name: 🛠️ Build solution
+        if: env.RUN_BUILD == 'true'
         run: dotnet build Atc.Rest.Api.SourceGenerator.slnx -c Release --no-restore
 
+  # Builds the solution itself, so it starts with dotnet-build instead of after it
   dotnet-test:
+    if: github.event_name != 'push'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    needs: [dotnet-build, changes]
+    needs: scope
     env:
-      RUN_DOTNET: ${{ needs.changes.outputs.dotnet }}
+      RUN_TESTS: ${{ needs.scope.outputs.test }}
     steps:
       - name: 🛒 Checkout repository
-        if: env.RUN_DOTNET == 'true'
+        if: env.RUN_TESTS == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: ⚙️ Setup .NET
-        if: env.RUN_DOTNET == 'true'
+        if: env.RUN_TESTS == 'true'
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: '10.0.x'
 
       - name: ⚙️ Setup Node
-        if: env.RUN_DOTNET == 'true'
+        if: env.RUN_TESTS == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24.x'
 
       - name: 📐 Ensure nuget.org added as package source on Windows
-        if: (matrix.os == 'windows-latest') && env.RUN_DOTNET == 'true'
+        if: (matrix.os == 'windows-latest') && env.RUN_TESTS == 'true'
         run: |
           if (-not (dotnet nuget list source | Select-String -Pattern "nuget.org")) {
             dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org
@@ -127,29 +194,29 @@ jobs:
         shell: pwsh
 
       - name: 🔁 Restore packages
-        if: env.RUN_DOTNET == 'true'
+        if: env.RUN_TESTS == 'true'
         run: dotnet restore Atc.Rest.Api.SourceGenerator.slnx
 
       # Aspire 17 AppHosts build against the Aspire CLI bundle (DCP and the dashboard). Without it each AppHost runs
       # `aspire setup` itself during the build, and the AppHosts building in parallel collide on the package's file
       # lock (ASPIRE009) - so the bundle is set up once, before the build
       - name: 🧰 Set up the Aspire CLI bundle
-        if: env.RUN_DOTNET == 'true'
+        if: env.RUN_TESTS == 'true'
         shell: bash
         run: dotnet dnx --yes aspire.cli@17.0.0 -- setup --install-path "$HOME/.aspire"
 
       - name: 🛠️ Build solution
-        if: env.RUN_DOTNET == 'true'
+        if: env.RUN_TESTS == 'true'
         run: dotnet build Atc.Rest.Api.SourceGenerator.slnx -c Release --no-restore /p:UseSourceLink=true
 
       # Every test project, the Integration category included (it owns the *.verified.ts snapshots and the scenario
       # validation); a project that runs no test fails the step.
       - name: 🧪 Run tests with coverage
-        if: env.RUN_DOTNET == 'true'
+        if: env.RUN_TESTS == 'true'
         run: dotnet test --solution Atc.Rest.Api.SourceGenerator.slnx -c Release --no-build --coverage --coverage-output-format cobertura --report-trx
 
       - name: 📤 Upload test results and coverage
-        if: always() && env.RUN_DOTNET == 'true'
+        if: always() && env.RUN_TESTS == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results-${{ matrix.os }}
@@ -162,7 +229,8 @@ jobs:
     # Playwright installs Chromium only on the Ubuntu releases it supports; ubuntu-latest moved past them
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: dotnet-build
+    needs: scope
+    if: needs.scope.outputs.playwright == 'true'
     steps:
       - name: 🛒 Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -204,14 +272,14 @@ jobs:
           if-no-files-found: warn
 
   # The test-suite report: the five runtime matrices, the compile gate over every scenario, the diagnostics coverage,
-  # the Playwright run of the Showcase apps and the changes since the previous run - published as an artifact of every
-  # run (the committed docs/test-suite-report.* files are regenerated by hand before a release). It runs after the
-  # Playwright job, whose results it reads from test/Showcase.E2ETests/test-results/results.json.
+  # the Playwright run of the Showcase apps and the changes since the previous run - published as an artifact of the
+  # weekly and the manual run (the committed docs/test-suite-report.* files are regenerated by hand before a release).
+  # It reads the Playwright job's results from test/Showcase.E2ETests/test-results/results.json.
   test-suite-report:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: [dotnet-test, playwright, changes]
-    if: always() && needs.changes.outputs.dotnet == 'true'
+    needs: [scope, playwright]
+    if: always() && needs.scope.outputs.report == 'true'
     steps:
       - name: 🛒 Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -266,58 +334,3 @@ jobs:
             docs/test-suite-report.json
             docs/test-suite-report.history.jsonl
           if-no-files-found: error
-
-  smoke-tests:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    needs: [dotnet-test, changes]
-    env:
-      RUN_DOTNET: ${{ needs.changes.outputs.dotnet }}
-    steps:
-      - name: 🛒 Checkout repository
-        if: env.RUN_DOTNET == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: ⚙️ Setup .NET
-        if: env.RUN_DOTNET == 'true'
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: 📐 Ensure nuget.org added as package source on Windows
-        if: (matrix.os == 'windows-latest') && env.RUN_DOTNET == 'true'
-        run: |
-          if (-not (dotnet nuget list source | Select-String -Pattern "nuget.org")) {
-            dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org
-          }
-        shell: pwsh
-
-      - name: 🔁 Restore packages
-        if: env.RUN_DOTNET == 'true'
-        run: dotnet restore Atc.Rest.Api.SourceGenerator.slnx
-
-      # Aspire 17 AppHosts build against the Aspire CLI bundle (DCP and the dashboard). Without it each AppHost runs
-      # `aspire setup` itself during the build, and the AppHosts building in parallel collide on the package's file
-      # lock (ASPIRE009) - so the bundle is set up once, before the build
-      - name: 🧰 Set up the Aspire CLI bundle
-        if: env.RUN_DOTNET == 'true'
-        shell: bash
-        run: dotnet dnx --yes aspire.cli@17.0.0 -- setup --install-path "$HOME/.aspire"
-
-      - name: 🛠️ Build solution
-        if: env.RUN_DOTNET == 'true'
-        run: dotnet build Atc.Rest.Api.SourceGenerator.slnx -c Release --no-restore
-
-      - name: 🛠️ Build PetStoreSimple sample
-        if: env.RUN_DOTNET == 'true'
-        run: dotnet build sample/PetStoreSimple/PetStoreSimple.Api/PetStoreSimple.Api.csproj -c Release
-
-      - name: 🛠️ Build MultipartDemo sample
-        if: env.RUN_DOTNET == 'true'
-        run: dotnet build sample/MultipartDemo/MultipartDemo.Api/MultipartDemo.Api.csproj -c Release
