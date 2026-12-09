@@ -8,12 +8,12 @@ public sealed class MigrateExecuteCommandSettingsTests : IDisposable
         => fixture.Dispose();
 
     [Theory]
-    [InlineData("", null, "sln", "Specification path is required")]
-    [InlineData("missing.yaml", null, "sln", "Specification file not found")]
-    [InlineData("notes.txt", null, "sln", "must be a YAML")]
-    [InlineData("api.yaml", "api.yaml", "sln", "given twice")]
-    [InlineData("api.yaml", null, "missing-sln", "Solution path not found")]
-    [InlineData("api.yaml", null, "notes.txt", "must be a .sln or .slnx")]
+    [InlineData("", null, "sln", "--specification is not set.")]
+    [InlineData("missing.yaml", null, "sln", "--specification file not found: ")]
+    [InlineData("notes.txt", null, "sln", "--specification must be a YAML (.yaml, .yml) or JSON (.json) file: ")]
+    [InlineData("api.yaml", "api.yaml", "sln", "--specification is given twice, also as its old spelling --spec.")]
+    [InlineData("api.yaml", null, "missing-sln", "--solution file or directory not found: ")]
+    [InlineData("api.yaml", null, "notes.txt", "--solution must be a .sln or .slnx file")]
     public void Validate_RejectsInvalidCombination(
         string spec,
         string? legacySpec,

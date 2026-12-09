@@ -102,7 +102,7 @@ public sealed class MigrateValidateCommandTests : IDisposable
 
         // Assert - The solution folder is found and the validation runs against it
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.DoesNotContain("Solution file must be", cleanOutput, StringComparison.Ordinal);
+        Assert.DoesNotContain("--solution must be", cleanOutput, StringComparison.Ordinal);
         Assert.Contains("Found the solution", cleanOutput, StringComparison.Ordinal);
         Assert.Contains("Solution:", cleanOutput, StringComparison.Ordinal);
     }
@@ -155,7 +155,7 @@ public sealed class MigrateValidateCommandTests : IDisposable
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
         Assert.False(isSuccessful);
-        Assert.Contains("required", cleanOutput, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("--specification is not set.", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

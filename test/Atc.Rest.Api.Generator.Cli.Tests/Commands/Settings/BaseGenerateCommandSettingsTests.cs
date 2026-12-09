@@ -8,13 +8,13 @@ public sealed class BaseGenerateCommandSettingsTests : IDisposable
         => fixture.Dispose();
 
     [Theory]
-    [InlineData("", "out", "Demo", null, "Specification path is required")]
-    [InlineData("missing.yaml", "out", "Demo", null, "Specification file not found")]
-    [InlineData("notes.txt", "out", "Demo", null, "must be a YAML")]
-    [InlineData("api.yaml", "", "Demo", null, "Output path is required")]
-    [InlineData("api.yaml", "out", "", null, "Project name is required")]
-    [InlineData("api.yaml", "out", "Demo Api", null, "cannot contain spaces")]
-    [InlineData("api.yaml", "out", "Demo", "missing-options.json", "Options file or directory not found")]
+    [InlineData("", "out", "Demo", null, "--specification is not set.")]
+    [InlineData("missing.yaml", "out", "Demo", null, "--specification file not found: ")]
+    [InlineData("notes.txt", "out", "Demo", null, "--specification must be a YAML (.yaml, .yml) or JSON (.json) file.")]
+    [InlineData("api.yaml", "", "Demo", null, "--output is not set.")]
+    [InlineData("api.yaml", "out", "", null, "--name is not set.")]
+    [InlineData("api.yaml", "out", "Demo Api", null, "--name cannot contain spaces.")]
+    [InlineData("api.yaml", "out", "Demo", "missing-options.json", "--options file or directory not found: ")]
     public void Validate_RejectsInvalidCombination(
         string spec,
         string output,
@@ -48,7 +48,7 @@ public sealed class BaseGenerateCommandSettingsTests : IDisposable
         var result = settings.Validate();
 
         Assert.False(result.Successful);
-        Assert.Contains("Overlay file not found", result.Message, StringComparison.Ordinal);
+        Assert.Contains("--overlay file not found: ", result.Message, StringComparison.Ordinal);
     }
 
     [Fact]

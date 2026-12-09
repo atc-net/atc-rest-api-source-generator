@@ -156,21 +156,21 @@ public sealed class GenerateServerCommandSettings : BaseGenerateCommandSettings
         if (!string.IsNullOrWhiteSpace(SubFolderStrategy) &&
             !SubFolderStrategy.TryParseEnumByName<SubFolderStrategyType>(out _))
         {
-            return ValidationResult.Error($"Invalid sub-folder strategy: '{SubFolderStrategy}'. Valid values: {EnumOptionHelper.ValidValues<SubFolderStrategyType>()}.");
+            return ValidationResult.Error($"--sub-folder-strategy '{SubFolderStrategy}' is not valid. Valid values: {EnumOptionHelper.ValidValues<SubFolderStrategyType>()}.");
         }
 
         // Validate versioning strategy if provided
         if (!string.IsNullOrWhiteSpace(VersioningStrategy) &&
             !VersioningStrategy.TryParseEnumByName<VersioningStrategyType>(out _))
         {
-            return ValidationResult.Error($"Invalid versioning strategy: '{VersioningStrategy}'. Valid values: {string.Join(", ", Enum.GetNames<VersioningStrategyType>())}.");
+            return ValidationResult.Error($"--versioning-strategy '{VersioningStrategy}' is not valid. Valid values: {string.Join(", ", Enum.GetNames<VersioningStrategyType>())}.");
         }
 
         // Validate default API version format if provided
         if (!string.IsNullOrWhiteSpace(DefaultApiVersion) &&
             !Version.TryParse(DefaultApiVersion, out _))
         {
-            return ValidationResult.Error($"Invalid API version format: '{DefaultApiVersion}'. Expected format: major.minor (e.g., '1.0').");
+            return ValidationResult.Error($"--default-api-version '{DefaultApiVersion}' is not valid. Expected format: major.minor (e.g., '1.0').");
         }
 
         // Validate stub implementation if provided
@@ -179,7 +179,7 @@ public sealed class GenerateServerCommandSettings : BaseGenerateCommandSettings
             var validStubs = new[] { "throw-not-implemented", "error-501", "default-value" };
             if (!validStubs.Contains(StubImplementation, StringComparer.OrdinalIgnoreCase))
             {
-                return ValidationResult.Error($"Invalid stub implementation: '{StubImplementation}'. Valid values: throw-not-implemented, error-501, default-value.");
+                return ValidationResult.Error($"--stub-implementation '{StubImplementation}' is not valid. Valid values: throw-not-implemented, error-501, default-value.");
             }
         }
 
@@ -187,37 +187,37 @@ public sealed class GenerateServerCommandSettings : BaseGenerateCommandSettings
         if (!string.IsNullOrWhiteSpace(ProjectStructure) &&
             !ProjectStructure.TryParseEnumByName<ProjectStructureType>(out _))
         {
-            return ValidationResult.Error($"Invalid project structure: '{ProjectStructure}'. Valid values: {EnumOptionHelper.ValidValues<ProjectStructureType>()}.");
+            return ValidationResult.Error($"--project-structure '{ProjectStructure}' is not valid. Valid values: {EnumOptionHelper.ValidValues<ProjectStructureType>()}.");
         }
 
         // Validate project name overrides don't contain spaces
         if (!string.IsNullOrWhiteSpace(HostProjectName) && HostProjectName.Contains(' ', StringComparison.Ordinal))
         {
-            return ValidationResult.Error("Host project name cannot contain spaces.");
+            return ValidationResult.Error("--host-project cannot contain spaces.");
         }
 
         if (!string.IsNullOrWhiteSpace(ContractsProjectName) && ContractsProjectName.Contains(' ', StringComparison.Ordinal))
         {
-            return ValidationResult.Error("Contracts project name cannot contain spaces.");
+            return ValidationResult.Error("--contracts-project cannot contain spaces.");
         }
 
         if (!string.IsNullOrWhiteSpace(DomainProjectName) && DomainProjectName.Contains(' ', StringComparison.Ordinal))
         {
-            return ValidationResult.Error("Domain project name cannot contain spaces.");
+            return ValidationResult.Error("--domain-project cannot contain spaces.");
         }
 
         // Validate host UI type if provided
         if (!string.IsNullOrWhiteSpace(HostUi) &&
             !HostUi.TryParseEnumByName<HostUiType>(out _))
         {
-            return ValidationResult.Error($"Invalid host UI type: '{HostUi}'. Valid values: {EnumOptionHelper.ValidValues<HostUiType>()}.");
+            return ValidationResult.Error($"--host-ui '{HostUi}' is not valid. Valid values: {EnumOptionHelper.ValidValues<HostUiType>()}.");
         }
 
         // Validate host UI mode if provided
         if (!string.IsNullOrWhiteSpace(HostUiMode) &&
             !HostUiMode.TryParseEnumByName<HostUiModeType>(out _))
         {
-            return ValidationResult.Error($"Invalid host UI mode: '{HostUiMode}'. Valid values: {EnumOptionHelper.ValidValues<HostUiModeType>()}.");
+            return ValidationResult.Error($"--host-ui-mode '{HostUiMode}' is not valid. Valid values: {EnumOptionHelper.ValidValues<HostUiModeType>()}.");
         }
 
         return ValidationResult.Success();

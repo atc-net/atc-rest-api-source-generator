@@ -47,7 +47,7 @@ internal static class MigrationPathResolver
         {
             if (!string.IsNullOrWhiteSpace(specificationPath))
             {
-                return "The specification is given twice: use -s/--specification (-p/--spec is its old spelling).";
+                return "--specification is given twice, also as its old spelling --spec.";
             }
 
             specificationPath = legacySpecificationPath;
@@ -55,19 +55,19 @@ internal static class MigrationPathResolver
 
         if (string.IsNullOrWhiteSpace(specificationPath))
         {
-            return "Specification path is required. Use -s or --specification.";
+            return "--specification is not set.";
         }
 
         specificationPath = PathHelper.ResolveRelativePath(specificationPath);
 
         if (!File.Exists(specificationPath))
         {
-            return $"Specification file not found: {specificationPath}";
+            return $"--specification file not found: {specificationPath}";
         }
 
         if (!IsSpecificationFile(specificationPath))
         {
-            return $"Specification file must be a YAML (.yaml, .yml) or JSON (.json) file: {specificationPath}";
+            return $"--specification must be a YAML (.yaml, .yml) or JSON (.json) file: {specificationPath}";
         }
 
         if (string.IsNullOrWhiteSpace(solutionPath))
@@ -77,8 +77,8 @@ internal static class MigrationPathResolver
                         FindSolutionDirectory(Directory.GetCurrentDirectory());
             if (found is null)
             {
-                return $"No .sln or .slnx file was found in {specificationDirectory} or its parent folders, " +
-                       "or in the current directory or its parent folders. Use --solution to point at it.";
+                return $"--solution is not set, and no .sln or .slnx file was found in {specificationDirectory} or its parent folders, " +
+                       "or in the current directory or its parent folders.";
             }
 
             solutionPath = found;
@@ -92,12 +92,12 @@ internal static class MigrationPathResolver
         {
             if (!IsSolutionFile(solutionPath))
             {
-                return $"Solution file must be a .sln or .slnx file (or the directory that contains it): {solutionPath}";
+                return $"--solution must be a .sln or .slnx file (or the directory that contains it): {solutionPath}";
             }
         }
         else if (!Directory.Exists(solutionPath))
         {
-            return $"Solution path not found: {solutionPath}";
+            return $"--solution file or directory not found: {solutionPath}";
         }
 
         return null;

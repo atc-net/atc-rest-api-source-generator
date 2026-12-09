@@ -28,7 +28,7 @@ public sealed class OptionsCommandSettings : CommandSettings
     {
         if (string.IsNullOrWhiteSpace(OutputPath))
         {
-            return ValidationResult.Error("Output path is required. Use -o or --output.");
+            return ValidationResult.Error("--output is not set.");
         }
 
         OutputPath = PathHelper.ResolveRelativePath(OutputPath);

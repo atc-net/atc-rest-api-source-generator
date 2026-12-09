@@ -8,9 +8,9 @@ public sealed class GenerateClientCommandSettingsTests : IDisposable
         => fixture.Dispose();
 
     [Theory]
-    [InlineData("Streaming", null, null, "Invalid generation mode: 'Streaming'")]
-    [InlineData(null, "PerTag", null, "Invalid client granularity: 'PerTag'")]
-    [InlineData(null, null, "Demo Client", "Client project name cannot contain spaces")]
+    [InlineData("Streaming", null, null, "--generation-mode 'Streaming' is not valid. Valid values: ")]
+    [InlineData(null, "PerTag", null, "--client-granularity 'PerTag' is not valid. Valid values: ")]
+    [InlineData(null, null, "Demo Client", "--client-project cannot contain spaces.")]
     public void Validate_RejectsInvalidCombination(
         string? generationMode,
         string? clientGranularity,
@@ -46,7 +46,7 @@ public sealed class GenerateClientCommandSettingsTests : IDisposable
         var result = settings.Validate();
 
         Assert.False(result.Successful);
-        Assert.Contains("Specification file not found", result.Message, StringComparison.Ordinal);
+        Assert.Contains("--specification file not found: ", result.Message, StringComparison.Ordinal);
     }
 
     [Theory]

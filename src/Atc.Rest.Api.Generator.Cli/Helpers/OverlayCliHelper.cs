@@ -38,7 +38,7 @@ public static class OverlayCliHelper
 
         return overlays
             .Where(o => !File.Exists(FullPath(o)))
-            .Select(o => $"Overlay file not found: {o}")
+            .Select(o => $"--overlay file not found: {o}")
             .FirstOrDefault();
     }
 

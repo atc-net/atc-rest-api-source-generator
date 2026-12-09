@@ -215,31 +215,31 @@ public sealed class GenerateClientTypeScriptCommandSettings : CommandSettings
             if (!File.Exists(OptionsPath) &&
                 !Directory.Exists(OptionsPath))
             {
-                return ValidationResult.Error($"Options file or directory not found: {OptionsPath}");
+                return ValidationResult.Error($"--options file or directory not found: {OptionsPath}");
             }
         }
 
         if (string.IsNullOrWhiteSpace(SpecificationPath))
         {
-            return ValidationResult.Error("Specification path is required. Use -s or --specification.");
+            return ValidationResult.Error("--specification is not set.");
         }
 
         SpecificationPath = PathHelper.ResolveRelativePath(SpecificationPath);
 
         if (!File.Exists(SpecificationPath))
         {
-            return ValidationResult.Error($"Specification file not found: {SpecificationPath}");
+            return ValidationResult.Error($"--specification file not found: {SpecificationPath}");
         }
 
         var extension = Path.GetExtension(SpecificationPath).ToLowerInvariant();
         if (extension is not ".yaml" and not ".yml" and not ".json")
         {
-            return ValidationResult.Error("Specification file must be a YAML (.yaml, .yml) or JSON (.json) file.");
+            return ValidationResult.Error("--specification must be a YAML (.yaml, .yml) or JSON (.json) file.");
         }
 
         if (string.IsNullOrWhiteSpace(OutputPath))
         {
-            return ValidationResult.Error("Output path is required. Use -o or --output.");
+            return ValidationResult.Error("--output is not set.");
         }
 
         OutputPath = PathHelper.ResolveRelativePath(OutputPath);
@@ -248,21 +248,21 @@ public sealed class GenerateClientTypeScriptCommandSettings : CommandSettings
         if (!string.IsNullOrWhiteSpace(EnumStyle) &&
             !EnumStyle.TryParseEnumByName<TypeScriptEnumStyle>(out _))
         {
-            return ValidationResult.Error($"Invalid enum style: '{EnumStyle}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptEnumStyle>()}.");
+            return ValidationResult.Error($"--enum-style '{EnumStyle}' is not valid. Valid values: {EnumOptionHelper.ValidValues<TypeScriptEnumStyle>()}.");
         }
 
         // Validate hooks style if provided
         if (!string.IsNullOrWhiteSpace(HooksStyle) &&
             !HooksStyle.TryParseEnumByName<TypeScriptHooksStyle>(out _))
         {
-            return ValidationResult.Error($"Invalid hooks style: '{HooksStyle}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHooksStyle>()}.");
+            return ValidationResult.Error($"--hooks '{HooksStyle}' is not valid. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHooksStyle>()}.");
         }
 
         // Validate hooks mode if provided
         if (!string.IsNullOrWhiteSpace(HooksMode) &&
             !HooksMode.TryParseEnumByName<TypeScriptHooksMode>(out _))
         {
-            return ValidationResult.Error($"Invalid hooks mode: '{HooksMode}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHooksMode>()}.");
+            return ValidationResult.Error($"--hooks-mode '{HooksMode}' is not valid. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHooksMode>()}.");
         }
 
         // The hooks mode chooses between React Query's hooks: with SWR or without hooks it would be ignored
@@ -276,14 +276,14 @@ public sealed class GenerateClientTypeScriptCommandSettings : CommandSettings
         if (!string.IsNullOrWhiteSpace(ClientType) &&
             !ClientType.TryParseEnumByName<TypeScriptHttpClient>(out _))
         {
-            return ValidationResult.Error($"Invalid client type: '{ClientType}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHttpClient>()}.");
+            return ValidationResult.Error($"--client-type '{ClientType}' is not valid. Valid values: {EnumOptionHelper.ValidValues<TypeScriptHttpClient>()}.");
         }
 
         // Validate naming strategy if provided
         if (!string.IsNullOrWhiteSpace(NamingStrategy) &&
             !NamingStrategy.TryParseEnumByName<TypeScriptNamingStrategy>(out _))
         {
-            return ValidationResult.Error($"Invalid naming strategy: '{NamingStrategy}'. Valid values: {EnumOptionHelper.ValidValues<TypeScriptNamingStrategy>()}.");
+            return ValidationResult.Error($"--naming-strategy '{NamingStrategy}' is not valid. Valid values: {EnumOptionHelper.ValidValues<TypeScriptNamingStrategy>()}.");
         }
 
         return ValidationResult.Success();

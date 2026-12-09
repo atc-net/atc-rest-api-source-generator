@@ -8,11 +8,11 @@ public sealed class SpecOverlayApplyCommandSettingsTests : IDisposable
         => fixture.Dispose();
 
     [Theory]
-    [InlineData("", "fixes.overlay.yaml", "out.yaml", "Specification path is required")]
-    [InlineData("missing.yaml", "fixes.overlay.yaml", "out.yaml", "Specification file not found")]
-    [InlineData("api.yaml", "", "out.yaml", "At least one overlay is required")]
-    [InlineData("api.yaml", "missing.overlay.yaml", "out.yaml", "Overlay file not found")]
-    [InlineData("api.yaml", "fixes.overlay.yaml", "", "Output path is required")]
+    [InlineData("", "fixes.overlay.yaml", "out.yaml", "--specification is not set.")]
+    [InlineData("missing.yaml", "fixes.overlay.yaml", "out.yaml", "--specification file not found: ")]
+    [InlineData("api.yaml", "", "out.yaml", "--overlay is not set.")]
+    [InlineData("api.yaml", "missing.overlay.yaml", "out.yaml", "--overlay file not found: ")]
+    [InlineData("api.yaml", "fixes.overlay.yaml", "", "--output is not set.")]
     public void Validate_RejectsInvalidCombination(
         string spec,
         string overlay,

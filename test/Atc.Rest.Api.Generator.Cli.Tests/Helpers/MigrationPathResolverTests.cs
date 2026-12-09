@@ -97,7 +97,7 @@ public sealed class MigrationPathResolverTests : IDisposable
         var (error, _, _, _) = Resolve(specPath, specPath, solution: string.Empty);
 
         Assert.NotNull(error);
-        Assert.Contains("given twice", error, StringComparison.Ordinal);
+        Assert.Equal("--specification is given twice, also as its old spelling --spec.", error);
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class MigrationPathResolverTests : IDisposable
         var (error, _, _, _) = Resolve(string.Empty, legacySpecification: null, solution: string.Empty);
 
         Assert.NotNull(error);
-        Assert.Contains("-s or --specification", error, StringComparison.Ordinal);
+        Assert.Equal("--specification is not set.", error);
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class MigrationPathResolverTests : IDisposable
         var (error, _, _, _) = Resolve(specPath, legacySpecification: null, otherPath);
 
         Assert.NotNull(error);
-        Assert.Contains("must be a .sln or .slnx file", error, StringComparison.Ordinal);
+        Assert.StartsWith("--solution must be a .sln or .slnx file", error, StringComparison.Ordinal);
         Assert.Contains(otherPath, error, StringComparison.Ordinal);
     }
 

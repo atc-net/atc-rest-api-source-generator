@@ -69,7 +69,7 @@ public sealed class MigrateValidateCommandSettings : CommandSettings
             var reportExtension = Path.GetExtension(OutputReportPath).ToLowerInvariant();
             if (reportExtension is not ".json")
             {
-                return ValidationResult.Error("Output report file must be a JSON (.json) file.");
+                return ValidationResult.Error("--output-report must be a JSON (.json) file.");
             }
         }
 

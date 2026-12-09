@@ -69,7 +69,7 @@ public sealed class SpecMergeCommandSettings : CommandSettings
         // Either specification path or explicit files must be provided
         if (string.IsNullOrWhiteSpace(SpecificationPath) && string.IsNullOrWhiteSpace(ExplicitFiles))
         {
-            return ValidationResult.Error("Either specification path (-s) or explicit files (--files) must be provided.");
+            return ValidationResult.Error("--specification or --files must be set.");
         }
 
         if (!string.IsNullOrWhiteSpace(SpecificationPath))
@@ -80,26 +80,26 @@ public sealed class SpecMergeCommandSettings : CommandSettings
         // If specification path is provided, verify it exists
         if (!string.IsNullOrWhiteSpace(SpecificationPath) && !File.Exists(SpecificationPath))
         {
-            return ValidationResult.Error($"Specification file not found: {SpecificationPath}");
+            return ValidationResult.Error($"--specification file not found: {SpecificationPath}");
         }
 
         // Validate output format
         if (OutputFormat.ToLowerInvariant() is not "yaml" and not "json")
         {
-            return ValidationResult.Error("Output format must be 'yaml' or 'json'.");
+            return ValidationResult.Error("--format must be yaml or json.");
         }
 
         // Validate merge strategy
         var validStrategies = new[] { "ErrorOnDuplicate", "MergeIfIdentical", "AppendUnique", "FirstWins", "LastWins" };
         if (!validStrategies.Any(s => s.Equals(MergeStrategy, StringComparison.OrdinalIgnoreCase)))
         {
-            return ValidationResult.Error($"Invalid merge strategy. Valid options: {string.Join(", ", validStrategies)}");
+            return ValidationResult.Error($"--strategy '{MergeStrategy}' is not valid. Valid values: {string.Join(", ", validStrategies)}.");
         }
 
         // Output path is required unless preview mode is enabled
         if (!Preview && string.IsNullOrWhiteSpace(OutputPath))
         {
-            return ValidationResult.Error("Output path (-o) is required unless using --preview mode.");
+            return ValidationResult.Error("--output is not set; it is required unless --dry-run (or --preview) is given.");
         }
 
         if (!string.IsNullOrWhiteSpace(OutputPath))

@@ -8,10 +8,10 @@ public sealed class SpecValidateCommandSettingsTests : IDisposable
         => fixture.Dispose();
 
     [Theory]
-    [InlineData("", null, "Specification path is required")]
-    [InlineData("missing.yaml", null, "Specification file not found")]
-    [InlineData("notes.txt", null, "must be a YAML")]
-    [InlineData("missing.yaml", "api.yaml,api_Users.yaml", "Specification file not found")]
+    [InlineData("", null, "--specification or --files must be set.")]
+    [InlineData("missing.yaml", null, "--specification file not found: ")]
+    [InlineData("notes.txt", null, "--specification must be a YAML (.yaml, .yml) or JSON (.json) file.")]
+    [InlineData("missing.yaml", "api.yaml,api_Users.yaml", "--specification file not found: ")]
     public void Validate_RejectsInvalidCombination(
         string spec,
         string? files,
