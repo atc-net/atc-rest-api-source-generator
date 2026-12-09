@@ -1,11 +1,36 @@
 namespace Atc.Rest.Api.Generator.Cli.Tests;
 
 /// <summary>
-/// The CLI's wiring of the start-up update check and the NuGet lookups; the check and the lookups themselves are
-/// tested in Atc.
+/// The CLI's wiring of the start-up banner, the update check and the NuGet lookups; the check and the lookups themselves
+/// are tested in Atc. The banner and the check are written only to a terminal, and never for the version.
 /// </summary>
 public class ProgramTests
 {
+    [Theory]
+    [InlineData]
+    [InlineData("-h")]
+    [InlineData("spec", "validate", "-s", "api.yaml")]
+    [InlineData("spec", "merge", "-s", "api.yaml", "-o", "merged.json", "--format", "json")]
+    [InlineData("migrate", "validate", "-s", "api.yaml", "--output-report", "report.json")]
+    [InlineData("generate", "server", "-s", "api.yaml", "-o", "src", "-n", "MyApp.Api", "--report")]
+    public void ShouldWriteStartupHeader_Terminal_IsTrue(params string[] args)
+        => Assert.True(Program.ShouldWriteStartupHeader(args, isOutputRedirected: false));
+
+    [Theory]
+    [InlineData]
+    [InlineData("-h")]
+    [InlineData("spec", "validate", "-s", "api.yaml")]
+    [InlineData("generate", "client", "-s", "api.yaml", "-o", "src", "-n", "MyApp.Client")]
+    public void ShouldWriteStartupHeader_RedirectedOutput_IsFalse(
+        params string[] args)
+        => Assert.False(Program.ShouldWriteStartupHeader(args, isOutputRedirected: true));
+
+    [Theory]
+    [InlineData("-v")]
+    [InlineData("--version")]
+    public void ShouldWriteStartupHeader_Version_IsFalse(params string[] args)
+        => Assert.False(Program.ShouldWriteStartupHeader(args, isOutputRedirected: false));
+
     [Fact]
     public void CreateUpdateCheckOptions_UsesTheToolPackageItsOptOutVariableAndATwoSecondBudget()
     {
