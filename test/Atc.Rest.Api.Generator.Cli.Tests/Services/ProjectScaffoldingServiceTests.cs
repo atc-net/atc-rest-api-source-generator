@@ -257,8 +257,8 @@ public sealed class ProjectScaffoldingServiceTests : IDisposable
         Assert.StartsWith("<Project Sdk=\"Microsoft.NET.Sdk\">", csproj, StringComparison.Ordinal);
         Assert.DoesNotContain("Aspire.AppHost.Sdk", csproj, StringComparison.Ordinal);
         Assert.Contains("<TargetFramework>net10.0</TargetFramework>", csproj, StringComparison.Ordinal);
-        Assert.Contains("<PackageReference Include=\"Aspire.Hosting.AppHost\" Version=\"17.0.0\" />", csproj, StringComparison.Ordinal);
-        Assert.Contains("<PackageReference Include=\"Aspire.Hosting.Dotnet\" Version=\"17.0.0\" />", csproj, StringComparison.Ordinal);
+        Assert.Contains("<PackageReference Include=\"Aspire.Hosting.AppHost\" Version=\"17.0.1\" />", csproj, StringComparison.Ordinal);
+        Assert.Contains("<PackageReference Include=\"Aspire.Hosting.Dotnet\" Version=\"17.0.1\" />", csproj, StringComparison.Ordinal);
         Assert.DoesNotContain("<ProjectReference", csproj, StringComparison.Ordinal);
         var program = File.ReadAllText(Path.Combine(projectDir, "Program.cs"));
         Assert.Contains(".AddDotnetProject(\"api\", \"../Demo.Api/Demo.Api.csproj\")", program, StringComparison.Ordinal);
