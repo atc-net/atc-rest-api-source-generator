@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     The PowerShell twin of check-outdated.sh. Run it before a release: take the minor and patch updates, and either
-    take each major or write down why it stays pinned (an `ignore` with a comment in .github/dependabot.yml).
+    take each major or write down why it stays pinned (a version range with a comment next to the reference).
     `npm outdated` and `npm update` stay inside each package.json range (^6.1.0 never shows 7.x), so the npm part uses
     npm-check-updates, which lists the majors too.
 
@@ -26,7 +26,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 
-# The npm folders Dependabot watches (.github/dependabot.yml)
+# The npm folders: the TypeScript gates' workspace, the Playwright tests and the Showcase React apps
 $npmDirectories = @(
     'test/NodeWorkspace'
     'test/Showcase.E2ETests'
