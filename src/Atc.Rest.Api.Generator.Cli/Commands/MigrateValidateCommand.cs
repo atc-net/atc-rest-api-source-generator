@@ -22,8 +22,6 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         ArgumentNullException.ThrowIfNull(settings);
         cancellationToken.ThrowIfCancellationRequested();
 
-        WriteHeader();
-
         var solutionPath = Path.GetFullPath(settings.SolutionPath);
         var specPath = Path.GetFullPath(settings.SpecificationPath);
 
@@ -307,12 +305,5 @@ public sealed class MigrateValidateCommand : Command<MigrateValidateCommandSetti
         {
             AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[yellow]![/] Failed to save report: {ex.Message}");
         }
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]Migration Validator[/]");
-        AnsiConsole.WriteLine();
     }
 }

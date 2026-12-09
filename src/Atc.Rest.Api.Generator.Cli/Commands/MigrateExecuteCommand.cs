@@ -33,8 +33,6 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         ArgumentNullException.ThrowIfNull(settings);
         cancellationToken.ThrowIfCancellationRequested();
 
-        WriteHeader();
-
         var solutionPath = Path.GetFullPath(settings.SolutionPath);
         var specPath = Path.GetFullPath(settings.SpecificationPath);
 
@@ -1200,11 +1198,4 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
         string? serverProject,
         string serverSpecPath)
         => GetRelativeSpecPathForClient(domainProject, serverProject, serverSpecPath);
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]Migration Executor[/]");
-        AnsiConsole.WriteLine();
-    }
 }

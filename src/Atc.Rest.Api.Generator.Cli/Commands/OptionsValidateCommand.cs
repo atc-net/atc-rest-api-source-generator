@@ -21,8 +21,6 @@ public sealed class OptionsValidateCommand : Command<OptionsCommandSettings>
         ArgumentNullException.ThrowIfNull(settings);
         cancellationToken.ThrowIfCancellationRequested();
 
-        WriteHeader();
-
         var filePath = Path.GetFullPath(settings.OutputPath);
 
         // If it's a directory, append the default file name
@@ -78,13 +76,6 @@ public sealed class OptionsValidateCommand : Command<OptionsCommandSettings>
 
                 return 0;
             });
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]Options File Validator[/]");
-        AnsiConsole.WriteLine();
     }
 
     private static void DisplayConfigurationSummary(ApiGeneratorOptions options)

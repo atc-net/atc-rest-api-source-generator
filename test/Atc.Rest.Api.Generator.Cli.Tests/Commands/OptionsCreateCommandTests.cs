@@ -138,7 +138,7 @@ public sealed class OptionsCreateCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task OptionsCreate_DisplaysHeader()
+    public async Task OptionsCreate_WritesNoHeader()
     {
         // Arrange
         Directory.CreateDirectory(tempOutputDir);
@@ -152,7 +152,7 @@ public sealed class OptionsCreateCommandTests : IDisposable
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("Options File Creator", cleanOutput, StringComparison.Ordinal);
+        Assert.StartsWith("Output path:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -71,9 +71,9 @@ public sealed class MigrateValidateCommandTests : IDisposable
             arguments,
             cancellationToken: TestContext.Current.CancellationToken);
 
-        // Assert - Should run without crashing and display the migration validator header
+        // Assert - Should run without crashing and show the solution it validates
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("Migration Validator", cleanOutput, StringComparison.Ordinal);
+        Assert.Contains("Solution:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -104,7 +104,7 @@ public sealed class MigrateValidateCommandTests : IDisposable
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
         Assert.DoesNotContain("Solution file must be", cleanOutput, StringComparison.Ordinal);
         Assert.Contains("Found the solution", cleanOutput, StringComparison.Ordinal);
-        Assert.Contains("Migration Validator", cleanOutput, StringComparison.Ordinal);
+        Assert.Contains("Solution:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class MigrateValidateCommandTests : IDisposable
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
         Assert.Contains("--solution", cleanOutput, StringComparison.Ordinal);
-        Assert.Contains("Migration Validator", cleanOutput, StringComparison.Ordinal);
+        Assert.Contains("Solution:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public sealed class MigrateValidateCommandTests : IDisposable
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("Migration Validator", cleanOutput, StringComparison.Ordinal);
+        Assert.Contains("Solution:", cleanOutput, StringComparison.Ordinal);
 
         // The report may or may not be saved depending on validation results,
         // but the command should not crash

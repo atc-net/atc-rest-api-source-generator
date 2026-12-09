@@ -130,7 +130,7 @@ public sealed class SpecSplitCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task SpecSplit_DisplaysHeader()
+    public async Task SpecSplit_WritesNoHeader()
     {
         // Arrange
         var yamlPath = CliTestHelper.GetScenarioYamlPath("Demo");
@@ -144,7 +144,7 @@ public sealed class SpecSplitCommandTests : IDisposable
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("OpenAPI Specification Split Tool", cleanOutput, StringComparison.Ordinal);
+        Assert.StartsWith("Reading specification", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

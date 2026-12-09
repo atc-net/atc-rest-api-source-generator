@@ -42,8 +42,6 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
 
         var stopwatch = Stopwatch.StartNew();
 
-        WriteHeader();
-
         var specPath = Path.GetFullPath(settings.SpecificationPath);
         var outputPath = Path.GetFullPath(settings.OutputPath);
         var projectName = settings.ProjectName;
@@ -496,13 +494,6 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
         }
 
         return config;
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]Server Project Generator[/]");
-        AnsiConsole.WriteLine();
     }
 
     private static bool GenerateContractsProject(

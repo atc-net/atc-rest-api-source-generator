@@ -161,7 +161,7 @@ public sealed class SpecMergeCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task SpecMerge_DisplaysHeader()
+    public async Task SpecMerge_WritesNoHeader()
     {
         // Arrange
         var yamlPath = CliTestHelper.GetScenarioYamlPath("MultiParts");
@@ -175,7 +175,7 @@ public sealed class SpecMergeCommandTests : IDisposable
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("OpenAPI Specification Merge Tool", cleanOutput, StringComparison.Ordinal);
+        Assert.StartsWith("Files to merge:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

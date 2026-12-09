@@ -278,7 +278,7 @@ public sealed class GenerateClientCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task GenerateClient_DisplaysHeader()
+    public async Task GenerateClient_WritesNoHeader()
     {
         // Arrange
         var yamlPath = CliTestHelper.GetScenarioYamlPath("Demo");
@@ -294,7 +294,7 @@ public sealed class GenerateClientCommandTests : IDisposable
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("Client Project Generator", cleanOutput, StringComparison.Ordinal);
+        Assert.StartsWith("Specification:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]

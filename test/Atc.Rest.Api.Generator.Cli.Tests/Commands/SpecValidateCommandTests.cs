@@ -134,7 +134,7 @@ public sealed class SpecValidateCommandTests
     }
 
     [Fact]
-    public async Task SpecValidate_DisplaysHeader()
+    public async Task SpecValidate_WritesNoHeader()
     {
         // Arrange
         var yamlPath = CliTestHelper.GetScenarioYamlPath("PetStoreSimple");
@@ -148,9 +148,7 @@ public sealed class SpecValidateCommandTests
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-
-        // FigletText displays ASCII art, check for distinctive patterns
-        Assert.Contains("OpenAPI Specification Validator", cleanOutput, StringComparison.Ordinal);
+        Assert.StartsWith("Validation mode:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]
