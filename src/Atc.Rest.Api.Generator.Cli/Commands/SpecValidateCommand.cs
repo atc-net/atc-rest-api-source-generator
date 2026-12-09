@@ -22,8 +22,6 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
         ArgumentNullException.ThrowIfNull(settings);
         cancellationToken.ThrowIfCancellationRequested();
 
-        WriteHeader();
-
         var strategy = settings.StrictMode
             ? ValidateSpecificationStrategy.Strict
             : ValidateSpecificationStrategy.Standard;
@@ -268,13 +266,6 @@ public sealed class SpecValidateCommand : Command<SpecValidateCommandSettings>
         }
 
         return files;
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]OpenAPI Specification Validator[/]");
-        AnsiConsole.WriteLine();
     }
 
     private static int DisplayValidationResults(

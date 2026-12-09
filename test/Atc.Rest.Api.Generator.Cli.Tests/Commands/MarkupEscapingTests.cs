@@ -179,7 +179,7 @@ public sealed class MarkupEscapingTests : IDisposable
             TestContext.Current.CancellationToken);
 
         AssertNoCrash(text);
-        Assert.Contains("Migration Validator", text, StringComparison.Ordinal);
+        Assert.Contains("Solution:", text, StringComparison.Ordinal);
         Assert.Contains("work [2026]", text, StringComparison.Ordinal);
     }
 

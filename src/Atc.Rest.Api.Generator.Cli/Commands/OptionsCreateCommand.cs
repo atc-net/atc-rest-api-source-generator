@@ -21,8 +21,6 @@ public sealed class OptionsCreateCommand : Command<OptionsCommandSettings>
         ArgumentNullException.ThrowIfNull(settings);
         cancellationToken.ThrowIfCancellationRequested();
 
-        WriteHeader();
-
         var outputPath = Path.GetFullPath(settings.OutputPath);
         var filePath = Directory.Exists(outputPath)
             ? Path.Combine(outputPath, ApiGeneratorOptions.FileName)
@@ -51,12 +49,5 @@ public sealed class OptionsCreateCommand : Command<OptionsCommandSettings>
         AnsiConsole.MarkupLine("[dim]You can now customize the options file for your project.[/]");
 
         return 0;
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]Options File Creator[/]");
-        AnsiConsole.WriteLine();
     }
 }

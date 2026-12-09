@@ -41,8 +41,6 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
 
         var stopwatch = Stopwatch.StartNew();
 
-        WriteHeader();
-
         var specPath = Path.GetFullPath(settings.SpecificationPath);
         var outputPath = Path.GetFullPath(settings.OutputPath);
 
@@ -304,13 +302,6 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
         }
 
         return config;
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]Client Project Generator[/]");
-        AnsiConsole.WriteLine();
     }
 
     /// <summary>

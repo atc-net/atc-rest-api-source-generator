@@ -22,8 +22,6 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
         ArgumentNullException.ThrowIfNull(settings);
         cancellationToken.ThrowIfCancellationRequested();
 
-        WriteHeader();
-
         return AnsiConsole
             .Status()
             .Spinner(Spinner.Known.Dots)
@@ -273,13 +271,6 @@ public sealed class SpecMergeCommand : Command<SpecMergeCommandSettings>
         table.AddRow("Total schemas", mergeResult.TotalSchemas.ToString(CultureInfo.InvariantCulture));
 
         AnsiConsole.Write(table);
-        AnsiConsole.WriteLine();
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]OpenAPI Specification Merge Tool[/]");
         AnsiConsole.WriteLine();
     }
 }

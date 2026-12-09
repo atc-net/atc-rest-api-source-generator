@@ -205,7 +205,7 @@ public sealed class MigrateExecuteCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task MigrateExecute_DisplaysHeader()
+    public async Task MigrateExecute_WritesNoHeader()
     {
         // Arrange
         Directory.CreateDirectory(tempOutputDir);
@@ -226,6 +226,6 @@ public sealed class MigrateExecuteCommandTests : IDisposable
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("Migration Executor", cleanOutput, StringComparison.Ordinal);
+        Assert.StartsWith("Solution:", cleanOutput, StringComparison.Ordinal);
     }
 }

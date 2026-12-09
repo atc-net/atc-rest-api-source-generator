@@ -28,8 +28,6 @@ public sealed class SpecSplitCommand : Command<SpecSplitCommandSettings>
         ArgumentNullException.ThrowIfNull(settings);
         cancellationToken.ThrowIfCancellationRequested();
 
-        WriteHeader();
-
         return AnsiConsole
             .Status()
             .Spinner(Spinner.Known.Dots)
@@ -232,12 +230,5 @@ public sealed class SpecSplitCommand : Command<SpecSplitCommandSettings>
 
         AnsiConsole.WriteLine();
         AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"[green]✓ Split specification written to:[/] {outputDir}");
-    }
-
-    private static void WriteHeader()
-    {
-        AnsiConsole.Write(new FigletText("ATC REST API").Color(Color.Blue));
-        AnsiConsole.MarkupLine("[dim]OpenAPI Specification Split Tool[/]");
-        AnsiConsole.WriteLine();
     }
 }

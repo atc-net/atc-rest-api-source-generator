@@ -117,7 +117,7 @@ public sealed class OptionsValidateCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task OptionsValidate_DisplaysHeader()
+    public async Task OptionsValidate_WritesNoHeader()
     {
         // Arrange - Create a valid options file first
         Directory.CreateDirectory(tempOutputDir);
@@ -137,7 +137,7 @@ public sealed class OptionsValidateCommandTests : IDisposable
 
         // Assert
         var cleanOutput = CliTestHelper.StripAnsiCodes(output);
-        Assert.Contains("Options File Validator", cleanOutput, StringComparison.Ordinal);
+        Assert.StartsWith("Validating:", cleanOutput, StringComparison.Ordinal);
     }
 
     [Fact]
