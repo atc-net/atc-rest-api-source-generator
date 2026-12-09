@@ -43,7 +43,7 @@ internal static class PackageVersionDefaults
     /// <summary>
     /// Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet in a scaffolded Aspire AppHost.
     /// </summary>
-    public const string AspireVersion = "17.0.0";
+    public const string AspireVersion = "17.0.1";
 
     /// <summary>
     /// Fallback version for Atc.Rest.Api.SourceGenerator when NuGet cannot be reached: the CLI's own version, since the
