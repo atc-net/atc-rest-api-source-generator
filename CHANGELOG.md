@@ -3,6 +3,19 @@
 > ⬆️ **Upgrading from 2.x?** The entries below list the commits of each release. What to change in a project, and
 > why, is in the wiki: [Upgrading to v3](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Upgrading-to-v3).
 
+## [3.5.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.4.1...v3.5.0) (2026-12-09)
+
+
+### New features
+
+* **analyzers:** ATC_API_CLT003 suggests KnownOr for Enum.TryParse and Enum.Parse on an extensible enum, and ATC_API_CLT004 does not report a comparison of a value KnownOr gives - it is always a listed one - and names KnownOr as a fix ([0b14c34](https://github.com/atc-net/atc-rest-api-source-generator/commit/0b14c348e7a04c8038d10d0fe25541a4d172d320))
+* **client:** an extensible enum has KnownOr(fallback) - the value when the specification lists it, otherwise the fallback, also for default and, on a nullable value, for none; new DeviceStatus(text).KnownOr(DeviceStatus.Offline) replaces the IsKnown pattern a parse with a fallback needed, and a specification value named KnownOr becomes the member KnownOrMember ([56a904e](https://github.com/atc-net/atc-rest-api-source-generator/commit/56a904eaad01c10dde7bf30a6cbdb7edff4b0391))
+
+
+### Code refactoring
+
+* **cli:** read the enum options with Atc's TryParseEnumByName instead of EnumOptionHelper.TryParse - by name in any casing and never by number, as before; EnumOptionHelper keeps ValidValues, and tests pin a comma list as invalid and a padded value as valid ([e2f57f4](https://github.com/atc-net/atc-rest-api-source-generator/commit/e2f57f46cc26064c35276acb0abdcf7173ac52ac))
+
 ## [3.4.1](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.4.0...v3.4.1) (2026-12-03)
 
 
