@@ -28,17 +28,17 @@ internal static class PackageVersionDefaults
     /// <summary>
     /// Microsoft.NET.Test.Sdk in a test project scaffolded without the coding rules (as their test props pin it).
     /// </summary>
-    public const string TestSdkVersion = "18.12.0";
+    public const string TestSdkVersion = "18.13.0";
 
     /// <summary>
     /// xunit.v3 in a test project scaffolded without the coding rules (as their test props pin it).
     /// </summary>
-    public const string XunitVersion = "4.0.3";
+    public const string XunitVersion = "4.0.4";
 
     /// <summary>
     /// xunit.runner.visualstudio in a test project scaffolded without the coding rules (as their test props pin it).
     /// </summary>
-    public const string XunitRunnerVisualStudioVersion = "4.0.1";
+    public const string XunitRunnerVisualStudioVersion = "4.0.2";
 
     /// <summary>
     /// Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet in a scaffolded Aspire AppHost.
