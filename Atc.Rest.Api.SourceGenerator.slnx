@@ -48,6 +48,15 @@
     <Project Path="sample/NexusSample/NexusSample.Api/NexusSample.Api.csproj" />
     <Project Path="sample/NexusSample/NexusSample.ApiClient/NexusSample.ApiClient.csproj" />
   </Folder>
+  <Folder Name="/sample/HttpsRedirectDemo/">
+    <File Path="sample/HttpsRedirectDemo/HttpsRedirectDemo.yaml" />
+    <File Path="sample/HttpsRedirectDemo/README.md" />
+    <Project Path="sample/HttpsRedirectDemo/HttpsRedirectDemo.Api.Contracts/HttpsRedirectDemo.Api.Contracts.csproj" />
+    <Project Path="sample/HttpsRedirectDemo/HttpsRedirectDemo.Api.Domain/HttpsRedirectDemo.Api.Domain.csproj" />
+    <Project Path="sample/HttpsRedirectDemo/HttpsRedirectDemo.Api/HttpsRedirectDemo.Api.csproj" />
+    <Project Path="sample/HttpsRedirectDemo/HttpsRedirectDemo.Aspire/HttpsRedirectDemo.Aspire.csproj" />
+    <Project Path="sample/HttpsRedirectDemo/HttpsRedirectDemo.ClientApp/HttpsRedirectDemo.ClientApp.csproj" />
+  </Folder>
   <Folder Name="/sample/" />
   <Folder Name="/sample/ThirdParty-EPO-Clients/" />
   <Folder Name="/sample/ThirdParty-EPO-Clients/EloverblikCustomerApiClient/">

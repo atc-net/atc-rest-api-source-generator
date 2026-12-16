@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http (redirected)": {
+      "commandName": "Project"
+    },
+    "https (direct)": {
+      "commandName": "Project",
+      "commandLineArgs": "--https"
+    }
+  }
+}

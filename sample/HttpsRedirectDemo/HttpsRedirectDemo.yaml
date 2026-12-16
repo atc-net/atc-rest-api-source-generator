@@ -1,0 +1,116 @@
+openapi: 3.1.1
+info:
+  title: HttpsRedirectDemo API
+  description: |
+    A small device API that requires a bearer token and redirects every http request to https. A client
+    that is given the http address follows the redirect, and this API shows what arrives on each side.
+  version: v1
+servers:
+  - url: /api/v1
+    description: Api version 1
+security:
+  - bearerAuth: []
+tags:
+  - name: devices
+    description: The devices
+paths:
+  /devices:
+    get:
+      tags:
+        - devices
+      summary: Get devices
+      description: Get the devices, streamed one by one as they are read.
+      operationId: getDevices
+      x-return-async-enumerable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+        '401':
+          description: Unauthorized
+    post:
+      tags:
+        - devices
+      summary: Create a device
+      description: Create a device from a name.
+      operationId: createDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeviceRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '401':
+          description: Unauthorized
+  /devices/{deviceId}:
+    get:
+      tags:
+        - devices
+      summary: Get a device
+      description: Get one device by its id.
+      operationId: getDeviceById
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          description: The id of the device.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+components:
+  schemas:
+    Device:
+      title: Device
+      type: object
+      description: A device.
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The id of the device.
+        name:
+          type: string
+          description: The name of the device.
+    CreateDeviceRequest:
+      title: CreateDeviceRequest
+      type: object
+      description: The device to create.
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: The name of the device.
+          minLength: 1
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: A bearer token (the demo host accepts any token, and answers 401 without one)
