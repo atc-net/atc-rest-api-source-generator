@@ -98,6 +98,19 @@ public partial class DeleteOrderEndpointResult : EndpointResponse, IDeleteOrderE
     public static DeleteOrderEndpointResult WithStatus(HttpStatusCode statusCode, ProblemDetails? problem = null)
         => Create(statusCode, problem);
 
+    /// <summary>
+    /// Creates the result of an answer that is not the operation's - its request was sent on as another method when the
+    /// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,
+    /// a gateway's): not a success, whatever its status, with a problem whose detail says why.
+    /// </summary>
+    public static DeleteOrderEndpointResult Unanswered(HttpStatusCode statusCode, string reason)
+        => new(new EndpointResponse(
+            isSuccess: false,
+            statusCode: statusCode,
+            content: reason,
+            contentObject: ProblemDetailsFactory.Create(statusCode, reason),
+            headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
+
     private static DeleteOrderEndpointResult Create(
         HttpStatusCode statusCode,
         object? contentObject)
@@ -109,7 +122,7 @@ public partial class DeleteOrderEndpointResult : EndpointResponse, IDeleteOrderE
             headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
 
     public bool IsNoContent
-        => StatusCode == HttpStatusCode.NoContent;
+        => IsSuccess && StatusCode == HttpStatusCode.NoContent;
 
     public bool IsNotFound
         => StatusCode == HttpStatusCode.NotFound;

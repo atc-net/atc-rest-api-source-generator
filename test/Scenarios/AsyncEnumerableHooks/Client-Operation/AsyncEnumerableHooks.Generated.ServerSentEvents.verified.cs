@@ -143,8 +143,9 @@ public sealed class ServerSentEventReconnectPolicy
 
     /// <summary>
     /// Called when a connection ends: with the exception of a broken connection (or of an event that could not be read),
-    /// or the status of an answer that is not the stream (a 204 or a 4xx is the last one); both null when the server
-    /// ended the stream or the caller stopped reading. Every <see cref="OnConnected"/> is followed by one.
+    /// or the status of an answer that is not the stream (a 204, a 4xx or a success that is not the stream - a page
+    /// where a followed redirect landed - is the last one); both null when the server ended the stream or the caller
+    /// stopped reading. Every <see cref="OnConnected"/> is followed by one.
     /// </summary>
     public Action<Exception?, HttpStatusCode?>? OnDisconnected { get; set; }
 }
@@ -158,7 +159,8 @@ public static class ServerSentEventResume
     /// <summary>
     /// Yields the items of every connection: each call sends the id of the last event read; after the stream ends
     /// the server's <c>retry:</c> is waited, after a failure (a broken connection, a 5xx, a 408 or a 429) the
-    /// policy's waits. A 204 or another 4xx ends the reading - the server says there is nothing to resume. An event
+    /// policy's waits. A 204 or another 4xx ends the reading - the server says there is nothing to resume - and so
+    /// does a success that is not the stream (a page where a followed redirect landed, a sign-in's). An event
     /// whose data cannot be read ends its connection; the next one sends its id, so it is not read again.
     /// </summary>
     /// <typeparam name="T">The item.</typeparam>
@@ -204,8 +206,11 @@ public static class ServerSentEventResume
                 var connected = false;
                 try
                 {
+                    // A success that is not the stream - a page where a followed redirect landed - is no answer to resume
                     var status = (int)result.StatusCode;
-                    if (status == 204 || (status is >= 400 and < 500 && status != 408 && status != 429))
+                    if (status == 204 ||
+                        (status is >= 200 and < 300 && !result.IsSuccess) ||
+                        (status is >= 400 and < 500 && status != 408 && status != 429))
                     {
                         policy.OnDisconnected?.Invoke(null, result.StatusCode);
                         yield break;

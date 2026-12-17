@@ -27,6 +27,7 @@ internal static class TypeScriptApiClientRuntime
         sb.AppendLine("  contentType?: string;");
         sb.AppendLine("  /** The result arms of the operation's union (the generated client passes them): a status it does not declare is folded into one it does. */");
         sb.AppendLine("  arms?: readonly string[];");
+        TypeScriptAnswerPage.AppendRequestOption(sb);
         TypeScriptResponseHeaders.AppendRequestOption(sb, hasResponseHeaders);
         sb.AppendLine("  /** Called for every Server-Sent Event that is yielded as an item, before it is yielded: with the id to send as Last-Event-ID to continue the stream after it. */");
         sb.AppendLine("  onEvent?: (event: ServerSentEventInfo) => void;");

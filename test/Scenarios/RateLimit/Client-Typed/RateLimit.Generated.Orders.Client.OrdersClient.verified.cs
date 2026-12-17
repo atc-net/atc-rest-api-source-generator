@@ -47,6 +47,12 @@ public sealed class OrdersClient : IOrdersClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.ListOrders);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::RateLimit.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -66,6 +72,12 @@ public sealed class OrdersClient : IOrdersClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.CreateOrder);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::RateLimit.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -84,6 +96,12 @@ public sealed class OrdersClient : IOrdersClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.GetOrderById);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::RateLimit.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -102,6 +120,12 @@ public sealed class OrdersClient : IOrdersClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Delete, url);
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.DeleteOrder);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Delete) is { } unanswered)
+        {
+            throw global::RateLimit.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

@@ -52,6 +52,11 @@ public sealed class UpdateAdminSettingsEndpoint : IUpdateAdminSettingsEndpoint
         global::SecurityAtcExt.Generated.ApiRequest.Stamp(requestMessage, global::SecurityAtcExt.Generated.ApiOperations.UpdateAdminSettings, global::SecurityAtcExt.Generated.ApiOperationSecurities.UpdateAdminSettings);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::SecurityAtcExt.Generated.ApiRequest.Unanswered(response, HttpMethod.Put, ("200", "application/json")) is { } unanswered)
+        {
+            return UpdateAdminSettingsEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<AdminSettings>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

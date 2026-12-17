@@ -49,6 +49,11 @@ public sealed class ListNotificationsEndpoint : IListNotificationsEndpoint
         global::Polymorphism.Generated.ApiRequest.Stamp(requestMessage, global::Polymorphism.Generated.ApiOperations.ListNotifications);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Polymorphism.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return ListNotificationsEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<Notification>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

@@ -59,6 +59,8 @@ export interface RequestOptions {
   contentType?: string;
   /** The result arms of the operation's union (the generated client passes them): a status it does not declare is folded into one it does. */
   arms?: readonly string[];
+  /** The pages the operation answers each success status with ('text/html', 'application/xhtml+xml'), by status ('200'), or true for any page with any status: such a page is read as its answer, not taken for a sign-in's or a gateway's where a redirect landed (the generated client passes it). */
+  answersPage?: boolean | Readonly<Record<string, readonly string[]>>;
   /** Called for every Server-Sent Event that is yielded as an item, before it is yielded: with the id to send as Last-Event-ID to continue the stream after it. */
   onEvent?: (event: ServerSentEventInfo) => void;
   /** Retry for this request (the generated client passes it for operations with their own x-retry-* settings). */
@@ -358,6 +360,38 @@ function fitToArms<T>(result: ApiResult<T>, arms: readonly string[] | undefined)
     : { status: declared, data: ('data' in result ? result.data : undefined) as T, response: result.response } as ApiResult<T>;
 }
 
+/**
+ * Why a success is not the operation's answer: a page (HTML, XHTML) - where a followed redirect lands, a sign-in's
+ * or a gateway's - that the operation does not answer the status with (answersPage; none for a status it does not
+ * declare); else undefined. Any other body, and an empty one - a 204 or a 205 carries none, whatever its
+ * Content-Type says - is the operation's to read. The answer to a HEAD has no body: it comes without its length,
+ * and is judged by its Content-Type.
+ */
+function unansweredPage(status: number, contentType: unknown, contentLength: unknown, url: string | undefined, answersPage: boolean | Readonly<Record<string, readonly string[]>> | undefined): string | undefined {
+  const mediaType = (String(contentType ?? '').split(';')[0] ?? '').trim().toLowerCase();
+  const pages = answersPage && answersPage !== true ? (answersPage[String(status)] ?? []) : [];
+  if (answersPage === true || pages.includes(mediaType) || status < 200 || status >= 300 || status === 204 || status === 205 || String(contentLength ?? '') === '0' || (mediaType !== 'text/html' && mediaType !== 'application/xhtml+xml')) {
+    return undefined;
+  }
+
+  return 'The ' + status + ' answer' + (url ? ' from ' + addressOf(url) : '') + ' is ' + mediaType + ', a page the operation does not answer with.';
+}
+
+/** The address without its query, fragment or user info: a presigned address's signature is a credential, and an error ends up in logs. */
+function addressOf(url: string): string {
+  try {
+    const address = new URL(url);
+    return address.origin + address.pathname;
+  } catch {
+    return url.split(/[?#]/)[0] ?? url;
+  }
+}
+
+/** The address that answered: the last one a followed redirect went to (Node's http adapter, XHR), else the request's. */
+function answeredUrl(response: AxiosResponse<unknown>): string | undefined {
+  return response.request?.res?.responseUrl ?? response.request?.responseURL ?? response.config?.url;
+}
+
 /** A request's config with what the operation reads: every body is asked for as bytes (responseType), and bodyType says what to make of them. */
 type BodyRequestConfig = AxiosRequestConfig & { bodyType?: 'json' | 'text' | 'arraybuffer' | 'auto' };
 
@@ -498,6 +532,12 @@ export class ApiClient {
       throw new Error('retryWithBackoff resolved without executing the request');
     }
 
+    // A page where a followed redirect landed (a sign-in's, a gateway's) is no answer
+    const unanswered = unansweredPage(response.status, response.headers?.['content-type'], method.toUpperCase() === 'HEAD' ? undefined : response.headers?.['content-length'], answeredUrl(response), options?.answersPage);
+    if (unanswered !== undefined) {
+      return { status: 'parseError', error: new Error(unanswered), response } as ApiResult<T>;
+    }
+
     if (Object.prototype.toString.call(response.data) === '[object ArrayBuffer]' || ArrayBuffer.isView(response.data)) {
       const bytes = response.data as unknown as ArrayBuffer;
       const fileType = String(response.headers?.['content-type'] ?? response.headers?.['Content-Type'] ?? '');
@@ -555,6 +595,12 @@ export class ApiClient {
       }
 
       throw new ApiError(response.status, response.statusText, 'Stream request failed', response);
+    }
+
+    const unanswered = unansweredPage(response.status, response.headers?.['content-type'], method.toUpperCase() === 'HEAD' ? undefined : response.headers?.['content-length'], answeredUrl(response), options?.answersPage);
+    if (unanswered !== undefined) {
+      await response.data?.cancel().catch(() => undefined);
+      throw new ApiError(response.status, response.statusText, unanswered, response);
     }
 
     const reader = response.data?.getReader();

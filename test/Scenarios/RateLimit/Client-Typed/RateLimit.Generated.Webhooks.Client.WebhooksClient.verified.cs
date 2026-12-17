@@ -49,6 +49,12 @@ public sealed class WebhooksClient : IWebhooksClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.ReceiveWebhook);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            throw global::RateLimit.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

@@ -93,6 +93,21 @@ public partial class StreamItemEventsEndpointResult : StreamingEndpointResponse<
     public static StreamItemEventsEndpointResult WithStatus(HttpStatusCode statusCode, ProblemDetails? problem = null)
         => Create(statusCode, problem);
 
+    /// <summary>
+    /// Creates the result of an answer that is not the operation's - its request was sent on as another method when the
+    /// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,
+    /// a gateway's): not a success, whatever its status, with a problem whose detail says why.
+    /// </summary>
+    public static StreamItemEventsEndpointResult Unanswered(HttpStatusCode statusCode, string reason)
+        => new(new StreamingEndpointResponse<Item>(
+            isSuccess: false,
+            statusCode: statusCode,
+            content: null,
+            errorContent: reason,
+            httpResponse: null,
+            errorContentObject: ProblemDetailsFactory.Create(statusCode, reason),
+            headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
+
     private static StreamItemEventsEndpointResult Create(
         HttpStatusCode statusCode,
         object? contentObject,
@@ -113,7 +128,7 @@ public partial class StreamItemEventsEndpointResult : StreamingEndpointResponse<
         => ErrorContentObject ?? ErrorContent;
 
     public bool IsOk
-        => StatusCode == HttpStatusCode.OK;
+        => IsSuccess && StatusCode == HttpStatusCode.OK;
 
     public bool IsInternalServerError
         => StatusCode == HttpStatusCode.InternalServerError;

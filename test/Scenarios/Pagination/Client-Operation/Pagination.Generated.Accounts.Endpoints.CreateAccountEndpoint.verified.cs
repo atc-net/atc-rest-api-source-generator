@@ -52,6 +52,11 @@ public sealed class CreateAccountEndpoint : ICreateAccountEndpoint
         global::Pagination.Generated.ApiRequest.Stamp(requestMessage, global::Pagination.Generated.ApiOperations.CreateAccount);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Pagination.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            return CreateAccountEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Account>(HttpStatusCode.Created);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

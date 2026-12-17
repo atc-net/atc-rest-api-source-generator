@@ -167,7 +167,7 @@ public sealed class PackageInstallTests(PackedGeneratorFixture package) : IClass
     /// <summary>
     /// The trim- and Native AOT-ready Atc.Rest.Client the generated per-operation client needs.
     /// </summary>
-    private const string AtcRestClientReference = """<PackageReference Include="Atc.Rest.Client" Version="2.7.0" />""";
+    private const string AtcRestClientReference = """<PackageReference Include="Atc.Rest.Client" Version="2.8.1" />""";
 
     [Fact]
     public async Task APackedGenerator_GeneratesAClientThatCompiles_InAStrictConsumer()
@@ -415,7 +415,7 @@ public sealed class PackageInstallTests(PackedGeneratorFixture package) : IClass
                <ItemGroup>
                  <PackageReference Include="Atc.Rest.Api.SourceGenerator" Version="{package.Version}" />
                  {AtcRestClientReference}
-                 <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.13" />
+                 <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
                </ItemGroup>
                <ItemGroup>
                  <AdditionalFiles Include="PetStoreSimple.yaml" />
@@ -458,7 +458,7 @@ public sealed class PackageInstallTests(PackedGeneratorFixture package) : IClass
                <ItemGroup>
                  <PackageReference Include="Atc.Rest.Api.SourceGenerator" Version="{package.Version}" />
                  {AtcRestClientReference}
-                 <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.13" />
+                 <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
                </ItemGroup>
                <ItemGroup>
                  <AdditionalFiles Include="Contoso.yaml" />

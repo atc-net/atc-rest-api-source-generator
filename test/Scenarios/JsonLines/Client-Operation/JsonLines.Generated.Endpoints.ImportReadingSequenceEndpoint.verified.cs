@@ -52,6 +52,11 @@ public sealed class ImportReadingSequenceEndpoint : IImportReadingSequenceEndpoi
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.ImportReadingSequence);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("202", "application/json")) is { } unanswered)
+        {
+            return ImportReadingSequenceEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<ImportSummary>(HttpStatusCode.Accepted);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

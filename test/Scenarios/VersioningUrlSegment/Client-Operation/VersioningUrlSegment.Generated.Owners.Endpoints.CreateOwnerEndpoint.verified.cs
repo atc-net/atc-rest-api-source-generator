@@ -52,6 +52,11 @@ public sealed class CreateOwnerEndpoint : ICreateOwnerEndpoint
         global::VersioningUrlSegment.Generated.ApiRequest.Stamp(requestMessage, global::VersioningUrlSegment.Generated.ApiOperations.CreateOwner);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::VersioningUrlSegment.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            return CreateOwnerEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Owner>(HttpStatusCode.Created);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

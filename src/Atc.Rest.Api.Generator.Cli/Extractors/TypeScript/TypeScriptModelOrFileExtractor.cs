@@ -48,6 +48,39 @@ public static class TypeScriptModelOrFileExtractor
             : "      responseType: 'arraybuffer',\n      bodyType: options?.responseType === 'blob' ? 'arraybuffer' : options?.responseType ?? 'auto',";
 
     /// <summary>
+    /// Appends the Fetch ApiClient's module-level <c>isFileAnswer</c> function: whether the answer to a model or a file
+    /// is the file - its media type is no model's (JSON or XML) - which is then read as a Blob whatever its media type,
+    /// a text one too, as Axios reads it.
+    /// </summary>
+    public static void AppendFetchIsFileAnswer(
+        StringBuilder sb,
+        bool hasModelOrFile)
+    {
+        ArgumentNullException.ThrowIfNull(sb);
+
+        if (!hasModelOrFile)
+        {
+            return;
+        }
+
+        sb.AppendLine("/** A model or a file: the answer is the file - a Blob, whatever its media type - when it is no model's (JSON or XML). */");
+        sb.AppendLine("function isFileAnswer(contentType: string | null): boolean {");
+        sb.AppendLine("  const mediaType = (String(contentType ?? '').split(';')[0] ?? '').trim().toLowerCase();");
+        sb.AppendLine("  return mediaType.length > 0 && !/^(application\\/json|application\\/xml|text\\/xml)$|\\+(json|xml)$/.test(mediaType);");
+        sb.AppendLine("}");
+        sb.AppendLine();
+    }
+
+    /// <summary>
+    /// The Fetch <c>responseType</c> handed to the response read: a model or a file answered with the file is read as a
+    /// Blob (<c>isFileAnswer</c>); else the request's.
+    /// </summary>
+    public static string FetchResponseType(bool hasModelOrFile)
+        => hasModelOrFile
+            ? "options?.modelOrFile && isFileAnswer(response.headers.get('Content-Type')) ? 'blob' : options?.responseType"
+            : "options?.responseType";
+
+    /// <summary>
     /// Appends the Axios read of a model answer that was asked for as bytes: its body (JSON or XML) is read back as text
     /// and transformed like any body, while a file answer stays a Blob.
     /// </summary>

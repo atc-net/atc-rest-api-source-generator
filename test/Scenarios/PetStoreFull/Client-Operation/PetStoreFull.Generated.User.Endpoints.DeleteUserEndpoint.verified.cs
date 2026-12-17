@@ -52,6 +52,11 @@ public sealed class DeleteUserEndpoint : IDeleteUserEndpoint
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.DeleteUser, global::PetStoreFull.Generated.ApiOperationSecurities.DeleteUser);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Delete) is { } unanswered)
+        {
+            return DeleteUserEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

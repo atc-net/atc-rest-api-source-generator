@@ -65,6 +65,11 @@ public sealed class TrackEventEndpoint : ITrackEventEndpoint
         global::CookieParameters.Generated.ApiRequest.Stamp(requestMessage, global::CookieParameters.Generated.ApiOperations.TrackEvent);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::CookieParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            return TrackEventEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.NoContent);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

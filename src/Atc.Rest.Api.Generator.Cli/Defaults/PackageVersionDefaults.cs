@@ -61,9 +61,11 @@ internal static class PackageVersionDefaults
     /// StreamFraming, typed errors and headers on StreamingEndpointResponse&lt;T&gt;) and the default error response
     /// without a type (2.5.0); the typed client's Result style reads an event stream with its ServerSentEventReader
     /// (2.6.0); a streamed request body is sent by its request builder (WithStreamedBody), and an empty text body is
-    /// read as the empty text (2.7.0).
+    /// read as the empty text (2.7.0); a page or a request sent on as another method (a followed redirect) is told from
+    /// the answer, and a download that declares a page registers a success for its media type (2.8.0); the answer to a
+    /// HEAD is judged by its media type, so a HEAD that landed on a sign-in page is no success (2.8.1).
     /// </remarks>
-    public static readonly Version RestClientMinFallback = new(2, 7, 0);
+    public static readonly Version RestClientMinFallback = new(2, 8, 1);
 
     /// <summary>
     /// Fallback minimum version for Microsoft.Extensions.Http.Resilience.
@@ -84,6 +86,21 @@ internal static class PackageVersionDefaults
     /// Fallback minimum version for Microsoft.AspNetCore.SignalR.Client.
     /// </summary>
     public static readonly Version SignalRClientMinFallback = new(10, 0, 13);
+
+    /// <summary>
+    /// The version to write into a project: the latest on the feed, but never one older than the generated code needs -
+    /// a feed that does not have the minimum yet (a mirror that lags, a release on its way) would otherwise scaffold a
+    /// project whose first build stops with the package's DEP rule.
+    /// </summary>
+    /// <param name="latest">The latest stable version on the feed, or <see langword="null"/> when it was not found.</param>
+    /// <param name="minimum">The version the generated code needs.</param>
+    /// <returns>The later of the two.</returns>
+    public static Version AtLeast(
+        Version? latest,
+        Version minimum)
+        => latest is null || latest < minimum
+            ? minimum
+            : latest;
 
     private static Version OwnVersion()
     {

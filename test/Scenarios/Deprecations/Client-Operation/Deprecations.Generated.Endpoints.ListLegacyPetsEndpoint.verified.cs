@@ -51,6 +51,11 @@ public sealed class ListLegacyPetsEndpoint : IListLegacyPetsEndpoint
         global::Deprecations.Generated.ApiRequest.Stamp(requestMessage, global::Deprecations.Generated.ApiOperations.ListLegacyPets);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Deprecations.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return ListLegacyPetsEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<LegacyPet>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

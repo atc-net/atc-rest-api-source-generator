@@ -49,6 +49,11 @@ public sealed class LogoutUserEndpoint : ILogoutUserEndpoint
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.LogoutUser, global::PetStoreFull.Generated.ApiOperationSecurities.LogoutUser);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Get) is { } unanswered)
+        {
+            return LogoutUserEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

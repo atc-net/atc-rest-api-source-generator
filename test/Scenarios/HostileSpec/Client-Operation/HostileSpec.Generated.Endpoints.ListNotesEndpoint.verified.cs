@@ -71,6 +71,11 @@ public sealed class ListNotesEndpoint : IListNotesEndpoint
         global::HostileSpec.Generated.ApiRequest.Stamp(requestMessage, global::HostileSpec.Generated.ApiOperations.ListNotes, global::HostileSpec.Generated.ApiOperationSecurities.ListNotes);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HostileSpec.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return ListNotesEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<Note>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

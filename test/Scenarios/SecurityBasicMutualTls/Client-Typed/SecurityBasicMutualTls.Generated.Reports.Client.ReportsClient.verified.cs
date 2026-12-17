@@ -47,6 +47,12 @@ public sealed class ReportsClient : IReportsClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::SecurityBasicMutualTls.Generated.ApiRequest.Stamp(requestMessage, global::SecurityBasicMutualTls.Generated.ApiOperations.ListReports, global::SecurityBasicMutualTls.Generated.ApiOperationSecurities.ListReports);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityBasicMutualTls.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::SecurityBasicMutualTls.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

@@ -401,9 +401,11 @@ public sealed class MigrateExecuteCommand : AsyncCommand<MigrateExecuteCommandSe
                 var sourceGeneratorVersion = TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
                     PackageVersionDefaults.SourceGeneratorPackageId,
                     cancellationToken)) ?? PackageVersionDefaults.SourceGeneratorFallback;
-                var restClientVersion = TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
-                    PackageVersionDefaults.RestClientPackageId,
-                    cancellationToken)) ?? PackageVersionDefaults.RestClientMinFallback;
+                var restClientVersion = PackageVersionDefaults.AtLeast(
+                    TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
+                        PackageVersionDefaults.RestClientPackageId,
+                        cancellationToken)),
+                    PackageVersionDefaults.RestClientMinFallback);
 
                 // Step 7: Modify project files
                 ctx.Status(dryRun ? "Analyzing project modifications..." : "Modifying project files...");

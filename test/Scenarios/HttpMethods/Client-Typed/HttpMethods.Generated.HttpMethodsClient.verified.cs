@@ -47,6 +47,12 @@ public sealed class HttpMethodsClient : IHttpMethodsClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.ListResources);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::HttpMethods.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -68,6 +74,12 @@ public sealed class HttpMethodsClient : IHttpMethodsClient
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.QueryResources);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Query, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::HttpMethods.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -86,6 +98,12 @@ public sealed class HttpMethodsClient : IHttpMethodsClient
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.ProbeResources);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Head, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::HttpMethods.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -97,6 +115,12 @@ public sealed class HttpMethodsClient : IHttpMethodsClient
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.DescribeResources);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Options) is { } unanswered)
+        {
+            throw global::HttpMethods.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -108,6 +132,12 @@ public sealed class HttpMethodsClient : IHttpMethodsClient
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.TraceResources);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Trace, ("200", "message/http")) is { } unanswered)
+        {
+            throw global::HttpMethods.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -126,6 +156,12 @@ public sealed class HttpMethodsClient : IHttpMethodsClient
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.LinkResource);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, new HttpMethod("LINK")) is { } unanswered)
+        {
+            throw global::HttpMethods.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

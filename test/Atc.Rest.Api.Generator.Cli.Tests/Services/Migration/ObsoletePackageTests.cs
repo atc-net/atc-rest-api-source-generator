@@ -48,8 +48,9 @@ public sealed class ObsoletePackageTests : IDisposable
     [InlineData("Atc.Rest.MinimalApi", "2.0.41", "3.1.1")]
     [InlineData("Atc.Rest.MinimalApi", "3.0.1", "3.1.1")]
     [InlineData("Atc.Rest.MinimalApi", "3.1.0", "3.1.1")]
-    [InlineData("Atc.Rest.Client", "1.0.79", "2.7.0")]
-    [InlineData("Atc.Rest.Client", "2.6.0", "2.7.0")]
+    [InlineData("Atc.Rest.Client", "1.0.79", "2.8.1")]
+    [InlineData("Atc.Rest.Client", "2.7.0", "2.8.1")]
+    [InlineData("Atc.Rest.Client", "2.8.0", "2.8.1")]
     public void Analyze_APackageOlderThanTheGeneratedCodeNeeds_IsToBeUpgraded(
         string package,
         string version,
@@ -71,8 +72,8 @@ public sealed class ObsoletePackageTests : IDisposable
 
     [Theory]
     [InlineData("Atc.Rest.MinimalApi", "3.1.1")]
-    [InlineData("Atc.Rest.Client", "2.7.0")]
-    [InlineData("Atc.Rest.Client", "2.7.1-preview.3")]
+    [InlineData("Atc.Rest.Client", "2.8.1")]
+    [InlineData("Atc.Rest.Client", "2.8.2-preview.3")]
     public void Analyze_APackageTheGeneratedCodeCanUse_IsNotToBeUpgraded(
         string package,
         string version)

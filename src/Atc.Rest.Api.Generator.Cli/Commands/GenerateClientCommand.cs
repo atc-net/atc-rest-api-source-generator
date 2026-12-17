@@ -86,9 +86,11 @@ public sealed class GenerateClientCommand : Command<GenerateClientCommandSetting
                 var sourceGeneratorVersion = TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
                     PackageVersionDefaults.SourceGeneratorPackageId,
                     cancellationToken)) ?? PackageVersionDefaults.SourceGeneratorFallback;
-                var restClientVersion = TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
-                    PackageVersionDefaults.RestClientPackageId,
-                    cancellationToken)) ?? PackageVersionDefaults.RestClientMinFallback;
+                var restClientVersion = PackageVersionDefaults.AtLeast(
+                    TaskHelper.RunSync(() => nugetFeedClient.GetLatestStableVersionAsync(
+                        PackageVersionDefaults.RestClientPackageId,
+                        cancellationToken)),
+                    PackageVersionDefaults.RestClientMinFallback);
 
                 // Step 1: Validate the OpenAPI specification
                 ctx.Status("Validating OpenAPI specification...");

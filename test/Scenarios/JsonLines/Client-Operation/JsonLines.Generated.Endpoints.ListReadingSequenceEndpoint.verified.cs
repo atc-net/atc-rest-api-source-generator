@@ -51,6 +51,14 @@ public sealed class ListReadingSequenceEndpoint : IListReadingSequenceEndpoint
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.ListReadingSequence);
         var response = await client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json-seq")) is { } unanswered)
+        {
+            using (response)
+            {
+                return ListReadingSequenceEndpointResult.Unanswered(response.StatusCode, unanswered);
+            }
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.GatewayTimeout);

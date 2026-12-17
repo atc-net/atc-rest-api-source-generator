@@ -80,6 +80,21 @@ public partial class ListAsyncEnumerableAccountsEndpointResult : StreamingEndpoi
     public static ListAsyncEnumerableAccountsEndpointResult WithStatus(HttpStatusCode statusCode, ProblemDetails? problem = null)
         => Create(statusCode, problem);
 
+    /// <summary>
+    /// Creates the result of an answer that is not the operation's - its request was sent on as another method when the
+    /// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,
+    /// a gateway's): not a success, whatever its status, with a problem whose detail says why.
+    /// </summary>
+    public static ListAsyncEnumerableAccountsEndpointResult Unanswered(HttpStatusCode statusCode, string reason)
+        => new(new StreamingEndpointResponse<Account>(
+            isSuccess: false,
+            statusCode: statusCode,
+            content: null,
+            errorContent: reason,
+            httpResponse: null,
+            errorContentObject: ProblemDetailsFactory.Create(statusCode, reason),
+            headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
+
     private static ListAsyncEnumerableAccountsEndpointResult Create(
         HttpStatusCode statusCode,
         object? contentObject,
@@ -100,7 +115,7 @@ public partial class ListAsyncEnumerableAccountsEndpointResult : StreamingEndpoi
         => ErrorContentObject ?? ErrorContent;
 
     public bool IsOk
-        => StatusCode == HttpStatusCode.OK;
+        => IsSuccess && StatusCode == HttpStatusCode.OK;
 
     public bool IsInternalServerError
         => StatusCode == HttpStatusCode.InternalServerError;

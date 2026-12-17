@@ -47,6 +47,12 @@ public sealed class StoreClient : IStoreClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.GetInventory, global::PetStoreFull.Generated.ApiOperationSecurities.GetInventory);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::PetStoreFull.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -66,6 +72,12 @@ public sealed class StoreClient : IStoreClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.PlaceOrder, global::PetStoreFull.Generated.ApiOperationSecurities.PlaceOrder);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::PetStoreFull.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -85,6 +97,12 @@ public sealed class StoreClient : IStoreClient
         requestMessage.Headers.Accept.ParseAdd("application/json, application/problem+json");
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.GetOrderById, global::PetStoreFull.Generated.ApiOperationSecurities.GetOrderById);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json"), ("200", "application/xml")) is { } unanswered)
+        {
+            throw global::PetStoreFull.Generated.ApiException.From(response, unanswered);
+        }
+
         if (response.IsSuccessStatusCode && XmlModelSupport.IsXmlMediaType(response.Content.Headers.ContentType?.MediaType))
         {
             return OrderXml.Read(XmlModelSupport.ParseContent(await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false)));
@@ -108,6 +126,12 @@ public sealed class StoreClient : IStoreClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Delete, url);
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.DeleteOrder, global::PetStoreFull.Generated.ApiOperationSecurities.DeleteOrder);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Delete) is { } unanswered)
+        {
+            throw global::PetStoreFull.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

@@ -55,6 +55,11 @@ public sealed class UpdateReadingsEndpoint : IUpdateReadingsEndpoint
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.UpdateReadings);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Put) is { } unanswered)
+        {
+            return UpdateReadingsEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.NoContent);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

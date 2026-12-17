@@ -29,6 +29,7 @@ namespace Atc.Rest.Api.Generator.Cli.Extractors.TypeScript;
 /// <param name="BodyMediaType">The declared request body (a multipart form's encoding), or <see langword="null"/>.</param>
 /// <param name="HeaderReadersOption">The response headers the result reads, or <see langword="null"/>.</param>
 /// <param name="BodyOptional">Whether a streamed body may be left out.</param>
+/// <param name="AnswersPageOption">The pages the operation answers each success status with (<c>{ 200: ['text/html'] }</c>), which are then not taken for a sign-in's or a gateway's, or <see langword="null"/>.</param>
 internal sealed record TypeScriptOperationModel(
     string MethodName,
     string Path,
@@ -55,4 +56,5 @@ internal sealed record TypeScriptOperationModel(
     string? SecurityOption,
     IOpenApiMediaType? BodyMediaType,
     IReadOnlyList<string>? HeaderReadersOption,
-    bool BodyOptional);
+    bool BodyOptional,
+    string? AnswersPageOption);

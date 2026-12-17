@@ -83,6 +83,12 @@ public sealed class HostileSpecClient : IHostileSpecClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::HostileSpec.Generated.ApiRequest.Stamp(requestMessage, global::HostileSpec.Generated.ApiOperations.ListNotes, global::HostileSpec.Generated.ApiOperationSecurities.ListNotes);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HostileSpec.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::HostileSpec.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -99,6 +105,12 @@ public sealed class HostileSpecClient : IHostileSpecClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Delete, url);
         global::HostileSpec.Generated.ApiRequest.Stamp(requestMessage, global::HostileSpec.Generated.ApiOperations.DeleteNotes, global::HostileSpec.Generated.ApiOperationSecurities.DeleteNotes);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HostileSpec.Generated.ApiRequest.Unanswered(response, HttpMethod.Delete) is { } unanswered)
+        {
+            throw global::HostileSpec.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -111,6 +123,12 @@ public sealed class HostileSpecClient : IHostileSpecClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::HostileSpec.Generated.ApiRequest.Stamp(requestMessage, global::HostileSpec.Generated.ApiOperations.CreateNote, global::HostileSpec.Generated.ApiOperationSecurities.CreateNote);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HostileSpec.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::HostileSpec.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

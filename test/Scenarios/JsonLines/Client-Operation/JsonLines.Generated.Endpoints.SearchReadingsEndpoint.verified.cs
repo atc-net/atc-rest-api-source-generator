@@ -60,6 +60,14 @@ public sealed class SearchReadingsEndpoint : ISearchReadingsEndpoint
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.SearchReadings);
         var response = await client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/x-ndjson")) is { } unanswered)
+        {
+            using (response)
+            {
+                return SearchReadingsEndpointResult.Unanswered(response.StatusCode, unanswered);
+            }
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

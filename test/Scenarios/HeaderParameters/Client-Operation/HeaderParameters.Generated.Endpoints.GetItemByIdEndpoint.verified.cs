@@ -56,6 +56,11 @@ public sealed class GetItemByIdEndpoint : IGetItemByIdEndpoint
         global::HeaderParameters.Generated.ApiRequest.Stamp(requestMessage, global::HeaderParameters.Generated.ApiOperations.GetItemById);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HeaderParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetItemByIdEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Item>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<Error>(HttpStatusCode.NotFound);

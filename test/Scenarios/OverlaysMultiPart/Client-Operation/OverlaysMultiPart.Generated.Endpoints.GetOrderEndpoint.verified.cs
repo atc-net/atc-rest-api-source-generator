@@ -52,6 +52,11 @@ public sealed class GetOrderEndpoint : IGetOrderEndpoint
         global::OverlaysMultiPart.Generated.ApiRequest.Stamp(requestMessage, global::OverlaysMultiPart.Generated.ApiOperations.GetOrder);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::OverlaysMultiPart.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetOrderEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Order>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.NotFound);

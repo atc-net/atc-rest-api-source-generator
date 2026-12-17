@@ -52,6 +52,11 @@ public sealed class CreateExportEndpoint : ICreateExportEndpoint
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.CreateExport);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("202", "application/json")) is { } unanswered)
+        {
+            return CreateExportEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<ExportJob>(HttpStatusCode.Accepted);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

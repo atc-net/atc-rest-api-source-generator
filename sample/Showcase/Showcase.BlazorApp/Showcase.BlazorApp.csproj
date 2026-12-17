@@ -17,7 +17,7 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="10.0.16" />
     <ProjectReference Include="..\..\..\src\Atc.Rest.Api.SourceGenerator\Atc.Rest.Api.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-    <PackageReference Include="Atc.Rest.Client" Version="2.7.0" />
+    <PackageReference Include="Atc.Rest.Client" Version="2.8.1" />
   </ItemGroup>
 
   <ItemGroup>

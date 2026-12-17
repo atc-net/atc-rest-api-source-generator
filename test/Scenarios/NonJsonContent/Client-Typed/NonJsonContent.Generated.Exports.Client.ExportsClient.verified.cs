@@ -45,6 +45,12 @@ public sealed class ExportsClient : IExportsClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.ExportCsv);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "text/csv")) is { } unanswered)
+        {
+            throw global::NonJsonContent.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
     }

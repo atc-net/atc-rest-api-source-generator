@@ -49,6 +49,12 @@ public sealed class DeviceApiClient : IDeviceApiClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::TypedClientResultStyle.Generated.ApiRequest.Stamp(requestMessage, global::TypedClientResultStyle.Generated.ApiOperations.ListDevices);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::TypedClientResultStyle.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return new EndpointResponse<List<Device>>(false, response.StatusCode, unanswered, null, ReadHeaders(response));
+        }
+
         return await BuildJsonResponseAsync<List<Device>>(response, jsonSerializerOptions, cancellationToken).ConfigureAwait(false);
     }
 
@@ -61,6 +67,12 @@ public sealed class DeviceApiClient : IDeviceApiClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::TypedClientResultStyle.Generated.ApiRequest.Stamp(requestMessage, global::TypedClientResultStyle.Generated.ApiOperations.CreateDevice);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::TypedClientResultStyle.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            return new EndpointResponse<Device>(false, response.StatusCode, unanswered, null, ReadHeaders(response));
+        }
+
         return await BuildJsonResponseAsync<Device>(response, jsonSerializerOptions, cancellationToken).ConfigureAwait(false);
     }
 
@@ -72,6 +84,12 @@ public sealed class DeviceApiClient : IDeviceApiClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::TypedClientResultStyle.Generated.ApiRequest.Stamp(requestMessage, global::TypedClientResultStyle.Generated.ApiOperations.GetDeviceById);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::TypedClientResultStyle.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return new EndpointResponse<Device>(false, response.StatusCode, unanswered, null, ReadHeaders(response));
+        }
+
         return await BuildJsonResponseAsync<Device>(response, jsonSerializerOptions, cancellationToken).ConfigureAwait(false);
     }
 
@@ -84,6 +102,12 @@ public sealed class DeviceApiClient : IDeviceApiClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::TypedClientResultStyle.Generated.ApiRequest.Stamp(requestMessage, global::TypedClientResultStyle.Generated.ApiOperations.UpdateDevice);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::TypedClientResultStyle.Generated.ApiRequest.Unanswered(response, HttpMethod.Put, ("200", "application/json")) is { } unanswered)
+        {
+            return new EndpointResponse<Device>(false, response.StatusCode, unanswered, null, ReadHeaders(response));
+        }
+
         return await BuildJsonResponseAsync<Device>(response, jsonSerializerOptions, cancellationToken).ConfigureAwait(false);
     }
 
@@ -95,6 +119,12 @@ public sealed class DeviceApiClient : IDeviceApiClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Delete, url);
         global::TypedClientResultStyle.Generated.ApiRequest.Stamp(requestMessage, global::TypedClientResultStyle.Generated.ApiOperations.DeleteDevice);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::TypedClientResultStyle.Generated.ApiRequest.Unanswered(response, HttpMethod.Delete) is { } unanswered)
+        {
+            return new EndpointResponse(false, response.StatusCode, unanswered, null, ReadHeaders(response));
+        }
+
         return await BuildEmptyResponseAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -106,6 +136,12 @@ public sealed class DeviceApiClient : IDeviceApiClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::TypedClientResultStyle.Generated.ApiRequest.Stamp(requestMessage, global::TypedClientResultStyle.Generated.ApiOperations.DownloadFirmware);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::TypedClientResultStyle.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/octet-stream")) is { } unanswered)
+        {
+            return new EndpointResponse<DownloadedFile>(false, response.StatusCode, unanswered, null, ReadHeaders(response));
+        }
+
         return await BuildBinaryResponseAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -117,6 +153,12 @@ public sealed class DeviceApiClient : IDeviceApiClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::TypedClientResultStyle.Generated.ApiRequest.Stamp(requestMessage, global::TypedClientResultStyle.Generated.ApiOperations.GetDeviceLog);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::TypedClientResultStyle.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "text/plain")) is { } unanswered)
+        {
+            return new EndpointResponse<string>(false, response.StatusCode, unanswered, null, ReadHeaders(response));
+        }
+
         return await BuildTextResponseAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

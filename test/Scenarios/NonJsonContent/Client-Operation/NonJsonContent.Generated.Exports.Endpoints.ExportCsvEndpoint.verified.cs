@@ -48,6 +48,11 @@ public sealed class ExportCsvEndpoint : IExportCsvEndpoint
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.ExportCsv);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "text/csv")) is { } unanswered)
+        {
+            return ExportCsvEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessTextResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

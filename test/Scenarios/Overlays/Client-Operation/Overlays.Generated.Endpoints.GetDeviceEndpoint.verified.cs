@@ -52,6 +52,11 @@ public sealed class GetDeviceEndpoint : IGetDeviceEndpoint
         global::Overlays.Generated.ApiRequest.Stamp(requestMessage, global::Overlays.Generated.ApiOperations.GetDevice);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Overlays.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetDeviceEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Device>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.NotFound);

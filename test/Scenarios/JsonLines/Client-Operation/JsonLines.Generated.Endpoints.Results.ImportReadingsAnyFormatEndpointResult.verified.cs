@@ -86,6 +86,19 @@ public partial class ImportReadingsAnyFormatEndpointResult : EndpointResponse, I
     public static ImportReadingsAnyFormatEndpointResult WithStatus(HttpStatusCode statusCode, ProblemDetails? problem = null)
         => Create(statusCode, problem);
 
+    /// <summary>
+    /// Creates the result of an answer that is not the operation's - its request was sent on as another method when the
+    /// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,
+    /// a gateway's): not a success, whatever its status, with a problem whose detail says why.
+    /// </summary>
+    public static ImportReadingsAnyFormatEndpointResult Unanswered(HttpStatusCode statusCode, string reason)
+        => new(new EndpointResponse(
+            isSuccess: false,
+            statusCode: statusCode,
+            content: reason,
+            contentObject: ProblemDetailsFactory.Create(statusCode, reason),
+            headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
+
     private static ImportReadingsAnyFormatEndpointResult Create(
         HttpStatusCode statusCode,
         object? contentObject)
@@ -97,7 +110,7 @@ public partial class ImportReadingsAnyFormatEndpointResult : EndpointResponse, I
             headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
 
     public bool IsAccepted
-        => StatusCode == HttpStatusCode.Accepted;
+        => IsSuccess && StatusCode == HttpStatusCode.Accepted;
 
     public bool IsBadRequest
         => StatusCode == HttpStatusCode.BadRequest;

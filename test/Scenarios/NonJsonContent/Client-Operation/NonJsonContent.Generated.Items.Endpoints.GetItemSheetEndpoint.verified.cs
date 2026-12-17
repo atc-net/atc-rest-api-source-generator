@@ -53,6 +53,11 @@ public sealed class GetItemSheetEndpoint : IGetItemSheetEndpoint
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.GetItemSheet);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json"), ("200", "application/pdf")) is { } unanswered)
+        {
+            return GetItemSheetEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         if (DownloadedFile.IsFileMediaType(response.Content.Headers.ContentType?.MediaType))
         {

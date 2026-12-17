@@ -52,6 +52,11 @@ public sealed class CreateProfileEndpoint : ICreateProfileEndpoint
         global::NullableTypeArrays.Generated.ApiRequest.Stamp(requestMessage, global::NullableTypeArrays.Generated.ApiOperations.CreateProfile);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::NullableTypeArrays.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            return CreateProfileEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Profile>(HttpStatusCode.Created);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

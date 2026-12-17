@@ -52,6 +52,11 @@ public sealed class GetReportEndpoint : IGetReportEndpoint
         global::InlineSchemas.Generated.ApiRequest.Stamp(requestMessage, global::InlineSchemas.Generated.ApiOperations.GetReport);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::InlineSchemas.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetReportEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<GetReportResponse>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.NotFound);

@@ -47,6 +47,12 @@ public sealed class PeopleClient : IPeopleClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AllOfMultiLevel.Generated.ApiRequest.Stamp(requestMessage, global::AllOfMultiLevel.Generated.ApiOperations.ListPeople);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::AllOfMultiLevel.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::AllOfMultiLevel.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -66,6 +72,12 @@ public sealed class PeopleClient : IPeopleClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::AllOfMultiLevel.Generated.ApiRequest.Stamp(requestMessage, global::AllOfMultiLevel.Generated.ApiOperations.CreatePerson);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::AllOfMultiLevel.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::AllOfMultiLevel.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

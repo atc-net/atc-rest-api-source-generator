@@ -15,8 +15,11 @@ public class ApiClientGenerator : IIncrementalGenerator
     // typed errors and headers on StreamingEndpointResponse<T>) and looks response headers up whatever their casing;
     // 2.5.0 has the default error response without a type (a declared XML default) and the last event id of an
     // event stream; 2.6.0 has ServerSentEventReader, which the typed client's Result style reads an event stream with;
-    // 2.7.0 sends a streamed request body (WithStreamedBody) and keeps an empty text body as the empty text
-    private static readonly Version MinimumAtcRestClientVersion = new(2, 7, 0);
+    // 2.7.0 sends a streamed request body (WithStreamedBody) and keeps an empty text body as the empty text; 2.8.0 tells
+    // a page or a request sent on as another method (a followed redirect) from the answer, and registers a success for
+    // a media type (AddSuccessResponse(status, mediaType)) - a download that declares a page; 2.8.1 judges the answer
+    // to a HEAD by its media type, so a HEAD that landed on a sign-in page is no success
+    private static readonly Version MinimumAtcRestClientVersion = new(2, 8, 1);
 
     /// <summary>
     /// Registers the pipeline: the marker file and the specifications as additional texts, the project's package references, and the client code as the output.

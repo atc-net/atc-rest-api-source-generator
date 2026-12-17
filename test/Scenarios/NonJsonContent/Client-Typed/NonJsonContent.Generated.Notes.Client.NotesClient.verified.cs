@@ -48,6 +48,12 @@ public sealed class NotesClient : INotesClient
         requestMessage.Content = new StringContent(parameters.Request, global::System.Text.Encoding.UTF8, "text/plain");
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.CreateNote);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            throw global::NonJsonContent.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

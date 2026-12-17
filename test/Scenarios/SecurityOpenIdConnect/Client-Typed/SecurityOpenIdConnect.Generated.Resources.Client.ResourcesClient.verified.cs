@@ -47,6 +47,12 @@ public sealed class ResourcesClient : IResourcesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::SecurityOpenIdConnect.Generated.ApiRequest.Stamp(requestMessage, global::SecurityOpenIdConnect.Generated.ApiOperations.ListResources, global::SecurityOpenIdConnect.Generated.ApiOperationSecurities.ListResources);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityOpenIdConnect.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::SecurityOpenIdConnect.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -66,6 +72,12 @@ public sealed class ResourcesClient : IResourcesClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::SecurityOpenIdConnect.Generated.ApiRequest.Stamp(requestMessage, global::SecurityOpenIdConnect.Generated.ApiOperations.CreateResource, global::SecurityOpenIdConnect.Generated.ApiOperationSecurities.CreateResource);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityOpenIdConnect.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::SecurityOpenIdConnect.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -84,6 +96,12 @@ public sealed class ResourcesClient : IResourcesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::SecurityOpenIdConnect.Generated.ApiRequest.Stamp(requestMessage, global::SecurityOpenIdConnect.Generated.ApiOperations.GetResourceById, global::SecurityOpenIdConnect.Generated.ApiOperationSecurities.GetResourceById);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityOpenIdConnect.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::SecurityOpenIdConnect.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -102,6 +120,12 @@ public sealed class ResourcesClient : IResourcesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Delete, url);
         global::SecurityOpenIdConnect.Generated.ApiRequest.Stamp(requestMessage, global::SecurityOpenIdConnect.Generated.ApiOperations.DeleteResource, global::SecurityOpenIdConnect.Generated.ApiOperationSecurities.DeleteResource);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityOpenIdConnect.Generated.ApiRequest.Unanswered(response, HttpMethod.Delete) is { } unanswered)
+        {
+            throw global::SecurityOpenIdConnect.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

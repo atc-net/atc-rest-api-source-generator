@@ -46,6 +46,12 @@ public sealed class AdminClient : IAdminClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::SecurityAtcExt.Generated.ApiRequest.Stamp(requestMessage, global::SecurityAtcExt.Generated.ApiOperations.GetAdminSettings, global::SecurityAtcExt.Generated.ApiOperationSecurities.GetAdminSettings);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityAtcExt.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::SecurityAtcExt.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -65,6 +71,12 @@ public sealed class AdminClient : IAdminClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::SecurityAtcExt.Generated.ApiRequest.Stamp(requestMessage, global::SecurityAtcExt.Generated.ApiOperations.UpdateAdminSettings, global::SecurityAtcExt.Generated.ApiOperationSecurities.UpdateAdminSettings);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityAtcExt.Generated.ApiRequest.Unanswered(response, HttpMethod.Put, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::SecurityAtcExt.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

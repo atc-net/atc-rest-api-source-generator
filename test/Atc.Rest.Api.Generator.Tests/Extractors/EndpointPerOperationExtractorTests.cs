@@ -1730,6 +1730,199 @@ public class EndpointPerOperationExtractorTests
         Assert.DoesNotContain("WithBody(parameters.File", content, StringComparison.Ordinal);
     }
 
+    public static TheoryData<int, bool> RedirectionStatusCodes()
+    {
+        var data = new TheoryData<int, bool>();
+
+        for (var statusCode = 300; statusCode <= 399; statusCode++)
+        {
+            data.Add(statusCode, true);
+            data.Add(statusCode, false);
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(RedirectionStatusCodes))]
+    public void Extract_DeclaredRedirectionWithoutBody_IsRegisteredOnTheResponseBuilder(
+        int statusCode,
+        bool hasDefault)
+    {
+        // Atc.Rest.Client takes a registered 3xx for the operation's own redirect: a request it sends on as another
+        // method (a POST that goes on as a GET after a 303) is then not left unanswered - with a default or without
+        var document = ParseYaml(RedirectionYaml
+            .Replace("STATUS", statusCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("DEFAULT", hasDefault ? "default: { description: Unexpected error }" : string.Empty, StringComparison.Ordinal));
+        Assert.NotNull(document);
+
+        var (files, _) = EndpointPerOperationExtractor.ExtractWithInlineSchemas(document, "TestApi", "orders", registry: null, includeDeprecated: false);
+
+        var content = Assert.Single(files).EndpointClassContent!;
+        Assert.Contains(
+            $"responseBuilder.AddErrorResponse({HttpStatusCodeHelper.ToHttpStatusCodeExpression(statusCode)});",
+            content,
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("text/html", false, "text/html")]
+    [InlineData("text/html", true, "text/html")]
+    [InlineData("TEXT/HTML; charset=utf-8", false, "text/html")]
+    [InlineData("text/*", false, "text/html")]
+    [InlineData("text/*", true, "text/html")]
+    [InlineData("application/*", false, "application/xhtml+xml")]
+    [InlineData("*/*", false, "text/html,application/xhtml+xml")]
+    [InlineData("*/*", true, "text/html,application/xhtml+xml")]
+    [InlineData("application/pdf", false, "")]
+    [InlineData("application/octet-stream", true, "")]
+    [InlineData("image/*", false, "")]
+    public void Extract_FileDownload_RegistersThePagesItsMediaTypeTakes(
+        string mediaType,
+        bool streamed,
+        string expected)
+    {
+        // Atc.Rest.Client reads a page (text/html, application/xhtml+xml) as a file only for a media type registered
+        // for it - else the page is where a followed redirect landed. A declared page, or a range that takes one, is
+        // registered as the page itself: a range would also take the other answers of the status
+        var document = ParseYaml(FileDownloadYaml
+            .Replace("MEDIA_TYPE", mediaType, StringComparison.Ordinal)
+            .Replace("STREAM", streamed ? "x-return-stream: true" : string.Empty, StringComparison.Ordinal));
+        Assert.NotNull(document);
+
+        var (files, _) = EndpointPerOperationExtractor.ExtractWithInlineSchemas(document, "TestApi", "reports", registry: null, includeDeprecated: false);
+
+        var content = Assert.Single(files).EndpointClassContent!;
+        Assert.Equal(
+            expected.Split(',', StringSplitOptions.RemoveEmptyEntries),
+            RegisteredMediaTypes(content));
+    }
+
+    [Fact]
+    public void Extract_ModelOrFileOfAnyMediaType_RegistersThePageReadAsTheFile()
+    {
+        // A JSON model or a file of any media type: told apart by DownloadedFile.IsFileMediaType. An HTML page is read
+        // as the file, so it is registered in that branch; an XHTML page is read as the model (an XML media type), so it
+        // is no answer. The range itself is not registered - a JSON answer is still read as the model
+        var document = ParseYaml("""
+            openapi: 3.0.0
+            info: { title: T, version: 1.0.0 }
+            paths:
+              /reports:
+                get:
+                  operationId: getReport
+                  responses:
+                    '200':
+                      description: The report
+                      content:
+                        application/json:
+                          schema: { $ref: '#/components/schemas/Report' }
+                        '*/*':
+                          schema: { type: string, format: binary }
+            components:
+              schemas:
+                Report:
+                  type: object
+                  properties:
+                    name: { type: string }
+            """);
+        Assert.NotNull(document);
+
+        var (files, _) = EndpointPerOperationExtractor.ExtractWithInlineSchemas(document, "TestApi", "reports", registry: null, includeDeprecated: false);
+
+        var content = Assert.Single(files).EndpointClassContent!;
+        Assert.Equal(["text/html"], RegisteredMediaTypes(content));
+        var lines = content.Split('\n').Select(line => line.Trim()).ToList();
+        var fileBranch = lines.FindIndex(line => string.Equals(line, "if (DownloadedFile.IsFileMediaType(response.Content.Headers.ContentType?.MediaType))", StringComparison.Ordinal));
+        Assert.Equal(
+            ["{", "responseBuilder.AddSuccessResponse(HttpStatusCode.OK);", "responseBuilder.AddSuccessResponse(HttpStatusCode.OK, \"text/html\");", "}"],
+            lines.Skip(fileBranch + 1).Take(4),
+            StringComparer.Ordinal);
+        Assert.Contains("responseBuilder.AddSuccessResponse<Report>(HttpStatusCode.OK);", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Extract_ModelOfAStatusThatReadsNoFile_RegistersNoPage()
+    {
+        // A 201 that declares a model or a file of any media type: only the model is read (a file beside a model is
+        // read for 200 only), so a page there is no answer - it is where a followed redirect landed
+        var document = ParseYaml("""
+            openapi: 3.0.0
+            info: { title: T, version: 1.0.0 }
+            paths:
+              /reports:
+                post:
+                  operationId: createReport
+                  responses:
+                    '201':
+                      description: Created
+                      content:
+                        application/json:
+                          schema: { $ref: '#/components/schemas/Report' }
+                        '*/*':
+                          schema: { type: string, format: binary }
+            components:
+              schemas:
+                Report:
+                  type: object
+                  properties:
+                    name: { type: string }
+            """);
+        Assert.NotNull(document);
+
+        var (files, _) = EndpointPerOperationExtractor.ExtractWithInlineSchemas(document, "TestApi", "reports", registry: null, includeDeprecated: false);
+
+        var content = Assert.Single(files).EndpointClassContent!;
+        Assert.DoesNotContain("\"text/html\"", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"application/xhtml+xml\"", content, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The media types of the success registrations for 200 that name one, in their order
+    /// </summary>
+    private static string[] RegisteredMediaTypes(string content)
+        => content
+            .Split('\n')
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith("responseBuilder.AddSuccessResponse(HttpStatusCode.OK, \"", StringComparison.Ordinal))
+            .Select(line => line.Split('"')[1])
+            .ToArray();
+
+    private const string FileDownloadYaml = """
+        openapi: 3.0.0
+        info: { title: T, version: 1.0.0 }
+        paths:
+          /reports/{id}:
+            get:
+              operationId: getReport
+              STREAM
+              parameters:
+                - { name: id, in: path, required: true, schema: { type: string } }
+              responses:
+                '200':
+                  description: The report
+                  content:
+                    'MEDIA_TYPE':
+                      schema: { type: string, format: binary }
+                '404':
+                  description: Not found
+                  content:
+                    text/html:
+                      schema: { type: string }
+        """;
+
+    private const string RedirectionYaml = """
+        openapi: 3.0.0
+        info: { title: T, version: 1.0.0 }
+        paths:
+          /orders:
+            post:
+              operationId: placeOrder
+              responses:
+                'STATUS': { description: Placed }
+                DEFAULT
+        """;
+
     private const string JsonMediaTypeBodyYaml = """
         openapi: 3.0.0
         info: { title: T, version: 1.0.0 }

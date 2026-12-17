@@ -53,6 +53,11 @@ public sealed class CreatePetEndpoint : ICreatePetEndpoint
         global::Deprecations.Generated.ApiRequest.Stamp(requestMessage, global::Deprecations.Generated.ApiOperations.CreatePet);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Deprecations.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            return CreatePetEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.Created);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

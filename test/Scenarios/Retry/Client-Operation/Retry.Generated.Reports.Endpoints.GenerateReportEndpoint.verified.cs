@@ -55,6 +55,11 @@ public sealed class GenerateReportEndpoint : IGenerateReportEndpoint
         ApiResilienceRequest.BufferResponse(requestMessage);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Retry.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("202", "application/json")) is { } unanswered)
+        {
+            return GenerateReportEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<ReportJob>(HttpStatusCode.Accepted);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

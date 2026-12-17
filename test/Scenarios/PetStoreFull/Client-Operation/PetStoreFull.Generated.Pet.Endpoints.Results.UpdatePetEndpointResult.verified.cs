@@ -109,6 +109,19 @@ public partial class UpdatePetEndpointResult : EndpointResponse, IUpdatePetEndpo
     public static UpdatePetEndpointResult DefaultError(HttpStatusCode statusCode, ProblemDetails content)
         => Create(statusCode, content);
 
+    /// <summary>
+    /// Creates the result of an answer that is not the operation's - its request was sent on as another method when the
+    /// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,
+    /// a gateway's): not a success, whatever its status, with a problem whose detail says why.
+    /// </summary>
+    public static UpdatePetEndpointResult Unanswered(HttpStatusCode statusCode, string reason)
+        => new(new EndpointResponse(
+            isSuccess: false,
+            statusCode: statusCode,
+            content: reason,
+            contentObject: ProblemDetailsFactory.Create(statusCode, reason),
+            headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
+
     private static UpdatePetEndpointResult Create(
         HttpStatusCode statusCode,
         object? contentObject)
@@ -120,7 +133,7 @@ public partial class UpdatePetEndpointResult : EndpointResponse, IUpdatePetEndpo
             headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
 
     public bool IsOk
-        => StatusCode == HttpStatusCode.OK;
+        => IsSuccess && StatusCode == HttpStatusCode.OK;
 
     public bool IsBadRequest
         => StatusCode == HttpStatusCode.BadRequest;

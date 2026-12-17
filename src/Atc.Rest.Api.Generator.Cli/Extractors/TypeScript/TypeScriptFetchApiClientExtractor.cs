@@ -62,7 +62,7 @@ public static class TypeScriptFetchApiClientExtractor
             TypeScriptRequestRecords.AppendRuntime(sb, streams: true);
         }
 
-        AppendApiClientClass(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasResponseHeaders, hasSequenceBodies);
+        AppendApiClientClass(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasModelOrFile, hasResponseHeaders, hasSequenceBodies);
 
         return sb.ToString();
     }
@@ -147,10 +147,13 @@ public static class TypeScriptFetchApiClientExtractor
         bool zodRuntimeValidate,
         bool hasWireNames,
         bool hasXml,
+        bool hasModelOrFile,
         bool hasResponseHeaders,
         bool hasSequenceBodies)
     {
         TypeScriptResultArms.AppendFitToArms(sb);
+        TypeScriptAnswerPage.AppendUnansweredPage(sb);
+        TypeScriptModelOrFileExtractor.AppendFetchIsFileAnswer(sb, hasModelOrFile);
         sb.AppendLine("/** A body as text, in the charset its Content-Type names (fetch's own text() reads every body as UTF-8). */");
         sb.AppendLine("async function readText(response: Response): Promise<string> {");
         sb.AppendLine("  return decodeText(await response.arrayBuffer(), response.headers.get('Content-Type'));");
@@ -183,7 +186,7 @@ public static class TypeScriptFetchApiClientExtractor
             TypeScriptApiClientRuntime.AppendSetStrictModeMethod(sb);
         }
 
-        AppendRequestMethod(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasResponseHeaders, hasSequenceBodies);
+        AppendRequestMethod(sb, hasRetry, zodRuntimeValidate, hasWireNames, hasXml, hasModelOrFile, hasResponseHeaders, hasSequenceBodies);
 
         if (hasSequenceBodies)
         {
@@ -228,6 +231,7 @@ public static class TypeScriptFetchApiClientExtractor
         bool zodRuntimeValidate,
         bool hasWireNames,
         bool hasXml,
+        bool hasModelOrFile,
         bool hasResponseHeaders,
         bool hasSequenceBodies)
     {
@@ -320,19 +324,27 @@ public static class TypeScriptFetchApiClientExtractor
             sb.AppendLine("        (attemptSignal) => this.send(url, { ...init, signal: attemptSignal }),");
             sb.AppendLine("        retryPolicy,");
             sb.AppendLine("        options?.signal,");
-            sb.AppendLine("        (response) => this.readResponse<T>(response, options),");
+            sb.AppendLine("        (response) => this.readResponse<T>(response, method, options),");
             sb.AppendLine("      );");
             sb.AppendLine("    }");
             sb.AppendLine();
         }
 
-        sb.AppendLine("    return this.readResponse<T>(await this.send(url, init), options);");
+        sb.AppendLine("    return this.readResponse<T>(await this.send(url, init), method, options);");
         sb.AppendLine("  }");
         sb.AppendLine();
 
-        sb.AppendLine("  private async readResponse<T>(response: Response, options?: RequestOptions): Promise<ApiResult<T>> {");
+        sb.AppendLine("  private async readResponse<T>(response: Response, method: string, options?: RequestOptions): Promise<ApiResult<T>> {");
         sb.AppendLine("    for (const interceptor of this.options.responseInterceptors ?? []) {");
         sb.AppendLine("      response = await interceptor(response);");
+        sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    // A page where a followed redirect landed (a sign-in's, a gateway's) is no answer; its body is read, so the");
+        sb.AppendLine("    // connection is free again");
+        sb.AppendLine("    const unanswered = unansweredPage(response.status, response.headers.get('Content-Type'), method.toUpperCase() === 'HEAD' ? undefined : response.headers.get('Content-Length'), response.url, options?.answersPage);");
+        sb.AppendLine("    if (unanswered !== undefined) {");
+        sb.AppendLine("      await response.arrayBuffer().catch(() => undefined);");
+        sb.AppendLine("      return { status: 'parseError', error: new Error(unanswered), response } as ApiResult<T>;");
         sb.AppendLine("    }");
         sb.AppendLine();
 
@@ -342,9 +354,10 @@ public static class TypeScriptFetchApiClientExtractor
         }
 
         var wireArgument = hasWireNames ? ", options?.wire" : string.Empty;
+        var responseType = TypeScriptModelOrFileExtractor.FetchResponseType(hasModelOrFile);
         var handleArguments = zodRuntimeValidate
-            ? "response, options?.responseType, options?.parseSchema" + wireArgument
-            : "response, options?.responseType" + wireArgument;
+            ? "response, " + responseType + ", options?.parseSchema" + wireArgument
+            : "response, " + responseType + wireArgument;
 
         // With XML, the result keeps the server's response when a declared XML error model was read through a stand-in
         sb.Append("    return ")
@@ -447,6 +460,12 @@ public static class TypeScriptFetchApiClientExtractor
         sb.AppendLine("        throw result.error;");
         sb.AppendLine("      }");
         sb.AppendLine("      throw new ApiError(response.status, response.statusText, 'Stream request failed', response);");
+        sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    const unanswered = unansweredPage(response.status, response.headers.get('Content-Type'), method.toUpperCase() === 'HEAD' ? undefined : response.headers.get('Content-Length'), response.url, options?.answersPage);");
+        sb.AppendLine("    if (unanswered !== undefined) {");
+        sb.AppendLine("      await response.body?.cancel().catch(() => undefined);");
+        sb.AppendLine("      throw new ApiError(response.status, response.statusText, unanswered, response);");
         sb.AppendLine("    }");
         sb.AppendLine();
         sb.AppendLine("    const reader = response.body?.getReader();");

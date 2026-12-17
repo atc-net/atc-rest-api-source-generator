@@ -62,6 +62,11 @@ public sealed class UpdateItemPhotoEndpoint : IUpdateItemPhotoEndpoint
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.UpdateItemPhoto);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Patch) is { } unanswered)
+        {
+            return UpdateItemPhotoEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.NoContent);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

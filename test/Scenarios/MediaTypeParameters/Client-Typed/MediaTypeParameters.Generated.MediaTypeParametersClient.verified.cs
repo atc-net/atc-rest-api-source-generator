@@ -47,6 +47,12 @@ public sealed class MediaTypeParametersClient : IMediaTypeParametersClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::MediaTypeParameters.Generated.ApiRequest.Stamp(requestMessage, global::MediaTypeParameters.Generated.ApiOperations.ListPets);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::MediaTypeParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::MediaTypeParameters.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -66,6 +72,12 @@ public sealed class MediaTypeParametersClient : IMediaTypeParametersClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::MediaTypeParameters.Generated.ApiRequest.Stamp(requestMessage, global::MediaTypeParameters.Generated.ApiOperations.CreatePet);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::MediaTypeParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::MediaTypeParameters.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -84,6 +96,12 @@ public sealed class MediaTypeParametersClient : IMediaTypeParametersClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::MediaTypeParameters.Generated.ApiRequest.Stamp(requestMessage, global::MediaTypeParameters.Generated.ApiOperations.GetPet);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::MediaTypeParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::MediaTypeParameters.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -102,6 +120,12 @@ public sealed class MediaTypeParametersClient : IMediaTypeParametersClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::MediaTypeParameters.Generated.ApiRequest.Stamp(requestMessage, global::MediaTypeParameters.Generated.ApiOperations.GetPhoto);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::MediaTypeParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "*/*")) is { } unanswered)
+        {
+            throw global::MediaTypeParameters.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         return await DownloadedFile.FromHttpResponseAsync(response, cancellationToken).ConfigureAwait(false);
     }
@@ -114,6 +138,12 @@ public sealed class MediaTypeParametersClient : IMediaTypeParametersClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::MediaTypeParameters.Generated.ApiRequest.Stamp(requestMessage, global::MediaTypeParameters.Generated.ApiOperations.GetPetProfile);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::MediaTypeParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/hal+json")) is { } unanswered)
+        {
+            throw global::MediaTypeParameters.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

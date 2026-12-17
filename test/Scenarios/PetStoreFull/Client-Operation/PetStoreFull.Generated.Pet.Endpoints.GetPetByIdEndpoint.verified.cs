@@ -53,6 +53,11 @@ public sealed class GetPetByIdEndpoint : IGetPetByIdEndpoint
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.GetPetById, global::PetStoreFull.Generated.ApiOperationSecurities.GetPetById);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json"), ("200", "application/xml")) is { } unanswered)
+        {
+            return GetPetByIdEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         if (XmlModelSupport.IsXmlMediaType(response.Content.Headers.ContentType?.MediaType))
         {

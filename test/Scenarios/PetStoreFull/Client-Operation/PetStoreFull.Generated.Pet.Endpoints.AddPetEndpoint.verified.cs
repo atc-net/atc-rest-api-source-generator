@@ -53,6 +53,11 @@ public sealed class AddPetEndpoint : IAddPetEndpoint
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.AddPet, global::PetStoreFull.Generated.ApiOperationSecurities.AddPet);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/json"), ("200", "application/xml")) is { } unanswered)
+        {
+            return AddPetEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         if (XmlModelSupport.IsXmlMediaType(response.Content.Headers.ContentType?.MediaType))
         {

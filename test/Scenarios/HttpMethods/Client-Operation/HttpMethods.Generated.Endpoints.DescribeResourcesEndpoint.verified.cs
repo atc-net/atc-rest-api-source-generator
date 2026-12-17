@@ -49,6 +49,11 @@ public sealed class DescribeResourcesEndpoint : IDescribeResourcesEndpoint
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.DescribeResources);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Options) is { } unanswered)
+        {
+            return DescribeResourcesEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.NoContent);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

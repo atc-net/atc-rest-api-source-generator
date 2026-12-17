@@ -65,6 +65,12 @@ public sealed class AsyncEnumerableHooksClient : IAsyncEnumerableHooksClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AsyncEnumerableHooks.Generated.ApiRequest.Stamp(requestMessage, global::AsyncEnumerableHooks.Generated.ApiOperations.ListItems);
         using var response = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+
+        if (global::AsyncEnumerableHooks.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::AsyncEnumerableHooks.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -98,6 +104,12 @@ public sealed class AsyncEnumerableHooksClient : IAsyncEnumerableHooksClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AsyncEnumerableHooks.Generated.ApiRequest.Stamp(requestMessage, global::AsyncEnumerableHooks.Generated.ApiOperations.ListItemPages);
         using var response = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+
+        if (global::AsyncEnumerableHooks.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::AsyncEnumerableHooks.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -136,6 +148,12 @@ public sealed class AsyncEnumerableHooksClient : IAsyncEnumerableHooksClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AsyncEnumerableHooks.Generated.ApiRequest.Stamp(requestMessage, global::AsyncEnumerableHooks.Generated.ApiOperations.GetItemLogs);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::AsyncEnumerableHooks.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::AsyncEnumerableHooks.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -167,6 +185,12 @@ public sealed class AsyncEnumerableHooksClient : IAsyncEnumerableHooksClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AsyncEnumerableHooks.Generated.ApiRequest.Stamp(requestMessage, global::AsyncEnumerableHooks.Generated.ApiOperations.SearchItems);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::AsyncEnumerableHooks.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::AsyncEnumerableHooks.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -183,6 +207,12 @@ public sealed class AsyncEnumerableHooksClient : IAsyncEnumerableHooksClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AsyncEnumerableHooks.Generated.ApiRequest.Stamp(requestMessage, global::AsyncEnumerableHooks.Generated.ApiOperations.StreamItemEvents);
         using var response = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+
+        if (global::AsyncEnumerableHooks.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "text/event-stream")) is { } unanswered)
+        {
+            throw global::AsyncEnumerableHooks.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);

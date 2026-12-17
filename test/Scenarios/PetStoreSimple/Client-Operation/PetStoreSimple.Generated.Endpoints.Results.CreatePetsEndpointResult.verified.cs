@@ -79,6 +79,19 @@ public partial class CreatePetsEndpointResult : EndpointResponse, ICreatePetsEnd
     public static CreatePetsEndpointResult DefaultError(HttpStatusCode statusCode, Error content)
         => Create(statusCode, content);
 
+    /// <summary>
+    /// Creates the result of an answer that is not the operation's - its request was sent on as another method when the
+    /// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,
+    /// a gateway's): not a success, whatever its status, with a problem whose detail says why.
+    /// </summary>
+    public static CreatePetsEndpointResult Unanswered(HttpStatusCode statusCode, string reason)
+        => new(new EndpointResponse(
+            isSuccess: false,
+            statusCode: statusCode,
+            content: reason,
+            contentObject: ProblemDetailsFactory.Create(statusCode, reason),
+            headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
+
     private static CreatePetsEndpointResult Create(
         HttpStatusCode statusCode,
         object? contentObject)
@@ -90,7 +103,7 @@ public partial class CreatePetsEndpointResult : EndpointResponse, ICreatePetsEnd
             headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
 
     public bool IsCreated
-        => StatusCode == HttpStatusCode.Created;
+        => IsSuccess && StatusCode == HttpStatusCode.Created;
 
     public bool IsInternalServerError
         => StatusCode == HttpStatusCode.InternalServerError;
