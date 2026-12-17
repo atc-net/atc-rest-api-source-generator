@@ -51,6 +51,12 @@ public sealed class FilesClient : IFilesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::Demo.Generated.ApiRequest.Stamp(requestMessage, global::Demo.Generated.ApiOperations.GetFileById);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::Demo.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/octet-stream")) is { } unanswered)
+        {
+            throw global::Demo.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         return await DownloadedFile.FromHttpResponseAsync(response, cancellationToken).ConfigureAwait(false);
     }
@@ -91,6 +97,12 @@ public sealed class FilesClient : IFilesClient
         requestMessage.Content = content;
         global::Demo.Generated.ApiRequest.Stamp(requestMessage, global::Demo.Generated.ApiOperations.UploadFormDataFile);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::Demo.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            throw global::Demo.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -120,6 +132,12 @@ public sealed class FilesClient : IFilesClient
         requestMessage.Content = content;
         global::Demo.Generated.ApiRequest.Stamp(requestMessage, global::Demo.Generated.ApiOperations.UploadFormDataFiles);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::Demo.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            throw global::Demo.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -136,6 +154,12 @@ public sealed class FilesClient : IFilesClient
         requestMessage.Content = content;
         global::Demo.Generated.ApiRequest.Stamp(requestMessage, global::Demo.Generated.ApiOperations.UploadSingleFileAsFormData);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::Demo.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            throw global::Demo.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -164,6 +188,12 @@ public sealed class FilesClient : IFilesClient
         requestMessage.Content = content;
         global::Demo.Generated.ApiRequest.Stamp(requestMessage, global::Demo.Generated.ApiOperations.UploadMultiFilesAsFormData);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::Demo.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            throw global::Demo.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

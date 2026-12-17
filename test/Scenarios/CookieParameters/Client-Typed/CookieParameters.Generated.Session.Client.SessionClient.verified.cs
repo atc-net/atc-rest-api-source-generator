@@ -66,6 +66,12 @@ public sealed class SessionClient : ISessionClient
         global::CookieParameters.Generated.ApiRequest.Stamp(requestMessage, global::CookieParameters.Generated.ApiOperations.GetSession);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::CookieParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::CookieParameters.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

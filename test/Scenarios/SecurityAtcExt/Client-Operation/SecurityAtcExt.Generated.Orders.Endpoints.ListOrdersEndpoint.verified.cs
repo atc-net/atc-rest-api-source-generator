@@ -49,6 +49,11 @@ public sealed class ListOrdersEndpoint : IListOrdersEndpoint
         global::SecurityAtcExt.Generated.ApiRequest.Stamp(requestMessage, global::SecurityAtcExt.Generated.ApiOperations.ListOrders, global::SecurityAtcExt.Generated.ApiOperationSecurities.ListOrders);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::SecurityAtcExt.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return ListOrdersEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<Order>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.Unauthorized);

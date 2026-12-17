@@ -52,6 +52,11 @@ public sealed class CreateTicketEndpoint : ICreateTicketEndpoint
         global::HostileSchemas.Generated.ApiRequest.Stamp(requestMessage, global::HostileSchemas.Generated.ApiOperations.CreateTicket);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HostileSchemas.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            return CreateTicketEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Ticket>(HttpStatusCode.Created);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

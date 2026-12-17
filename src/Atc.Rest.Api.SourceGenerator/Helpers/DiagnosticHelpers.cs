@@ -158,7 +158,7 @@ internal static class DiagnosticHelpers
     public static readonly DiagnosticDescriptor ClientRequiresAtcRestClient = Descriptor(RuleIdentifiers.ClientRequiresAtcRestClient);
 
     /// <summary>
-    /// ATC_API_DEP011: Client EndpointPerOperation mode (and the typed client's Result style) requires Atc.Rest.Client 2.7.0 or later.
+    /// ATC_API_DEP011: Client EndpointPerOperation mode (and the typed client's Result style) requires Atc.Rest.Client 2.8.1 or later.
     /// </summary>
     public static readonly DiagnosticDescriptor AtcRestClientTooOld = Descriptor(RuleIdentifiers.AtcRestClientTooOld);
 

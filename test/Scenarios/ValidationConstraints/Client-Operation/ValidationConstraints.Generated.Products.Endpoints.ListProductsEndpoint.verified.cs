@@ -75,6 +75,11 @@ public sealed class ListProductsEndpoint : IListProductsEndpoint
         global::ValidationConstraints.Generated.ApiRequest.Stamp(requestMessage, global::ValidationConstraints.Generated.ApiOperations.ListProducts);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::ValidationConstraints.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return ListProductsEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<Product>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

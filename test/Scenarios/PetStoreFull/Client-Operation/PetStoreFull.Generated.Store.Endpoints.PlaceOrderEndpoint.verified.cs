@@ -52,6 +52,11 @@ public sealed class PlaceOrderEndpoint : IPlaceOrderEndpoint
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.PlaceOrder, global::PetStoreFull.Generated.ApiOperationSecurities.PlaceOrder);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/json")) is { } unanswered)
+        {
+            return PlaceOrderEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Order>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

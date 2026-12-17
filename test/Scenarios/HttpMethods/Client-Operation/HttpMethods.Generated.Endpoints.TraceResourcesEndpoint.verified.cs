@@ -49,6 +49,11 @@ public sealed class TraceResourcesEndpoint : ITraceResourcesEndpoint
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.TraceResources);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Trace, ("200", "message/http")) is { } unanswered)
+        {
+            return TraceResourcesEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

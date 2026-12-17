@@ -51,6 +51,14 @@ public sealed class StreamItemEventsEndpoint : IStreamItemEventsEndpoint
         global::AsyncEnumerableHooks.Generated.ApiRequest.Stamp(requestMessage, global::AsyncEnumerableHooks.Generated.ApiOperations.StreamItemEvents);
         var response = await client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
+        if (global::AsyncEnumerableHooks.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "text/event-stream")) is { } unanswered)
+        {
+            using (response)
+            {
+                return StreamItemEventsEndpointResult.Unanswered(response.StatusCode, unanswered);
+            }
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.GatewayTimeout);

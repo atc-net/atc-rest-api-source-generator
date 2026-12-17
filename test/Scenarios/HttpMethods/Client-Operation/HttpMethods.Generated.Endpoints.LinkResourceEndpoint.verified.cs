@@ -49,6 +49,11 @@ public sealed class LinkResourceEndpoint : ILinkResourceEndpoint
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.LinkResource);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, new HttpMethod("LINK")) is { } unanswered)
+        {
+            return LinkResourceEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.NoContent);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

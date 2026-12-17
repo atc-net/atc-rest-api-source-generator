@@ -48,6 +48,11 @@ public sealed class GetTextReportEndpoint : IGetTextReportEndpoint
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.GetTextReport);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "text/plain")) is { } unanswered)
+        {
+            return GetTextReportEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessTextResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

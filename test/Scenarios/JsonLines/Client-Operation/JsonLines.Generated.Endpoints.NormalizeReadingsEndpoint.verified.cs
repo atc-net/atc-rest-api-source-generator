@@ -54,6 +54,14 @@ public sealed class NormalizeReadingsEndpoint : INormalizeReadingsEndpoint
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.NormalizeReadings);
         var response = await client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/jsonl")) is { } unanswered)
+        {
+            using (response)
+            {
+                return NormalizeReadingsEndpointResult.Unanswered(response.StatusCode, unanswered);
+            }
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

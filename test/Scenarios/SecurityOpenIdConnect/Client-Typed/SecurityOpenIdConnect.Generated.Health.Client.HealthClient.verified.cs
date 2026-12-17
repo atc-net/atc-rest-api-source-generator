@@ -46,6 +46,12 @@ public sealed class HealthClient : IHealthClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::SecurityOpenIdConnect.Generated.ApiRequest.Stamp(requestMessage, global::SecurityOpenIdConnect.Generated.ApiOperations.GetHealth, global::SecurityOpenIdConnect.Generated.ApiOperationSecurities.GetHealth);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::SecurityOpenIdConnect.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::SecurityOpenIdConnect.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

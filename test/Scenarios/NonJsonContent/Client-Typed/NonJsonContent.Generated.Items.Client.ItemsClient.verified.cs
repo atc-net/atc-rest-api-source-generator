@@ -49,6 +49,12 @@ public sealed class ItemsClient : IItemsClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.ListItems);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::NonJsonContent.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -68,6 +74,12 @@ public sealed class ItemsClient : IItemsClient
         requestMessage.Headers.Accept.ParseAdd("application/json, application/pdf, application/problem+json");
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.GetItemSheet);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json"), ("200", "application/pdf")) is { } unanswered)
+        {
+            throw global::NonJsonContent.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         if (DownloadedFile.IsFileMediaType(response.Content.Headers.ContentType?.MediaType))
         {
@@ -101,6 +113,12 @@ public sealed class ItemsClient : IItemsClient
         requestMessage.Content = content;
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.UpdateItemAttachment);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Put) is { } unanswered)
+        {
+            throw global::NonJsonContent.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -133,6 +151,12 @@ public sealed class ItemsClient : IItemsClient
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.UpdateItemPhoto);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Patch) is { } unanswered)
+        {
+            throw global::NonJsonContent.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -147,6 +171,12 @@ public sealed class ItemsClient : IItemsClient
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.PatchItem);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Patch) is { } unanswered)
+        {
+            throw global::NonJsonContent.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 

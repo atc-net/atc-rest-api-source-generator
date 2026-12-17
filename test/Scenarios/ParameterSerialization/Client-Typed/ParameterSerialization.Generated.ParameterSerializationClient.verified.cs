@@ -135,6 +135,12 @@ public sealed class ParameterSerializationClient : IParameterSerializationClient
         global::ParameterSerialization.Generated.ApiRequest.Stamp(requestMessage, global::ParameterSerialization.Generated.ApiOperations.ListItems);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::ParameterSerialization.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::ParameterSerialization.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -159,6 +165,12 @@ public sealed class ParameterSerializationClient : IParameterSerializationClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::ParameterSerialization.Generated.ApiRequest.Stamp(requestMessage, global::ParameterSerialization.Generated.ApiOperations.ListItemsByQueryString);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::ParameterSerialization.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::ParameterSerialization.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -190,6 +202,12 @@ public sealed class ParameterSerializationClient : IParameterSerializationClient
         global::ParameterSerialization.Generated.ApiRequest.Stamp(requestMessage, global::ParameterSerialization.Generated.ApiOperations.ListItemReports);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::ParameterSerialization.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::ParameterSerialization.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

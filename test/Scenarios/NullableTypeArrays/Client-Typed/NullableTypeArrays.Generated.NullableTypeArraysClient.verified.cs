@@ -48,6 +48,12 @@ public sealed class NullableTypeArraysClient : INullableTypeArraysClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::NullableTypeArrays.Generated.ApiRequest.Stamp(requestMessage, global::NullableTypeArrays.Generated.ApiOperations.ListProfiles);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NullableTypeArrays.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::NullableTypeArrays.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -67,6 +73,12 @@ public sealed class NullableTypeArraysClient : INullableTypeArraysClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::NullableTypeArrays.Generated.ApiRequest.Stamp(requestMessage, global::NullableTypeArrays.Generated.ApiOperations.CreateProfile);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NullableTypeArrays.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::NullableTypeArrays.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -85,6 +97,12 @@ public sealed class NullableTypeArraysClient : INullableTypeArraysClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::NullableTypeArrays.Generated.ApiRequest.Stamp(requestMessage, global::NullableTypeArrays.Generated.ApiOperations.GetProfileById);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::NullableTypeArrays.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::NullableTypeArrays.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

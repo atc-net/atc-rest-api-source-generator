@@ -65,6 +65,11 @@ public sealed class GetSessionEndpoint : IGetSessionEndpoint
         global::CookieParameters.Generated.ApiRequest.Stamp(requestMessage, global::CookieParameters.Generated.ApiOperations.GetSession);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::CookieParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetSessionEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<CookieParameters.Generated.Session.Models.Session>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.Unauthorized);

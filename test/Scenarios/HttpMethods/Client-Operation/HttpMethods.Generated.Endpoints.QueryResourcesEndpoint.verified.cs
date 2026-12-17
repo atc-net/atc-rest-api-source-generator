@@ -52,6 +52,11 @@ public sealed class QueryResourcesEndpoint : IQueryResourcesEndpoint
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.QueryResources);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Query, ("200", "application/json")) is { } unanswered)
+        {
+            return QueryResourcesEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<Resource>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

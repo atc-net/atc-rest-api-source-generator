@@ -670,7 +670,8 @@ public static class TypeScriptClientExtractor
             SecurityOption: answer.SecurityOption,
             BodyMediaType: bodyMediaType,
             HeaderReadersOption: answer.HeaderReadersOption,
-            BodyOptional: operation.GetStreamedRequestBody() is { IsRequired: false });
+            BodyOptional: operation.GetStreamedRequestBody() is { IsRequired: false },
+            AnswersPageOption: TypeScriptAnswerPage.AnswersPageOption(operation));
     }
 
     /// <summary>
@@ -927,6 +928,12 @@ public static class TypeScriptClientExtractor
             // A declared JSON model: the body is read as JSON whatever the answer's Content-Type says (an empty
             // body is no data). An operation with an XML model keeps reading by Content-Type (helpers/xml.ts).
             sb.AppendLine("      responseType: 'json',");
+        }
+
+        if (operation.AnswersPageOption is not null)
+        {
+            // The pages that are the operation's answer, not a sign-in's or a gateway's where a redirect landed
+            sb.Append("      answersPage: ").Append(operation.AnswersPageOption).AppendLine(",");
         }
 
         if (emitParseSchema)

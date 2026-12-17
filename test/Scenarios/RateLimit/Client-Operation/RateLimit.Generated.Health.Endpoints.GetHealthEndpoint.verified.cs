@@ -49,6 +49,11 @@ public sealed class GetHealthEndpoint : IGetHealthEndpoint
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.GetHealth);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetHealthEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<HealthStatus>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.TooManyRequests);

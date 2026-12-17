@@ -52,6 +52,11 @@ public sealed class CreateOrderEndpoint : ICreateOrderEndpoint
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.CreateOrder);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            return CreateOrderEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Order>(HttpStatusCode.Created);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

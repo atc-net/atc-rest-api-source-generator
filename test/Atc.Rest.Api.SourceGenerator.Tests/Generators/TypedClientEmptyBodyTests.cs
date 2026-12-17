@@ -1,8 +1,9 @@
 namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 
 /// <summary>
-/// What the typed client makes of a success without the declared body: a 204, an empty 200, a JSON <c>null</c>, and
-/// (the Result style, which promises not to throw) a 200 whose body is no JSON, such as a proxy's HTML page.
+/// What the typed client makes of a success without the declared body: a 204, an empty 200, a JSON <c>null</c>, and a
+/// 200 whose body is no JSON, such as a proxy's HTML page - not the operation's answer: the Throw style's ApiException,
+/// and no success for the Result style, which promises not to throw.
 /// </summary>
 public sealed class TypedClientEmptyBodyTests
 {
@@ -101,7 +102,7 @@ public sealed class TypedClientEmptyBodyTests
     [InlineData(204, null, null, "null")]
     [InlineData(200, "", "application/json", "null")]
     [InlineData(200, "null", "application/json", "null")]
-    [InlineData(200, "<html>proxy</html>", "text/html", "throws:JsonException")]
+    [InlineData(200, "<html>proxy</html>", "text/html", "throws:ApiException")]
     public async Task ThrowStyle_ASuccessWithoutTheBody_IsNull(
         int status,
         string? body,

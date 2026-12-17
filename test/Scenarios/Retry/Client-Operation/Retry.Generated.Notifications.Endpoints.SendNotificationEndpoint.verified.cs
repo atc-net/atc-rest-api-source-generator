@@ -55,6 +55,11 @@ public sealed class SendNotificationEndpoint : ISendNotificationEndpoint
         ApiResilienceRequest.BufferResponse(requestMessage);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Retry.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            return SendNotificationEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.Accepted);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

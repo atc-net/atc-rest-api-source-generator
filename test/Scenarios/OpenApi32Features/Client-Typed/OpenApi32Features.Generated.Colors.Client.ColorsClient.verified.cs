@@ -47,6 +47,12 @@ public sealed class ColorsClient : IColorsClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::OpenApi32Features.Generated.ApiRequest.Stamp(requestMessage, global::OpenApi32Features.Generated.ApiOperations.GetColors);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::OpenApi32Features.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::OpenApi32Features.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

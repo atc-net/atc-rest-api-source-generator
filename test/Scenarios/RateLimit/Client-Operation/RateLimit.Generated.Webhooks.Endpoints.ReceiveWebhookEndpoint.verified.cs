@@ -52,6 +52,11 @@ public sealed class ReceiveWebhookEndpoint : IReceiveWebhookEndpoint
         global::RateLimit.Generated.ApiRequest.Stamp(requestMessage, global::RateLimit.Generated.ApiOperations.ReceiveWebhook);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::RateLimit.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            return ReceiveWebhookEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

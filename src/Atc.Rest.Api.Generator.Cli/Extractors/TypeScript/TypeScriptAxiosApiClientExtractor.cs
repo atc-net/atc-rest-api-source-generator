@@ -162,6 +162,8 @@ public static class TypeScriptAxiosApiClientExtractor
         bool hasSequenceBodies)
     {
         TypeScriptResultArms.AppendFitToArms(sb);
+        TypeScriptAnswerPage.AppendUnansweredPage(sb);
+        TypeScriptAnswerPage.AppendAxiosAnsweredUrl(sb);
         sb.AppendLine("/** A request's config with what the operation reads: every body is asked for as bytes (responseType), and bodyType says what to make of them. */");
         sb.AppendLine("type BodyRequestConfig = AxiosRequestConfig & { bodyType?: 'json' | 'text' | 'arraybuffer' | 'auto' };");
         sb.AppendLine();
@@ -421,6 +423,12 @@ public static class TypeScriptAxiosApiClientExtractor
         }
 
         sb.AppendLine();
+        sb.AppendLine("    // A page where a followed redirect landed (a sign-in's, a gateway's) is no answer");
+        sb.AppendLine("    const unanswered = unansweredPage(response.status, response.headers?.['content-type'], method.toUpperCase() === 'HEAD' ? undefined : response.headers?.['content-length'], answeredUrl(response), options?.answersPage);");
+        sb.AppendLine("    if (unanswered !== undefined) {");
+        sb.AppendLine("      return { status: 'parseError', error: new Error(unanswered), response } as ApiResult<T>;");
+        sb.AppendLine("    }");
+        sb.AppendLine();
 
         // A file is asked for as bytes - every adapter keeps them (XHR, fetch, and Node's http adapter, which decodes a
         // 'blob' as text) - and handed on as a Blob of the response's media type; an error's bytes as text, read like
@@ -554,6 +562,12 @@ public static class TypeScriptAxiosApiClientExtractor
         sb.AppendLine("      }");
         sb.AppendLine();
         sb.AppendLine("      throw new ApiError(response.status, response.statusText, 'Stream request failed', response);");
+        sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    const unanswered = unansweredPage(response.status, response.headers?.['content-type'], method.toUpperCase() === 'HEAD' ? undefined : response.headers?.['content-length'], answeredUrl(response), options?.answersPage);");
+        sb.AppendLine("    if (unanswered !== undefined) {");
+        sb.AppendLine("      await response.data?.cancel().catch(() => undefined);");
+        sb.AppendLine("      throw new ApiError(response.status, response.statusText, unanswered, response);");
         sb.AppendLine("    }");
         sb.AppendLine();
         sb.AppendLine("    const reader = response.data?.getReader();");

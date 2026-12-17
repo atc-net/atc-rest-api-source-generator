@@ -20,6 +20,7 @@ global using Atc.OpenApi.Helpers;
 
 global using Atc.Rest.Api.Generator.Cli.Commands;
 global using Atc.Rest.Api.Generator.Cli.Commands.Settings;
+global using Atc.Rest.Api.Generator.Cli.Defaults;
 global using Atc.Rest.Api.Generator.Cli.Enums;
 global using Atc.Rest.Api.Generator.Cli.Extensions;
 global using Atc.Rest.Api.Generator.Cli.Extractors.TypeScript;

@@ -53,6 +53,11 @@ public sealed class GetFileByIdEndpoint : IGetFileByIdEndpoint
         global::Demo.Generated.ApiRequest.Stamp(requestMessage, global::Demo.Generated.ApiOperations.GetFileById);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Demo.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/octet-stream")) is { } unanswered)
+        {
+            return GetFileByIdEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.NotFound);

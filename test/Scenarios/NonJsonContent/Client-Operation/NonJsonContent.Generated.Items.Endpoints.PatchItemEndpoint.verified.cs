@@ -53,6 +53,11 @@ public sealed class PatchItemEndpoint : IPatchItemEndpoint
         global::NonJsonContent.Generated.ApiRequest.Stamp(requestMessage, global::NonJsonContent.Generated.ApiOperations.PatchItem);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::NonJsonContent.Generated.ApiRequest.Unanswered(response, HttpMethod.Patch) is { } unanswered)
+        {
+            return PatchItemEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.NoContent);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

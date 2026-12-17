@@ -50,6 +50,12 @@ public sealed class DocumentsClient : IDocumentsClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::OpenApi31Features.Generated.ApiRequest.Stamp(requestMessage, global::OpenApi31Features.Generated.ApiOperations.CreateDocument);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::OpenApi31Features.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::OpenApi31Features.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

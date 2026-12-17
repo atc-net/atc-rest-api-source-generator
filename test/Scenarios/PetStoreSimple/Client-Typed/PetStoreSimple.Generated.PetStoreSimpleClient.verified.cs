@@ -62,6 +62,12 @@ public sealed class PetStoreSimpleClient : IPetStoreSimpleClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::PetStoreSimple.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreSimple.Generated.ApiOperations.ListPets);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::PetStoreSimple.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::PetStoreSimple.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -78,6 +84,12 @@ public sealed class PetStoreSimpleClient : IPetStoreSimpleClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Post, url);
         global::PetStoreSimple.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreSimple.Generated.ApiOperations.CreatePets);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::PetStoreSimple.Generated.ApiRequest.Unanswered(response, HttpMethod.Post) is { } unanswered)
+        {
+            throw global::PetStoreSimple.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -89,6 +101,12 @@ public sealed class PetStoreSimpleClient : IPetStoreSimpleClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::PetStoreSimple.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreSimple.Generated.ApiOperations.ShowPetById);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::PetStoreSimple.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::PetStoreSimple.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

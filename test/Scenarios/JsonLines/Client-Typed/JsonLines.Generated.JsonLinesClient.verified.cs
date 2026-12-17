@@ -49,6 +49,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.ListReadings);
         using var response = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/x-ndjson")) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -68,6 +74,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.ListReadingSequence);
         using var response = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json-seq")) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -90,6 +102,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         requestMessage.Content = StreamedRequestContent.Create(parameters.Request, jsonSerializerOptions, "application/jsonl");
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.ImportReadings);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("202", "application/json")) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -109,6 +127,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         requestMessage.Content = StreamedRequestContent.Create(parameters.Request, jsonSerializerOptions, "application/json-seq");
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.ImportReadingSequence);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("202", "application/json")) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -128,6 +152,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         requestMessage.Content = StreamedRequestContent.Create(parameters.Request, jsonSerializerOptions, "application/jsonl");
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.ImportReadingsAnyFormat);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("202", "application/json")) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -147,6 +177,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         requestMessage.Content = (parameters.Request is null ? null : StreamedRequestContent.Create(parameters.Request, jsonSerializerOptions, "application/x-ndjson"));
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.UpdateReadings);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Put) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
@@ -168,6 +204,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         requestMessage.Content = content;
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.SearchReadings);
         using var response = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/x-ndjson")) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -190,6 +232,12 @@ public sealed class JsonLinesClient : IJsonLinesClient
         requestMessage.Content = StreamedRequestContent.Create(parameters.Request, jsonSerializerOptions, "application/jsonl");
         global::JsonLines.Generated.ApiRequest.Stamp(requestMessage, global::JsonLines.Generated.ApiOperations.NormalizeReadings);
         using var response = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+
+        if (global::JsonLines.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/jsonl")) is { } unanswered)
+        {
+            throw global::JsonLines.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);

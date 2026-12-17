@@ -49,6 +49,11 @@ public sealed class ProbeResourcesEndpoint : IProbeResourcesEndpoint
         global::HttpMethods.Generated.ApiRequest.Stamp(requestMessage, global::HttpMethods.Generated.ApiOperations.ProbeResources);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::HttpMethods.Generated.ApiRequest.Unanswered(response, HttpMethod.Head, ("200", "application/json")) is { } unanswered)
+        {
+            return ProbeResourcesEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

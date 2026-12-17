@@ -48,6 +48,12 @@ public sealed class EmployeesClient : IEmployeesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AllOfMultiLevel.Generated.ApiRequest.Stamp(requestMessage, global::AllOfMultiLevel.Generated.ApiOperations.ListEmployees);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::AllOfMultiLevel.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::AllOfMultiLevel.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

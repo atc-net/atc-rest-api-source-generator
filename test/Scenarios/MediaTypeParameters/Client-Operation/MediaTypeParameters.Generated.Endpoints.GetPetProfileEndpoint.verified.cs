@@ -52,6 +52,11 @@ public sealed class GetPetProfileEndpoint : IGetPetProfileEndpoint
         global::MediaTypeParameters.Generated.ApiRequest.Stamp(requestMessage, global::MediaTypeParameters.Generated.ApiOperations.GetPetProfile);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::MediaTypeParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/hal+json")) is { } unanswered)
+        {
+            return GetPetProfileEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Pet>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

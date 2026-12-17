@@ -52,6 +52,14 @@ public sealed class StreamEventsEndpoint : IStreamEventsEndpoint
         global::StreamingItemSchema.Generated.ApiRequest.Stamp(requestMessage, global::StreamingItemSchema.Generated.ApiOperations.StreamEvents);
         var response = await client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
+        if (global::StreamingItemSchema.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/jsonl")) is { } unanswered)
+        {
+            using (response)
+            {
+                return StreamEventsEndpointResult.Unanswered(response.StatusCode, unanswered);
+            }
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.GatewayTimeout);

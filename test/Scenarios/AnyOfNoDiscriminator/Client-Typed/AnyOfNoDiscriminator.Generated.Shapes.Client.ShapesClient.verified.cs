@@ -48,6 +48,12 @@ public sealed class ShapesClient : IShapesClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::AnyOfNoDiscriminator.Generated.ApiRequest.Stamp(requestMessage, global::AnyOfNoDiscriminator.Generated.ApiOperations.ListShapes);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::AnyOfNoDiscriminator.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::AnyOfNoDiscriminator.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -67,6 +73,12 @@ public sealed class ShapesClient : IShapesClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::AnyOfNoDiscriminator.Generated.ApiRequest.Stamp(requestMessage, global::AnyOfNoDiscriminator.Generated.ApiOperations.CreateShape);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::AnyOfNoDiscriminator.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::AnyOfNoDiscriminator.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

@@ -71,9 +71,9 @@ public class TypeScriptFetchApiClientExtractorTests
         // timeout and the caller's signal cover the body read, not only the request.
         var result = TypeScriptFetchApiClientExtractor.Generate(headerContent: null, hasRetry: true);
 
-        Assert.Contains("(response) => this.readResponse<T>(response, options),", result, StringComparison.Ordinal);
-        Assert.Contains("return this.readResponse<T>(await this.send(url, init), options);", result, StringComparison.Ordinal);
-        Assert.Contains("private async readResponse<T>(response: Response, options?: RequestOptions): Promise<ApiResult<T>> {", result, StringComparison.Ordinal);
+        Assert.Contains("(response) => this.readResponse<T>(response, method, options),", result, StringComparison.Ordinal);
+        Assert.Contains("return this.readResponse<T>(await this.send(url, init), method, options);", result, StringComparison.Ordinal);
+        Assert.Contains("private async readResponse<T>(response: Response, method: string, options?: RequestOptions): Promise<ApiResult<T>> {", result, StringComparison.Ordinal);
     }
 
     [Fact]

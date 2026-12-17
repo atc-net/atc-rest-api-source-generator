@@ -68,6 +68,12 @@ public sealed class HostileSchemasClient : IHostileSchemasClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::HostileSchemas.Generated.ApiRequest.Stamp(requestMessage, global::HostileSchemas.Generated.ApiOperations.ListTickets);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HostileSchemas.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::HostileSchemas.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)
@@ -87,6 +93,12 @@ public sealed class HostileSchemasClient : IHostileSchemasClient
         requestMessage.Content = jsonSerializerOptions.ToJsonContent(parameters.Request);
         global::HostileSchemas.Generated.ApiRequest.Stamp(requestMessage, global::HostileSchemas.Generated.ApiOperations.CreateTicket);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::HostileSchemas.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            throw global::HostileSchemas.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

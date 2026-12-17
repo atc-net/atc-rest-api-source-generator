@@ -64,7 +64,7 @@
          2.7.0: a streamed request body sent by the request builder (WithStreamedBody) and an empty text body kept as
          the text; streamed responses read by the library (StreamFraming) and its default registrations, on the trim- and Native AOT-ready (URL-encoded form fields, a body with its own media type, repeated
          multipart fields, a multipart field sent as a JSON part), and query parameter keys are URI-escaped. -->
-    <PackageReference Include="Atc.Rest.Client" Version="2.7.0" />
+    <PackageReference Include="Atc.Rest.Client" Version="2.8.1" />
 
     <!-- The typed hub clients of x-signalr-hubs build on its HubConnection; a runtime test connects one to a hub. -->
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />

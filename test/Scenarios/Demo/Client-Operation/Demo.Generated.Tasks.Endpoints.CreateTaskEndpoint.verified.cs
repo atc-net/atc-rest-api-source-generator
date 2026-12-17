@@ -52,6 +52,11 @@ public sealed class CreateTaskEndpoint : ICreateTaskEndpoint
         global::Demo.Generated.ApiRequest.Stamp(requestMessage, global::Demo.Generated.ApiOperations.CreateTask);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::Demo.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("201", "application/json")) is { } unanswered)
+        {
+            return CreateTaskEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Demo.Generated.Tasks.Models.Task>(HttpStatusCode.Created);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.Conflict);

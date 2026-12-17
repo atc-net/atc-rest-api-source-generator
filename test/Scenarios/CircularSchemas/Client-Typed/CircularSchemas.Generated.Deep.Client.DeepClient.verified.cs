@@ -46,6 +46,12 @@ public sealed class DeepClient : IDeepClient
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
         global::CircularSchemas.Generated.ApiRequest.Stamp(requestMessage, global::CircularSchemas.Generated.ApiOperations.GetDeepChain);
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::CircularSchemas.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::CircularSchemas.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

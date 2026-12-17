@@ -5,7 +5,8 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// <c>EventName</c> and the server's <c>Retry</c> next to <c>LastEventId</c>; an operation that declares
 /// <c>Last-Event-ID</c> gets <c>ReadResumingAsync</c>, which yields the items across reconnects - sending the last id
 /// read, waiting the server's <c>retry:</c> after the stream ends and backing off while the server answers an error -
-/// until the server answers 204 (or a 4xx), and says when it is connected (with the result, for its headers) and
+/// until the server answers 204 (or a 4xx, or a page where a followed redirect landed), and says when it is connected
+/// (with the result, for its headers) and
 /// disconnected - also when the caller stops reading. An event that is not JSON ends its connection, not the reading;
 /// the waits run on the policy's <c>TimeProvider</c>.
 /// </summary>
@@ -91,6 +92,24 @@ public sealed class ServerSentEventResumeTests
                 using var provider = Provider();
                 var log = new List<string>();
                 await foreach (var tick in provider.GetRequiredService<IListEventsEndpoint>().ReadResumingAsync(new ListEventsParameters(LastEventId: "bad"), Policy(log)))
+                {
+                    log.Add($"tick {tick?.Seq}");
+                }
+
+                return [.. Calls, .. log];
+            }
+
+            // Every connection answered with a page - where a followed redirect landed, a sign-in's - not the stream: the
+            // reading ends at the first, as for a 4xx; the policy lets 3 failures in a row by, so a reading that takes
+            // the page for a failure ends too
+            public static async Task<string[]> PageAsync()
+            {
+                Calls.Clear();
+                using var provider = Provider();
+                var log = new List<string>();
+                var policy = Policy(log);
+                policy.MaxConsecutiveFailures = 3;
+                await foreach (var tick in provider.GetRequiredService<IListEventsEndpoint>().ReadResumingAsync(new ListEventsParameters(LastEventId: "page"), policy))
                 {
                     log.Add($"tick {tick?.Seq}");
                 }
@@ -185,6 +204,7 @@ public sealed class ServerSentEventResumeTests
                         (3, "2") => Events("id: 3\ndata: {\"seq\":3}\n\n"),
                         (4, "3") => new HttpResponseMessage(HttpStatusCode.NoContent),
                         (_, "first") => Events("retry: 250\nevent: message\nid: 7\ndata: {\"seq\":7}\n\n"),
+                        (_, "page") => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<!DOCTYPE html><html><body><h1>Sign in</h1></body></html>", Encoding.UTF8, "text/html") },
                         _ => new HttpResponseMessage(HttpStatusCode.BadRequest),
                     });
                 }
@@ -255,6 +275,21 @@ public sealed class ServerSentEventResumeTests
                 "disconnected - -",
                 "wait 1000",
                 "disconnected 204 -",
+            ],
+            log);
+    }
+
+    [Fact]
+    public async Task ReadResumingAsync_APageForTheStream_EndsTheReading()
+    {
+        // Act
+        var log = await RunAsync("PageAsync");
+
+        // Assert - the page is no answer to resume: one call, no wait, no reconnect
+        Assert.Equal(
+            [
+                "call page",
+                "disconnected 200 -",
             ],
             log);
     }

@@ -52,8 +52,15 @@ public sealed class GetPhotoEndpoint : IGetPhotoEndpoint
         global::MediaTypeParameters.Generated.ApiRequest.Stamp(requestMessage, global::MediaTypeParameters.Generated.ApiOperations.GetPhoto);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::MediaTypeParameters.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "*/*")) is { } unanswered)
+        {
+            return GetPhotoEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse(HttpStatusCode.OK);
+        responseBuilder.AddSuccessResponse(HttpStatusCode.OK, "text/html");
+        responseBuilder.AddSuccessResponse(HttpStatusCode.OK, "application/xhtml+xml");
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.NotFound);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

@@ -49,6 +49,11 @@ public sealed class ListReportsEndpoint : IListReportsEndpoint
         global::InlineSchemas.Generated.ApiRequest.Stamp(requestMessage, global::InlineSchemas.Generated.ApiOperations.ListReports);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::InlineSchemas.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return ListReportsEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<ListReportsResponseItem>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ValidationProblemDetails>(HttpStatusCode.BadRequest);

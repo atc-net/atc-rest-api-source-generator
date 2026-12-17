@@ -49,6 +49,11 @@ public sealed class ListOwnersEndpoint : IListOwnersEndpoint
         global::VersioningHeader.Generated.ApiRequest.Stamp(requestMessage, global::VersioningHeader.Generated.ApiOperations.ListOwners);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::VersioningHeader.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return ListOwnersEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<IEnumerable<Owner>>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.InternalServerError);

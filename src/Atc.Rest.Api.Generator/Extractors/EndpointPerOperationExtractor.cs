@@ -210,7 +210,8 @@ public static class EndpointPerOperationExtractor
     /// <param name="IsFile">Whether the body is a file (a DownloadedFile).</param>
     /// <param name="Xml">The XML body, or <see langword="null"/>.</param>
     /// <param name="FileMediaTypes">A model or a file: the file media types (the file is read by <c>{PropertyName}File</c>), else <see langword="null"/>.</param>
-    private sealed record ResponseInfo(string StatusCode, string StatusEnumName, string PropertyName, string? ContentType, bool IsSuccess, string? TextMediaType = null, bool IsAutoAdded = false, string? ErrorMediaType = null, bool IsFile = false, XmlBody? Xml = null, IReadOnlyList<string>? FileMediaTypes = null)
+    /// <param name="PageMediaTypes">The pages (<c>text/html</c>, <c>application/xhtml+xml</c>) a file media type of a success takes - itself or a range that includes it - or a HEAD's answer may have the headers of; else <see langword="null"/>.</param>
+    private sealed record ResponseInfo(string StatusCode, string StatusEnumName, string PropertyName, string? ContentType, bool IsSuccess, string? TextMediaType = null, bool IsAutoAdded = false, string? ErrorMediaType = null, bool IsFile = false, XmlBody? Xml = null, IReadOnlyList<string>? FileMediaTypes = null, IReadOnlyList<string>? PageMediaTypes = null)
     {
         /// <summary>
         /// Whether this is the spec's <c>default</c> response: the body of any error status the operation does not list.
@@ -268,7 +269,8 @@ public static class EndpointPerOperationExtractor
             operationId,
             pathSegment,
             inlineSchemas,
-            isAsyncEnumerable);
+            isAsyncEnumerable,
+            isHead: string.Equals(httpMethod, "HEAD", StringComparison.OrdinalIgnoreCase));
 
         // The spec's `default` response covers every error status the operation does not list; it is
         // registered at run time for the actual status (see GenerateEndpointClass).
@@ -464,7 +466,8 @@ public static class EndpointPerOperationExtractor
         string? operationId,
         string? pathSegment,
         Dictionary<string, InlineSchemaInfo>? inlineSchemas,
-        bool isAsyncEnumerable)
+        bool isAsyncEnumerable,
+        bool isHead)
     {
         var responses = new List<ResponseInfo>();
 
@@ -472,6 +475,15 @@ public static class EndpointPerOperationExtractor
         {
             return responses;
         }
+
+        // A HEAD has no body, but the headers of the answer it stands for: the pages it answers a status with (its GET's,
+        // or its own) are registered, so Atc.Rest.Client takes such an answer for the HEAD's - as ApiRequest.Unanswered does
+        var headPages = isHead
+            ? AnsweredMediaTypeHelper
+                .AnsweredPages(operation)
+                .Where(s => s.MediaTypes.Count > 0)
+                .ToDictionary(s => s.StatusCode, s => s.MediaTypes, StringComparer.Ordinal)
+            : null;
 
         foreach (var response in operation.Responses)
         {
@@ -586,7 +598,12 @@ public static class EndpointPerOperationExtractor
             var fileMediaTypes = isSuccess && contentType is not null && statusCodeStr == "200"
                 ? ResponseBodyClassifier.FileAlternatives(response.Value?.Content)
                 : [];
-            responses.Add(new ResponseInfo(statusCodeStr, statusEnumName, propertyName, contentType, isSuccess, textMediaType, IsFile: isFile, Xml: xmlBody, FileMediaTypes: fileMediaTypes.Count > 0 ? fileMediaTypes : null));
+            var pageMediaTypes = isFile || fileMediaTypes.Count > 0
+                ? PageMediaTypesOf(response.Value?.Content)
+                : headPages is not null && headPages.TryGetValue(statusCodeStr, out var headers)
+                    ? headers
+                    : null;
+            responses.Add(new ResponseInfo(statusCodeStr, statusEnumName, propertyName, contentType, isSuccess, textMediaType, IsFile: isFile, Xml: xmlBody, FileMediaTypes: fileMediaTypes.Count > 0 ? fileMediaTypes : null, PageMediaTypes: pageMediaTypes));
         }
 
         return responses;
@@ -966,7 +983,8 @@ public static class EndpointPerOperationExtractor
             resilienceStamp,
             useServersBasePath,
             preferXml,
-            transportFailureAsResult);
+            transportFailureAsResult,
+            ApiRequestExtractor.BuildUnansweredExpression(operation, httpMethod, projectName));
 
         // Determine return type: StreamBinaryEndpointResponse for binary, the result class otherwise (for a streamed
         // operation it derives from StreamingEndpointResponse<T>)
@@ -1079,7 +1097,8 @@ public static class EndpointPerOperationExtractor
         string? resilienceStamp,
         bool useServersBasePath = true,
         bool preferXml = false,
-        bool transportFailureAsResult = false)
+        bool transportFailureAsResult = false,
+        string? unansweredExpression = null)
     {
         var sb = new StringBuilder();
         sb.AppendLine("var client = factory.CreateClient(httpClientName);");
@@ -1151,6 +1170,14 @@ public static class EndpointPerOperationExtractor
         }
 
         sb.AppendLine();
+
+        // A success that is not the answer to the operation's request - sent on as another method by a redirect the
+        // client followed, or a page in a media type the operation does not answer with (a sign-in, a gateway's) - is not
+        // read as the operation's: it is a failure whose problem says why. A response the result would own is disposed.
+        if (unansweredExpression is not null)
+        {
+            AppendUnansweredCheck(sb, unansweredExpression, operationName, isBinaryEndpoint, isStreamed);
+        }
 
         // The response: a streamed download, a stream of items, or the registered bodies by status
         AppendResponseBuild(sb, operation, operationName, responses, defaultResponse, isBinaryEndpoint, isAsyncEnumerable, streamingItemType);
@@ -1458,6 +1485,40 @@ public static class EndpointPerOperationExtractor
     }
 
     /// <summary>
+    /// The failure of a success that is not the operation's answer (ApiRequest.Unanswered): the result's Unanswered, or for a
+    /// download a failed response with the reason as its error
+    /// </summary>
+    private static void AppendUnansweredCheck(
+        StringBuilder sb,
+        string unansweredExpression,
+        string operationName,
+        bool isBinaryEndpoint,
+        bool isStreamed)
+    {
+        var failure = isBinaryEndpoint
+            ? "return new StreamBinaryEndpointResponse(false, response.StatusCode, contentStream: null, contentType: null, fileName: null, contentLength: null, errorContent: unanswered);"
+            : $"return {operationName}EndpointResult.Unanswered(response.StatusCode, unanswered);";
+
+        sb.AppendLine($"if ({unansweredExpression} is {{ }} unanswered)");
+        sb.AppendLine("{");
+
+        if (isStreamed)
+        {
+            sb.AppendLine(4, "using (response)");
+            sb.AppendLine(4, "{");
+            sb.AppendLine(8, failure);
+            sb.AppendLine(4, "}");
+        }
+        else
+        {
+            sb.AppendLine(4, failure);
+        }
+
+        sb.AppendLine("}");
+        sb.AppendLine();
+    }
+
+    /// <summary>
     /// The response: a streamed download (the open content stream), a stream of items in the operation's framing, or the
     /// bodies registered by status
     /// </summary>
@@ -1591,6 +1652,31 @@ public static class EndpointPerOperationExtractor
     }
 
     /// <summary>
+    /// The pages (<c>text/html</c>, <c>application/xhtml+xml</c>) a success's file media types take: a declared page,
+    /// or a range that includes one (<c>text/*</c>, <c>application/*</c>, <c>*/*</c>). They are registered as the pages
+    /// themselves - a range would also take the status's other answers (a model beside the file).
+    /// </summary>
+    /// <param name="content">The response's <c>content</c> map, or <see langword="null"/>.</param>
+    /// <returns>The pages, or <see langword="null"/> when the response takes none.</returns>
+    private static IReadOnlyList<string>? PageMediaTypesOf(
+        IDictionary<string, IOpenApiMediaType>? content)
+    {
+        var fileMediaTypes = ResponseBodyClassifier
+            .ClassifyContent(content)
+            .Where(b => b.Kind == ResponseBodyKind.Binary)
+            .Select(b => b.MediaType.BaseType.ToLowerInvariant())
+            .ToList();
+        var pages = new[] { "text/html", "application/xhtml+xml" }
+            .Where(page => fileMediaTypes.Exists(declared =>
+                string.Equals(declared, page, StringComparison.Ordinal) ||
+                string.Equals(declared, "*/*", StringComparison.Ordinal) ||
+                (declared.EndsWith("/*", StringComparison.Ordinal) && page.StartsWith(declared.Substring(0, declared.Length - 1), StringComparison.Ordinal))))
+            .ToList();
+
+        return pages.Count > 0 ? pages : null;
+    }
+
+    /// <summary>
     /// Registers the operation's responses on the response builder: the success types, and the error types a typed
     /// error body is read as (<c>BuildResponseAsync</c>'s error content, a streamed download's <c>ErrorContentObject</c>).
     /// </summary>
@@ -1631,6 +1717,14 @@ public static class EndpointPerOperationExtractor
                     sb.AppendLine("if (DownloadedFile.IsFileMediaType(response.Content.Headers.ContentType?.MediaType))");
                     sb.AppendLine("{");
                     sb.AppendLine(4, $"responseBuilder.AddSuccessResponse({responseInfo.StatusCodeExpression});");
+
+                    // An HTML page is read as the file; an XHTML page is read as the model (IsFileMediaType: an XML
+                    // media type), so it is no answer of this status
+                    foreach (var pageMediaType in (responseInfo.PageMediaTypes ?? []).Where(page => !page.EndsWith("+xml", StringComparison.Ordinal)))
+                    {
+                        sb.AppendLine(4, $"responseBuilder.AddSuccessResponse({responseInfo.StatusCodeExpression}, \"{pageMediaType}\");");
+                    }
+
                     sb.AppendLine("}");
                     sb.AppendLine("else");
                     sb.AppendLine("{");
@@ -1656,16 +1750,23 @@ public static class EndpointPerOperationExtractor
                 else
                 {
                     AppendSuccessRegistration(sb, responseInfo);
+
+                    // A file that may be a page, or a HEAD that has a page's headers: Atc.Rest.Client takes a page for
+                    // the answer only for a media type registered for it - else the page is where a followed redirect
+                    // landed (a sign-in)
+                    foreach (var pageMediaType in responseInfo.PageMediaTypes ?? [])
+                    {
+                        sb.AppendLine($"responseBuilder.AddSuccessResponse({responseInfo.StatusCodeExpression}, \"{pageMediaType}\");");
+                    }
                 }
             }
             else if (responseInfo.ContentType is null)
             {
-                // A 3xx without a body (304, a redirect that was not followed): nothing to read. Registered as that
-                // where the operation has a default, which would otherwise take the status for one of its own.
-                if (defaultResponse is not null)
-                {
-                    sb.AppendLine($"responseBuilder.AddErrorResponse({responseInfo.StatusCodeExpression});");
-                }
+                // A 3xx without a body (304, a redirect that was not followed): nothing to read. Registered with a
+                // default or without: a default would take the status for one of its own, and Atc.Rest.Client takes a
+                // registered 3xx for the operation's own redirect - a request it sends on as another method (a POST
+                // that goes on as a GET after a 303) is the one the operation expects, not one left unanswered
+                sb.AppendLine($"responseBuilder.AddErrorResponse({responseInfo.StatusCodeExpression});");
             }
             else if (responseInfo.TextMediaType is not null)
             {
@@ -2077,6 +2178,37 @@ public static class EndpointPerOperationExtractor
             sb.AppendLine();
         }
 
+        // A success that is not the answer to the operation's request: no success, whatever its status
+        sb.AppendLine(4, "/// <summary>");
+        sb.AppendLine(4, "/// Creates the result of an answer that is not the operation's - its request was sent on as another method when the");
+        sb.AppendLine(4, "/// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,");
+        sb.AppendLine(4, "/// a gateway's): not a success, whatever its status, with a problem whose detail says why.");
+        sb.AppendLine(4, "/// </summary>");
+        sb.AppendLine(4, $"public static {operationName}EndpointResult Unanswered(HttpStatusCode statusCode, string reason)");
+
+        if (streamedItemType is null)
+        {
+            sb.AppendLine(8, "=> new(new EndpointResponse(");
+            sb.AppendLine(12, "isSuccess: false,");
+            sb.AppendLine(12, "statusCode: statusCode,");
+            sb.AppendLine(12, "content: reason,");
+            sb.AppendLine(12, "contentObject: ProblemDetailsFactory.Create(statusCode, reason),");
+            sb.AppendLine(12, "headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));");
+        }
+        else
+        {
+            sb.AppendLine(8, $"=> new(new StreamingEndpointResponse<{streamedItemType}>(");
+            sb.AppendLine(12, "isSuccess: false,");
+            sb.AppendLine(12, "statusCode: statusCode,");
+            sb.AppendLine(12, "content: null,");
+            sb.AppendLine(12, "errorContent: reason,");
+            sb.AppendLine(12, "httpResponse: null,");
+            sb.AppendLine(12, "errorContentObject: ProblemDetailsFactory.Create(statusCode, reason),");
+            sb.AppendLine(12, "headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));");
+        }
+
+        sb.AppendLine();
+
         if (streamedItemType is null)
         {
             sb.AppendLine(4, $"private static {operationName}EndpointResult Create(");
@@ -2125,11 +2257,15 @@ public static class EndpointPerOperationExtractor
         List<ResponseInfo> responses,
         ResponseInfo? defaultResponse)
     {
-        // Is{PropertyName} properties
+        // Is{PropertyName} properties. A success's is set only for a success: an answer that is not the operation's (a
+        // sign-in page after a followed redirect, see Unanswered) keeps its status, but there is no {PropertyName}Content
+        // to read from it
         foreach (var response in responses)
         {
             sb.AppendLine(4, $"public bool Is{response.PropertyName}");
-            sb.AppendLine(8, $"=> StatusCode == {response.StatusCodeExpression};");
+            sb.AppendLine(8, response.IsSuccess
+                ? $"=> IsSuccess && StatusCode == {response.StatusCodeExpression};"
+                : $"=> StatusCode == {response.StatusCodeExpression};");
             sb.AppendLine();
         }
 

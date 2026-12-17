@@ -52,6 +52,11 @@ public sealed class GetDeviceByIdEndpoint : IGetDeviceByIdEndpoint
         global::SecurityBasicMutualTls.Generated.ApiRequest.Stamp(requestMessage, global::SecurityBasicMutualTls.Generated.ApiOperations.GetDeviceById, global::SecurityBasicMutualTls.Generated.ApiOperationSecurities.GetDeviceById);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::SecurityBasicMutualTls.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetDeviceByIdEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Device>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.Unauthorized);

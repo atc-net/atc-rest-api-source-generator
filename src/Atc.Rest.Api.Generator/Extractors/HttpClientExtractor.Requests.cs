@@ -70,13 +70,25 @@ public static partial class HttpClientExtractor
 
         // A streamed response on another verb (a POST that streams its answer, a body streamed in and out): the request
         // with its body, read as far as the headers, then the items as they arrive - as for a GET
+        // After the send: a success that is not the answer to the operation's request (sent on as another method by a
+        // redirect the client followed, a page in a media type the operation does not answer with) is a failure
+        string WithAnswerCheck(string body)
+            => InsertAnswerCheck(
+                body,
+                BuildAnswerCheck(
+                    ApiRequestExtractor.BuildUnansweredExpression(operation, httpMethod, projectName),
+                    resultStyle,
+                    isAsyncEnumerable && !string.IsNullOrEmpty(streamingItemType) ? streamingItemType : null,
+                    returnType,
+                    $"global::{NamespaceBuilder.BuildBase(projectName)}.{ApiExceptionExtractor.ClassNameFor(openApiDoc.Components?.Schemas?.Keys)}"));
+
         if (isAsyncEnumerable && !string.IsNullOrEmpty(streamingItemType) && !string.Equals(httpMethod, "GET", StringComparison.Ordinal))
         {
             var content = AppendRequestContent(builder, operation, openApiDoc, hasParameters, xmlRead);
             GenerateGetMethodBody(returnType, isAsyncEnumerable, streamingItemType, operation.GetStreamingFraming(), operation.GetServerSentEventItemNames(), hasReturnType, builder, resultStyle, Stamp, xmlRead, EndpointMapHelper.BuildHttpMethodExpression(httpMethod), content);
-            return builder
+            return WithAnswerCheck(builder
                 .ToString()
-                .Trim();
+                .Trim());
         }
 
         switch (httpMethod)
@@ -101,9 +113,77 @@ public static partial class HttpClientExtractor
                 break;
         }
 
-        return builder
+        return WithAnswerCheck(builder
             .ToString()
-            .Trim();
+            .Trim());
+    }
+
+    /// <summary>
+    /// The check of the answer (ApiRequest.Unanswered) and its failure: the Result style's envelope - the reason as its
+    /// content - or the Throw style's exception
+    /// </summary>
+    private static string BuildAnswerCheck(
+        string unansweredExpression,
+        TypedClientResultStyleType resultStyle,
+        string? streamingItemType,
+        string returnType,
+        string exceptionTypeName)
+    {
+        var failure = resultStyle != TypedClientResultStyleType.Result
+            ? $"throw {exceptionTypeName}.From(response, unanswered);"
+            : streamingItemType is not null
+                ? $"return new StreamingEndpointResponse<{streamingItemType}>(false, response.StatusCode, content: null, unanswered, response);"
+                : returnType == nameof(Task)
+                    ? "return new EndpointResponse(false, response.StatusCode, unanswered, null, ReadHeaders(response));"
+                    : $"return new EndpointResponse<{returnType}>(false, response.StatusCode, unanswered, null, ReadHeaders(response));";
+
+        return $$"""
+                 if ({{unansweredExpression}} is { } unanswered)
+                 {
+                     {{failure}}
+                 }
+                 """;
+    }
+
+    /// <summary>
+    /// The check goes right after the send (the response variable's declaration). A response the method does not dispose
+    /// is disposed with the failure - but for the Result style's stream, whose envelope owns it as on an error status.
+    /// </summary>
+    private static string InsertAnswerCheck(
+        string body,
+        string answerCheck)
+    {
+        var lines = body.Split(["\r\n", "\n"], StringSplitOptions.None).ToList();
+        var send = lines.FindIndex(l => l.TrimStart().StartsWith("var response = await httpClient.", StringComparison.Ordinal) ||
+                                        l.TrimStart().StartsWith("using var response = await httpClient.", StringComparison.Ordinal));
+        if (send < 0)
+        {
+            return body;
+        }
+
+        var sendLine = lines[send];
+        var indent = sendLine.Substring(0, sendLine.Length - sendLine.TrimStart().Length);
+        var check = answerCheck.Split(["\r\n", "\n"], StringSplitOptions.None).ToList();
+
+        if (!sendLine.TrimStart().StartsWith("using ", StringComparison.Ordinal) &&
+            !check.Exists(l => l.Contains("new StreamingEndpointResponse<", StringComparison.Ordinal)))
+        {
+            // { failure } -> { using (response) { failure } }
+            var failure = check[2];
+            check.RemoveAt(2);
+            check.InsertRange(2, ["    using (response)", "    {", "    " + failure, "    }"]);
+        }
+
+        var inserted = new List<string> { string.Empty };
+        inserted.AddRange(check.Select(l => l.Length == 0 ? l : indent + l));
+
+        if (send + 1 < lines.Count && lines[send + 1].Trim().Length > 0)
+        {
+            inserted.Add(string.Empty);
+        }
+
+        lines.InsertRange(send + 1, inserted);
+        return string.Join(Environment.NewLine, lines);
     }
 
     /// <summary>

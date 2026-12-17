@@ -53,6 +53,12 @@ public sealed class ExternalClient : IExternalClient
         ApiResilienceRequest.BufferResponse(requestMessage);
 
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
+
+        if (global::Retry.Generated.ApiRequest.Unanswered(response, HttpMethod.Post, ("200", "application/json")) is { } unanswered)
+        {
+            throw global::Retry.Generated.ApiException.From(response, unanswered);
+        }
+
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (json.Length == 0)

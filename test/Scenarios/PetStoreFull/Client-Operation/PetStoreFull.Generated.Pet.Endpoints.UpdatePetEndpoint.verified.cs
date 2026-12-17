@@ -53,6 +53,11 @@ public sealed class UpdatePetEndpoint : IUpdatePetEndpoint
         global::PetStoreFull.Generated.ApiRequest.Stamp(requestMessage, global::PetStoreFull.Generated.ApiOperations.UpdatePet, global::PetStoreFull.Generated.ApiOperationSecurities.UpdatePet);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::PetStoreFull.Generated.ApiRequest.Unanswered(response, HttpMethod.Put, ("200", "application/json"), ("200", "application/xml")) is { } unanswered)
+        {
+            return UpdatePetEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         if (XmlModelSupport.IsXmlMediaType(response.Content.Headers.ContentType?.MediaType))
         {

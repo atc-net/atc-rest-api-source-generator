@@ -32,6 +32,7 @@ A Roslyn Source Generator that automatically generates REST API server and clien
 | **Client** | 🔌 **Type-Safe Client**          | Strongly-typed HTTP client with full IntelliSense                                |
 |            | 🔄 **Resilience**                | Per-operation retry/circuit breaker from `x-retry-*`; POST/PATCH never resent unasked |
 |            | 🔑 **Credentials per Operation** | The access token and API keys go only to the operations whose `security` asks for them (`AddApiCredentials`, `apiKeys`); sign-in calls carry none; a read answered with 401 can renew the token and go once more |
+|            | ↪️ **A Redirect Is No Answer**   | A sign-in or gateway page where a followed redirect landed is a failure with its reason - not a success, not the page as the downloaded file (a download that declares HTML keeps it) - in the C# and the TypeScript clients; the C# clients also catch a POST sent on as a GET ([Redirects](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Working-with-CSharp-Client#️-redirects-an-answer-that-is-not-the-operations)) |
 |            | 📨 **Typed Response Headers**    | A declared response header is typed end to end - a parameter of the server's result factory, a property of the C# client's result, `headers` on the TypeScript result - enums, numbers, dates, arrays and `simple`-style objects |
 |            | 🔗 **URL Encoding**              | Automatic RFC 3986 compliant encoding - no more broken URLs                      |
 | **Models** | 🎯 **Enum Support**              | Strict C# enums on the server (or extensible, as an opt-in), which read a listed value **in any casing** - `OUTOFSTOCK` is `outOfStock` in the path, query, a header, a cookie or any body; **extensible enums** in the clients, so a value the server adds later is read instead of failing the response |
@@ -194,13 +195,13 @@ app.Run();
 | Package | When | Version |
 |---------|------|---------|
 | [`Atc.Rest.MinimalApi`](https://www.nuget.org/packages/Atc.Rest.MinimalApi) | Server: validation filter, global error handler, endpoint definitions | **3.x** with generator 3.x (they ship together - see [Upgrading to v3](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Upgrading-to-v3)) |
-| [`Atc.Rest.Client`](https://www.nuget.org/packages/Atc.Rest.Client) | C# client in `EndpointPerOperation` mode | 2.7.0 or later: reads streamed responses in five framings (JSON array, JSON Lines, JSON Text Sequence, Server-Sent Events, multipart) with typed errors and headers, and sends a streamed request body (JSON Lines, JSON Text Sequence); trim- and Native AOT-ready |
+| [`Atc.Rest.Client`](https://www.nuget.org/packages/Atc.Rest.Client) | C# client in `EndpointPerOperation` mode | 2.8.1 or later: tells the answer from a page (a HEAD's too) or a request sent on as another method (a followed redirect), reads streamed responses in five framings (JSON array, JSON Lines, JSON Text Sequence, Server-Sent Events, multipart) with typed errors and headers, and sends a streamed request body (JSON Lines, JSON Text Sequence); trim- and Native AOT-ready |
 | [`Atc`](https://www.nuget.org/packages/Atc) | C# client in `EndpointPerOperation` mode | 3.x |
 
 ```xml
 <PackageReference Include="Atc.Rest.MinimalApi" Version="3.*" />
 <PackageReference Include="Atc" Version="4.*" />
-<PackageReference Include="Atc.Rest.Client" Version="2.7.0" />
+<PackageReference Include="Atc.Rest.Client" Version="2.8.1" />
 ```
 
 ## 🏗️ Architecture

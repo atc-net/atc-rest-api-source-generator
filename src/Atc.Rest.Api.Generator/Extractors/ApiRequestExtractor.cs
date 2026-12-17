@@ -48,6 +48,42 @@ public static class ApiRequestExtractor
     }
 
     /// <summary>
+    /// The expression that says why a response is not the answer to an operation's request
+    /// (<c>ApiRequest.Unanswered</c>, a string or null): with the operation's method - none for an operation that declares a
+    /// redirect of its own, whose request may go on as another - and the media types it answers each success status with.
+    /// Beside a model (a model or a file), a range of file media types stands for the HTML page it takes: the client reads
+    /// the answer as the file only when it is no JSON or XML, so an XHTML page is read as the model there, and is no answer.
+    /// </summary>
+    /// <param name="operation">The operation.</param>
+    /// <param name="httpMethod">Its HTTP method.</param>
+    /// <param name="projectName">The project name (root namespace).</param>
+    /// <param name="responseVariable">The <c>HttpResponseMessage</c> variable.</param>
+    /// <returns>The expression.</returns>
+    public static string BuildUnansweredExpression(
+        OpenApiOperation operation,
+        string httpMethod,
+        string projectName,
+        string responseVariable = "response")
+    {
+        if (operation is null)
+        {
+            throw new ArgumentNullException(nameof(operation));
+        }
+
+        var responses = operation.Responses?.ToList() ?? [];
+        var method = responses.Exists(r => r.Key.StartsWith("3", StringComparison.Ordinal))
+            ? "null"
+            : EndpointMapHelper.BuildHttpMethodExpression(httpMethod ?? string.Empty);
+
+        // Each success status with each media type it is answered with
+        var answers = AnsweredMediaTypeHelper
+            .SuccessMediaTypes(operation)
+            .SelectMany(s => s.MediaTypes.Select(m => $", ({CSharpLiteralHelper.ToStringLiteral(s.StatusCode)}, {CSharpLiteralHelper.ToStringLiteral(m)})"));
+
+        return $"global::{projectName}.Generated.{ClassName}.Unanswered({responseVariable}, {method}{string.Concat(answers)})";
+    }
+
+    /// <summary>
     /// The file content: the stamp, the credentials each operation accepts, and the credentials handler.
     /// </summary>
     /// <param name="openApiDoc">The specification.</param>
@@ -191,6 +227,118 @@ public static class ApiRequestExtractor
                          => request is not null && request.Options.TryGetValue(SecurityKey, out var security)
                              ? security
                              : null;
+
+                     /// <summary>
+                     /// Why a success is not the answer to the operation's request, or <see langword="null"/> when it is (and for an
+                     /// error status, which the operation's result reads as one). HttpClient follows a redirect below every
+                     /// <see cref="DelegatingHandler"/>, without the Authorization header, and the request it sends on is not always the
+                     /// operation's: after a 301 or 302 a POST goes on as a GET, after a 303 every method but GET and HEAD does - the
+                     /// server never performed the operation. A redirect only ever sends a request on as a GET, so a request sent as
+                     /// another method by a handler of the client's (a PUT sent as a POST with X-HTTP-Method-Override) is still the
+                     /// operation's. And where a redirect lands - a sign-in, a gateway - answers with a page (HTML), which is not the
+                     /// operation's answer unless the operation answers the status with one; a 204 or a 205 carries no body, whatever
+                     /// its Content-Type says, while the answer to a HEAD has the headers of the page it landed on, whatever its length
+                     /// says. Any other body is the operation's to read: a JSON answer sent as text/plain is still read as JSON.
+                     /// </summary>
+                     /// <param name="response">The response.</param>
+                     /// <param name="method">The operation's method; <see langword="null"/> for an operation that declares a redirect of its own.</param>
+                     /// <param name="answers">Each success status the operation answers with content (<c>"200"</c>) with each media type it
+                     /// answers it with; a status not among them is answered without content, or not at all.</param>
+                     /// <returns>Why the success is not the operation's answer, or <see langword="null"/>.</returns>
+                     public static string? Unanswered(
+                         HttpResponseMessage response,
+                         HttpMethod? method,
+                         params (string StatusCode, string MediaType)[] answers)
+                     {
+                         if (response is null)
+                         {
+                             throw new ArgumentNullException(nameof(response));
+                         }
+
+                         if (!response.IsSuccessStatusCode)
+                         {
+                             return null;
+                         }
+
+                         var sent = response.RequestMessage;
+                         if (method is not null && method != HttpMethod.Get && sent is not null && sent.Method == HttpMethod.Get)
+                         {
+                             var to = sent.RequestUri is { } target ? " to " + Address(target) : string.Empty;
+                             return $"The {method} request was sent on as a {sent.Method} request{to} when the client followed a redirect: the server did not perform the operation.";
+                         }
+
+                         // No body (a 204 or a 205, an empty answer) has no media type to go by; the answer to a HEAD has the
+                         // headers of the body it would have, so a HEAD that landed on a page is answered with the page's. Its
+                         // length is nothing to go by: a HEAD has no body, and HttpClient makes the length 0 once the answer is
+                         // buffered, also when the server told none
+                         var content = response.Content;
+                         var mediaType = content?.Headers.ContentType?.MediaType;
+                         var answered = Answered(response.StatusCode, answers ?? Array.Empty<(string StatusCode, string MediaType)>());
+                         var isHead = (sent?.Method ?? method) == HttpMethod.Head;
+                         if (mediaType is null ||
+                             !IsPage(mediaType) ||
+                             response.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.ResetContent ||
+                             (!isHead && content!.Headers.ContentLength == 0) ||
+                             IsAnswerMediaType(mediaType, answered))
+                         {
+                             return null;
+                         }
+
+                         var from = sent?.RequestUri is { } address ? " from " + Address(address) : string.Empty;
+                         var status = (int)response.StatusCode;
+                         return answered.Length == 0
+                             ? $"The {status} answer{from} is {mediaType}, and the operation does not answer a {status} with content."
+                             : $"The {status} answer{from} is {mediaType}, not the {string.Join(" or ", answered)} the operation answers a {status} with.";
+                     }
+
+                     // The media types the operation answers a status with; none for a status it answers without content, or
+                     // does not declare
+                     private static string[] Answered(
+                         HttpStatusCode statusCode,
+                         (string StatusCode, string MediaType)[] answers)
+                     {
+                         var status = ((int)statusCode).ToString(global::System.Globalization.CultureInfo.InvariantCulture);
+                         var mediaTypes = new List<string>();
+                         foreach (var answer in answers)
+                         {
+                             if (string.Equals(answer.StatusCode, status, StringComparison.Ordinal))
+                             {
+                                 mediaTypes.Add(answer.MediaType);
+                             }
+                         }
+
+                         return mediaTypes.ToArray();
+                     }
+
+                     // The address without its query, fragment or user info: a presigned address's signature is a credential,
+                     // and a reason ends up in logs
+                     private static string Address(Uri address)
+                         => address.IsAbsoluteUri
+                             ? address.GetComponents(UriComponents.SchemeAndServer, UriFormat.UriEscaped) + address.AbsolutePath
+                             : address.OriginalString.Split('?', '#')[0];
+
+                     // A page: a sign-in's, a gateway's, an error page's - HTML
+                     private static bool IsPage(string mediaType)
+                         => string.Equals(mediaType, "text/html", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(mediaType, "application/xhtml+xml", StringComparison.OrdinalIgnoreCase);
+
+                     // A media type the operation answers with: the same, or in a range it declares (text/*, */*)
+                     private static bool IsAnswerMediaType(
+                         string mediaType,
+                         string[] mediaTypes)
+                     {
+                         foreach (var answered in mediaTypes)
+                         {
+                             if (string.Equals(answered, mediaType, StringComparison.OrdinalIgnoreCase) ||
+                                 string.Equals(answered, "*/*", StringComparison.Ordinal) ||
+                                 (answered.EndsWith("/*", StringComparison.Ordinal) && mediaType.StartsWith(answered.Substring(0, answered.Length - 1), StringComparison.OrdinalIgnoreCase)))
+                             {
+                                 return true;
+                             }
+                         }
+
+                         return false;
+                     }
                  }
 
                  /// <summary>

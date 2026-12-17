@@ -52,6 +52,11 @@ public sealed class GetProfileByIdEndpoint : IGetProfileByIdEndpoint
         global::NullableTypeArrays.Generated.ApiRequest.Stamp(requestMessage, global::NullableTypeArrays.Generated.ApiOperations.GetProfileById);
         using var response = await client.SendAsync(requestMessage, cancellationToken).ConfigureAwait(false);
 
+        if (global::NullableTypeArrays.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "application/json")) is { } unanswered)
+        {
+            return GetProfileByIdEndpointResult.Unanswered(response.StatusCode, unanswered);
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddSuccessResponse<Profile>(HttpStatusCode.OK);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.NotFound);

@@ -80,6 +80,19 @@ public partial class ListOrdersEndpointResult : EndpointResponse, IListOrdersEnd
     public static ListOrdersEndpointResult WithStatus(HttpStatusCode statusCode, ProblemDetails? problem = null)
         => Create(statusCode, problem);
 
+    /// <summary>
+    /// Creates the result of an answer that is not the operation's - its request was sent on as another method when the
+    /// client followed a redirect, or the answer is a page in a media type the operation does not answer with (a sign-in,
+    /// a gateway's): not a success, whatever its status, with a problem whose detail says why.
+    /// </summary>
+    public static ListOrdersEndpointResult Unanswered(HttpStatusCode statusCode, string reason)
+        => new(new EndpointResponse(
+            isSuccess: false,
+            statusCode: statusCode,
+            content: reason,
+            contentObject: ProblemDetailsFactory.Create(statusCode, reason),
+            headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
+
     private static ListOrdersEndpointResult Create(
         HttpStatusCode statusCode,
         object? contentObject)
@@ -91,7 +104,7 @@ public partial class ListOrdersEndpointResult : EndpointResponse, IListOrdersEnd
             headers: new Dictionary<string, IEnumerable<string>>(StringComparer.OrdinalIgnoreCase)));
 
     public bool IsOk
-        => StatusCode == HttpStatusCode.OK;
+        => IsSuccess && StatusCode == HttpStatusCode.OK;
 
     public bool IsInternalServerError
         => StatusCode == HttpStatusCode.InternalServerError;

@@ -53,6 +53,14 @@ public sealed class StreamEventsSseNamedEndpoint : IStreamEventsSseNamedEndpoint
         global::StreamingItemSchema.Generated.ApiRequest.Stamp(requestMessage, global::StreamingItemSchema.Generated.ApiOperations.StreamEventsSseNamed);
         var response = await client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
+        if (global::StreamingItemSchema.Generated.ApiRequest.Unanswered(response, HttpMethod.Get, ("200", "text/event-stream")) is { } unanswered)
+        {
+            using (response)
+            {
+                return StreamEventsSseNamedEndpointResult.Unanswered(response.StatusCode, unanswered);
+            }
+        }
+
         var responseBuilder = httpMessageFactory.FromResponse(response);
         responseBuilder.AddErrorResponse<StreamError>(HttpStatusCode.NotFound);
         responseBuilder.AddErrorResponse<ProblemDetails>(HttpStatusCode.ServiceUnavailable);
