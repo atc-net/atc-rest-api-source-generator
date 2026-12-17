@@ -561,7 +561,9 @@ public static class TypeScriptMswHandlerExtractor
     private static string RefId(OpenApiSchemaReference reference)
         => reference.Reference.Id ?? string.Empty;
 
-    // The component is already sampled twice on the current path: once, and once more inside itself
+    /// <summary>
+    /// The component is already sampled twice on the current path: once, and once more inside itself
+    /// </summary>
     private static bool IsOnPathTwice(
         OpenApiSchemaReference reference,
         Dictionary<string, int> onPath)

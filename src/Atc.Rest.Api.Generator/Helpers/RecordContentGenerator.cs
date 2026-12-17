@@ -134,7 +134,9 @@ public static class RecordContentGenerator
            typeName.StartsWith("List<", StringComparison.Ordinal) ||
            typeName.StartsWith("IEnumerable<", StringComparison.Ordinal);
 
-    // A generated model, by its simple name (the type may be written qualified)
+    /// <summary>
+    /// A generated model, by its simple name (the type may be written qualified)
+    /// </summary>
     private static bool IsModel(
         string typeName,
         ISet<string>? modelTypeNames)
@@ -205,7 +207,9 @@ public static class RecordContentGenerator
     private const string ObliviousRegionComment =
         "// Nullable-oblivious for the Request Delegate Generator (CS8639); the nullable property is declared in the body";
 
-    // Wraps the declaration line of each oblivious parameter of the record in #nullable disable/restore annotations
+    /// <summary>
+    /// Wraps the declaration line of each oblivious parameter of the record in #nullable disable/restore annotations
+    /// </summary>
     private static string WithObliviousParameters(
         string content,
         string recordName,
@@ -257,7 +261,9 @@ public static class RecordContentGenerator
         return sb.ToString(0, sb.Length - 1);
     }
 
-    // "string Search," / "string Sort = "name")" - the identifier before the default, the comma or the parenthesis
+    /// <summary>
+    /// "string Search," / "string Sort = "name")" - the identifier before the default, the comma or the parenthesis
+    /// </summary>
     private static string? ParameterName(string line)
     {
         var declaration = line.TruncateAt(" = ").TrimEnd(',', ')').Trim();
@@ -318,7 +324,9 @@ public static class RecordContentGenerator
         return sb.ToString();
     }
 
-    // The record's declaration ends at the first ';' outside parentheses and string literals after "{name}(".
+    /// <summary>
+    /// The record's declaration ends at the first ';' outside parentheses and string literals after "{name}(".
+    /// </summary>
     private static string AppendBody(
         string content,
         string recordName,
@@ -355,7 +363,9 @@ public static class RecordContentGenerator
         return content;
     }
 
-    // The index of the quote that closes the string literal opened at 'quote' (regular or verbatim).
+    /// <summary>
+    /// The index of the quote that closes the string literal opened at 'quote' (regular or verbatim).
+    /// </summary>
     private static int EndOfString(
         string content,
         int quote)

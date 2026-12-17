@@ -51,7 +51,9 @@ public partial class ErrorResponseBodyRuntimeTests
 
     private const string VerdictNotApplicable = "na";
 
-    // What a lossy cell lost, shown as a badge next to the verdict (the report's legend explains each kind).
+    /// <summary>
+    /// What a lossy cell lost, shown as a badge next to the verdict (the report's legend explains each kind).
+    /// </summary>
     private const string LossFields = "fields";
 
     private const string LossNotJson = "not-json";
@@ -1913,13 +1915,17 @@ public partial class ErrorResponseBodyRuntimeTests
            ?? assembly.GetName().Version?.ToString(3)
            ?? "(unknown)";
 
-    // RunTool merges stderr (git's line-ending warnings) and ends each stream with a blank line: count the entries only.
+    /// <summary>
+    /// RunTool merges stderr (git's line-ending warnings) and ends each stream with a blank line: count the entries only.
+    /// </summary>
     private static int GitStatusEntries(string output)
         => output
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Count(l => !l.StartsWith("warning:", StringComparison.Ordinal));
 
-    // git writes line-ending warnings to stderr, which RunTool merges into the output: keep the hash only.
+    /// <summary>
+    /// git writes line-ending warnings to stderr, which RunTool merges into the output: keep the hash only.
+    /// </summary>
     private static string? GitHash(string output)
         => Regex.Match(output, @"\b[0-9a-f]{40}\b", RegexOptions.None, TimeSpan.FromSeconds(1)) is { Success: true } match ? match.Value : null;
 
@@ -2123,7 +2129,9 @@ public partial class ErrorResponseBodyRuntimeTests
         }
     }
 
-    // Calls every case through the generated ApiService against the live host and records what the client exposes.
+    /// <summary>
+    /// Calls every case through the generated ApiService against the live host and records what the client exposes.
+    /// </summary>
     private const string E2EHarness = """
         import { readFileSync, writeFileSync } from 'node:fs';
 

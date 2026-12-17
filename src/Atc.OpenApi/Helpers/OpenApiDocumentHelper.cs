@@ -8,7 +8,9 @@ namespace Atc.OpenApi.Helpers;
 [SuppressMessage("Design", "S1075:Refactor your code not to use hardcoded absolute paths or URIs", Justification = "OK.")]
 public static class OpenApiDocumentHelper
 {
-    // A stand-in absolute URI for an xml.namespace the reader cannot take, followed by the value's index
+    /// <summary>
+    /// A stand-in absolute URI for an xml.namespace the reader cannot take, followed by the value's index
+    /// </summary>
     private const string PlaceholderNamespace = "urn:atc-invalid-xml-namespace:";
 
     /// <summary>
@@ -22,8 +24,10 @@ public static class OpenApiDocumentHelper
     /// </summary>
     private static readonly ConcurrentDictionary<string, (string Content, OpenApiDocument? Document, OpenApiDiagnostic? Diagnostic)> ParseCache = new(StringComparer.Ordinal);
 
-    // A "namespace" key and its one-token value, in YAML (block or flow) or JSON; a value that starts an object or an
-    // array (a property named namespace) is no match
+    /// <summary>
+    /// A "namespace" key and its one-token value, in YAML (block or flow) or JSON; a value that starts an object or an
+    /// array (a property named namespace) is no match
+    /// </summary>
     private static readonly System.Text.RegularExpressions.Regex XmlNamespaceValue = new(
         @"(?<key>[""']?namespace[""']?[ \t]*:[ \t]*)(?<quote>[""']?)(?<value>[^""'\s,{}\[\]]+)\k<quote>",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant,

@@ -300,7 +300,9 @@ public sealed class ServerSentEventResumeTests
         return (Task<string[]>)assembly.GetType("ErrorBodies.RuntimeTest.ResumeProbe", throwOnError: true)!.GetMethod(method)!.Invoke(null, null)!;
     }
 
-    // The probe sees every generated namespace
+    /// <summary>
+    /// The probe sees every generated namespace
+    /// </summary>
     private static string WithUsings(
         List<(string HintName, string Source)> sources,
         string probe)

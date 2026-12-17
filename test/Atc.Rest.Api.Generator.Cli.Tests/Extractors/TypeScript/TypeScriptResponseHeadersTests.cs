@@ -122,7 +122,9 @@ public class TypeScriptResponseHeadersTests
         Assert.Equal(without, withOptions);
     }
 
-    // The arm the ApiClient returns for a status (handleResponse), when the union declares an arm for it
+    /// <summary>
+    /// The arm the ApiClient returns for a status (handleResponse), when the union declares an arm for it
+    /// </summary>
     private static string? ArmOf(int statusCode)
         => statusCode switch
         {

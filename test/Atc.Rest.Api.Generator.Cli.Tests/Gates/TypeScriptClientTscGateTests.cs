@@ -98,9 +98,11 @@ public sealed class TypeScriptClientTscGateTests
         }
         """;
 
-    // strict + noUnusedLocals is what surfaces (TS6133/TS6196); the real
-    // react-query types surface (TS2554). noUnusedParameters is deliberately off
-    // to avoid flagging intentionally-unused generated callback params.
+    /// <summary>
+    /// strict + noUnusedLocals is what surfaces (TS6133/TS6196); the real
+    /// react-query types surface (TS2554). noUnusedParameters is deliberately off
+    /// to avoid flagging intentionally-unused generated callback params.
+    /// </summary>
     private const string TsConfig = """
         {
           "compilerOptions": {

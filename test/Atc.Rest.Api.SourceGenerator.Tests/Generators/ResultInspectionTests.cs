@@ -165,7 +165,9 @@ public sealed class ResultInspectionTests
         Assert.EndsWith("|-:0", described, StringComparison.Ordinal);
     }
 
-    // The probe sees every generated namespace
+    /// <summary>
+    /// The probe sees every generated namespace
+    /// </summary>
     private static string WithUsings(
         List<(string HintName, string Source)> sources,
         string probe)

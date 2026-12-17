@@ -49,8 +49,10 @@ public sealed class ProblemDetailsFactoryAotTests
     private static readonly Lazy<Type> Factory = new(
         () => CompilationVerificationHarness.EmitAndLoad(Sources.Value).GetType("ErrorBodies.Generated.ProblemDetailsFactory", throwOnError: true)!);
 
-    // Only the read of the consumer's own error model (ModelFromContent) is left: its metadata comes with the
-    // JSON serializer context the generator emits for the consumer's types
+    /// <summary>
+    /// Only the read of the consumer's own error model (ModelFromContent) is left: its metadata comes with the
+    /// JSON serializer context the generator emits for the consumer's types
+    /// </summary>
     [Fact]
     public async Task TheFactory_ReadsJsonWithoutReflection_ExceptTheConsumersErrorModel()
     {
@@ -119,7 +121,9 @@ public sealed class ProblemDetailsFactoryAotTests
                 ? RenderErrors(errors)
                 : "(none)");
 
-    // The members of a problem+xml body that are no ProblemDetails member are its extensions, each a JSON string
+    /// <summary>
+    /// The members of a problem+xml body that are no ProblemDetails member are its extensions, each a JSON string
+    /// </summary>
     [Fact]
     public void WithXmlProblemBody_KeepsTheOtherMembersAsJsonStrings()
     {
@@ -145,7 +149,9 @@ public sealed class ProblemDetailsFactoryAotTests
         string body)
         => Factory.Value.GetMethod(method)!.Invoke(null, [statusCode, body])!;
 
-    // type|title|status|detail|instance, then |extensions (name=raw JSON) and |!errors when there are any
+    /// <summary>
+    /// type|title|status|detail|instance, then |extensions (name=raw JSON) and |!errors when there are any
+    /// </summary>
     private static string Render(object problem)
     {
         string? Get(string name)

@@ -326,7 +326,9 @@ public static class WireBindingHelper
     public static string GenerateContent(string projectName)
         => GenerateContent(projectName, NamespaceBuilder.BuildBase(projectName));
 
-    // The fields of a URL-encoded part the specification requires, by their wire names
+    /// <summary>
+    /// The fields of a URL-encoded part the specification requires, by their wire names
+    /// </summary>
     private static string UrlEncodedRequired(
         string fieldName,
         IOpenApiSchema field)
@@ -340,7 +342,9 @@ public static class WireBindingHelper
             : "new[] { " + string.Join(", ", required) + " }";
     }
 
-    // The fields of a URL-encoded part by their wire names, each a number, a boolean or a string (an enum, a date, a uuid)
+    /// <summary>
+    /// The fields of a URL-encoded part by their wire names, each a number, a boolean or a string (an enum, a date, a uuid)
+    /// </summary>
     private static string UrlEncodedKinds(
         string fieldName,
         IOpenApiSchema field)
@@ -1242,7 +1246,9 @@ public static class WireBindingHelper
             }
             """;
 
-    // WireParameter.Object("query", "filter", deepObject: true, (WireParameter.Text("query", "name"), false), ...)
+    /// <summary>
+    /// WireParameter.Object("query", "filter", deepObject: true, (WireParameter.Text("query", "name"), false), ...)
+    /// </summary>
     private static string ObjectExpression(
         string nameLiteral,
         OpenApiParameterExtensions.QueryObject queryObject,
@@ -1253,8 +1259,10 @@ public static class WireBindingHelper
         return $"WireParameter.Object(\"query\", {nameLiteral}, deepObject: {(queryObject.DeepObject ? "true" : "false")}, {string.Join(", ", properties)})";
     }
 
-    // An extensible enum is parsable (it takes any text, kept as it was sent); a C# enum is read by its wire value or its
-    // member name
+    /// <summary>
+    /// An extensible enum is parsable (it takes any text, kept as it was sent); a C# enum is read by its wire value or its
+    /// member name
+    /// </summary>
     private static string Describe(
         string location,
         string nameLiteral,

@@ -96,8 +96,10 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         "overlay: 1.0.0\ninfo: { title: x, version: '1' }\nactions:\n  - target: $.components.schemas.*\n    update: { allOf: [ { $ref: '#/components/schemas/Missing' } ] }\n",
     ];
 
-    // Third-party specifications from sample/ are seeds too: written by others, with what our scenarios do not think
-    // of. Monta (0.9 MB) runs only when ATC_FUZZ_SCENARIO names it - every mutant of it takes seconds.
+    /// <summary>
+    /// Third-party specifications from sample/ are seeds too: written by others, with what our scenarios do not think
+    /// of. Monta (0.9 MB) runs only when ATC_FUZZ_SCENARIO names it - every mutant of it takes seconds.
+    /// </summary>
     private static readonly Dictionary<string, string> ThirdPartySeeds = new(StringComparer.Ordinal)
     {
         ["ThirdParty.Eloverblik"] = "sample/ThirdParty-EPO-Clients/Eloverblik.ThirdPartyApi.Client/api-1.yaml",
@@ -105,7 +107,9 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         ["ThirdParty.Monta"] = "sample/ThirdParty-EPO-Clients/MontaClient/Monta.yaml",
     };
 
-    // ATC_FUZZ_SCENARIO=HostileNames narrows a run to one scenario, to reproduce or bisect
+    /// <summary>
+    /// ATC_FUZZ_SCENARIO=HostileNames narrows a run to one scenario, to reproduce or bisect
+    /// </summary>
     public static IEnumerable<object[]> Scenarios()
     {
         var only = Environment.GetEnvironmentVariable("ATC_FUZZ_SCENARIO");
@@ -704,11 +708,15 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         return $"typeArray: {schema.GetPath()}.type became {array.ToJsonString()}";
     }
 
-    // The member name a node sits under; null for the root and for an array element
+    /// <summary>
+    /// The member name a node sits under; null for the root and for an array element
+    /// </summary>
     private static string? PropertyName(JsonNode node)
         => node.Parent is JsonObject ? node.GetPropertyName() : null;
 
-    // The node's string; null when it is missing or (an earlier mutation, a 3.1 type array) not a string
+    /// <summary>
+    /// The node's string; null when it is missing or (an earlier mutation, a 3.1 type array) not a string
+    /// </summary>
     private static string? StringValue(JsonNode? node)
         => node is JsonValue value && value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
 
@@ -764,7 +772,9 @@ public sealed class GeneratorRobustnessFuzzTests : IClassFixture<FuzzResultsLog>
         return Microsoft.OpenApi.YamlReader.YamlConverter.ToJsonNode(stream.Documents[0]).ToJsonString();
     }
 
-    // string.GetHashCode differs per process: a seed must not
+    /// <summary>
+    /// string.GetHashCode differs per process: a seed must not
+    /// </summary>
     private static int StableSeed(string text)
         => text.Aggregate(17, (hash, c) => unchecked((hash * 31) + c));
 }

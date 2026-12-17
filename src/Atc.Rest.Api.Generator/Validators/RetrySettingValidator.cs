@@ -11,7 +11,9 @@ internal static class RetrySettingValidator
 {
     private const string TimeoutSetting = RetryExtensionNameConstants.TimeoutSeconds;
 
-    // The settings a policy reads; x-retry-policy names one and x-retry-enabled is read per operation
+    /// <summary>
+    /// The settings a policy reads; x-retry-policy names one and x-retry-enabled is read per operation
+    /// </summary>
     private static readonly string[] PolicySettings =
     [
         RetryExtensionNameConstants.MaxAttempts,

@@ -12,11 +12,13 @@ public sealed class SignalRHubTests
 {
     private const string SignalRClientAssembly = "Microsoft.AspNetCore.SignalR.Client";
 
-    // Notice and HubStatus are each used by one path (their models are in that path's namespace), UserActivity by the
-    // hub alone. The hub has an event and a method whose names are no C# identifiers, an event declared twice, an
-    // event and a method without a payload, and names the generated classes have members of (Events, Start). A method
-    // and an event take several arguments (`arguments:`), named like what the generated members take themselves
-    // (cancellationToken, clients, handler).
+    /// <summary>
+    /// Notice and HubStatus are each used by one path (their models are in that path's namespace), UserActivity by the
+    /// hub alone. The hub has an event and a method whose names are no C# identifiers, an event declared twice, an
+    /// event and a method without a payload, and names the generated classes have members of (Events, Start). A method
+    /// and an event take several arguments (`arguments:`), named like what the generated members take themselves
+    /// (cancellationToken, clients, handler).
+    /// </summary>
     private const string Yaml = """
         openapi: 3.0.3
         info:

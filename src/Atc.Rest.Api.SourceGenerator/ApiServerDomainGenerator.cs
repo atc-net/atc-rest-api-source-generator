@@ -15,8 +15,10 @@ public class ApiServerDomainGenerator : IIncrementalGenerator
 
     private static readonly Regex WhitespaceNormalizerRegex = new(@"\s+", RegexOptions.Compiled, Regex.InfiniteMatchTimeout);
 
-    // The parameter list runs to its own closing parenthesis (balanced): a default value or an attribute argument
-    // with parentheses of its own is part of it, not its end
+    /// <summary>
+    /// The parameter list runs to its own closing parenthesis (balanced): a default value or an attribute argument
+    /// with parentheses of its own is part of it, not its end
+    /// </summary>
     private static readonly Regex ExecuteAsyncSignatureRegex = new(
         @"public\s+(?:async\s+)?(?:(?:global::)?System\.Threading\.Tasks\.)?Task<\w+Result>\s+ExecuteAsync\s*\((?:[^()]|(?<open>\()|(?<-open>\)))*(?(open)(?!))\)",
         RegexOptions.Singleline | RegexOptions.Compiled | RegexOptions.ExplicitCapture,

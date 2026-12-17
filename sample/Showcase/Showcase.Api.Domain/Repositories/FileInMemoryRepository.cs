@@ -6,7 +6,9 @@ namespace Showcase.Api.Domain.Repositories;
 /// </summary>
 public sealed class FileInMemoryRepository
 {
-    // Uploads run in parallel: a concurrent dictionary, and ids taken atomically (two uploads must not share one)
+    /// <summary>
+    /// Uploads run in parallel: a concurrent dictionary, and ids taken atomically (two uploads must not share one)
+    /// </summary>
     private readonly ConcurrentDictionary<string, StoredFile> files = new(StringComparer.OrdinalIgnoreCase);
 
     private long lastId;

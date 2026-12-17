@@ -9,9 +9,11 @@ namespace Atc.Rest.Api.SourceGenerator;
 [Generator(LanguageNames.CSharp)]
 public class ApiServerGenerator : IIncrementalGenerator
 {
-    // The Atc.Rest.MinimalApi a server that builds on it needs: 3.0 keys validation errors by the names the client sent,
-    // keeps a handler's ValidationException field errors and writes every error as a problem; 3.1 validates the request a
-    // form endpoint builds (RequestValidation)
+    /// <summary>
+    /// The Atc.Rest.MinimalApi a server that builds on it needs: 3.0 keys validation errors by the names the client sent,
+    /// keeps a handler's ValidationException field errors and writes every error as a problem; 3.1 validates the request a
+    /// form endpoint builds (RequestValidation)
+    /// </summary>
     private static readonly Version MinimumMinimalApiVersion = new(3, 1, 1);
 
     /// <summary>
@@ -111,8 +113,10 @@ public class ApiServerGenerator : IIncrementalGenerator
         public string VisibleTypes { get; init; } = string.Empty;
     }
 
-    // The public types and the namespaces of Microsoft.AspNetCore.Http, Microsoft.AspNetCore and Microsoft: a name
-    // written without global:: inside Microsoft.AspNetCore.Http.Generated binds to the innermost of them
+    /// <summary>
+    /// The public types and the namespaces of Microsoft.AspNetCore.Http, Microsoft.AspNetCore and Microsoft: a name
+    /// written without global:: inside Microsoft.AspNetCore.Http.Generated binds to the innermost of them
+    /// </summary>
     private static string NamesBesideRequestDelegates(Compilation compilation)
     {
         var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -436,8 +440,10 @@ public class ApiServerGenerator : IIncrementalGenerator
             endpointCount: pathSegments.Count);
     }
 
-    // The diagnostics before generation: the Request Delegate Generator does not see the endpoints, a bearer scheme
-    // needs a handler package, a 400 declared as a string cannot carry the validation filter's field errors
+    /// <summary>
+    /// The diagnostics before generation: the Request Delegate Generator does not see the endpoints, a bearer scheme
+    /// needs a handler package, a 400 declared as a string cannot carry the validation filter's field errors
+    /// </summary>
     private static void ReportServerPreamble(
         SourceProductionContext context,
         OpenApiDocument openApiDoc,
@@ -518,8 +524,10 @@ public class ApiServerGenerator : IIncrementalGenerator
         }
     }
 
-    // The readers of a request body the generated code binds: a stream of records, the body problems, a JSON-only list
-    // and an XML list
+    /// <summary>
+    /// The readers of a request body the generated code binds: a stream of records, the body problems, a JSON-only list
+    /// and an XML list
+    /// </summary>
     private static void EmitRequestBodySupport(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -570,8 +578,10 @@ public class ApiServerGenerator : IIncrementalGenerator
         }
     }
 
-    // A set of schemas as types: the models (with their XML mapping and Content-Type binding), the enums, the tuples
-    // and the polymorphic bases
+    /// <summary>
+    /// A set of schemas as types: the models (with their XML mapping and Content-Type binding), the enums, the tuples
+    /// and the polymorphic bases
+    /// </summary>
     private static void EmitSchemaTypes(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -624,8 +634,10 @@ public class ApiServerGenerator : IIncrementalGenerator
             bodies.BoundRequestModels);
     }
 
-    // One path segment's contracts: its models, parameters, results, handler interfaces and endpoint definitions; the
-    // segment as its namespace uses it, and the endpoint definition classes for the mapping extension
+    /// <summary>
+    /// One path segment's contracts: its models, parameters, results, handler interfaces and endpoint definitions; the
+    /// segment as its namespace uses it, and the endpoint definition classes for the mapping extension
+    /// </summary>
     private static (string EffectiveSegment, List<string> EndpointDefinitionClassNames) EmitSegmentContracts(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -727,8 +739,10 @@ public class ApiServerGenerator : IIncrementalGenerator
         return (effectiveSegment, segmentEndpointDefinitionClassNames);
     }
 
-    // The runtime helpers: the parsable list of an array query parameter, the wire-binding step, the length-limit and
-    // value attributes, the sequential-results writers
+    /// <summary>
+    /// The runtime helpers: the parsable list of an array query parameter, the wire-binding step, the length-limit and
+    /// value attributes, the sequential-results writers
+    /// </summary>
     private static void EmitServerRuntimeHelpers(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -777,7 +791,9 @@ public class ApiServerGenerator : IIncrementalGenerator
         }
     }
 
-    // The cross-cutting features the specification declares, each only when declared
+    /// <summary>
+    /// The cross-cutting features the specification declares, each only when declared
+    /// </summary>
     private static void EmitServerFeatures(
         SourceProductionContext context,
         GeneratedSourceContext generatedContext,
@@ -890,8 +906,10 @@ public class ApiServerGenerator : IIncrementalGenerator
         }
     }
 
-    // Add...Api() and Map...Api() with their options (without Atc.Rest.MinimalApi too - then the framework's exception
-    // handler stands where the package's error handler would), and the JSON options the results write through
+    /// <summary>
+    /// Add...Api() and Map...Api() with their options (without Atc.Rest.MinimalApi too - then the framework's exception
+    /// handler stands where the package's error handler would), and the JSON options the results write through
+    /// </summary>
     private static void EmitHostSurface(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,

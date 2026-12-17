@@ -117,7 +117,9 @@ public static class ExtensibleEnumContentGenerator
         return members;
     }
 
-    // The C# member name of each value that differs from the value by more than casing (the casing is recognized anyway)
+    /// <summary>
+    /// The C# member name of each value that differs from the value by more than casing (the casing is recognized anyway)
+    /// </summary>
     private static List<(string MemberName, string Name)> MemberNamesOf(
         EnumParameters parameters,
         List<(string Name, string Literal)> members)

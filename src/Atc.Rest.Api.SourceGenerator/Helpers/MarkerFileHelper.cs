@@ -234,7 +234,9 @@ internal static class MarkerFileHelper
         return false;
     }
 
-    // The marker the domain project pairs with, by the rules of the search on disk
+    /// <summary>
+    /// The marker the domain project pairs with, by the rules of the search on disk
+    /// </summary>
     private static MarkerFileInfo? SelectServerMarker(
         string markerDirectory,
         IReadOnlyList<MarkerFileInfo> serverMarkers)

@@ -290,7 +290,9 @@ public sealed class ProjectScaffoldingService
         }
     }
 
-    // How long the coding-rules updater may take before it is stopped
+    /// <summary>
+    /// How long the coding-rules updater may take before it is stopped
+    /// </summary>
     private static readonly TimeSpan CodingRulesUpdaterTimeout = TimeSpan.FromMinutes(3);
 
     /// <summary>
@@ -618,8 +620,10 @@ public sealed class ProjectScaffoldingService
             </Project>
             """;
 
-    // Without the coding rules: the target framework, the test packages (as the coding rules' test props pin them) and
-    // the usings the sample test needs come from the project itself
+    /// <summary>
+    /// Without the coding rules: the target framework, the test packages (as the coding rules' test props pin them) and
+    /// the usings the sample test needs come from the project itself
+    /// </summary>
     private static string GenerateStandaloneTestProjectContent(
         string projectReference,
         string targetFramework)
@@ -655,7 +659,9 @@ public sealed class ProjectScaffoldingService
             </Project>
             """;
 
-    // A project reference from the folder of the referencing project, written with backslashes as project files are
+    /// <summary>
+    /// A project reference from the folder of the referencing project, written with backslashes as project files are
+    /// </summary>
     private static string ToProjectReferencePath(
         string fromProjectFolder,
         string toProjectFile)

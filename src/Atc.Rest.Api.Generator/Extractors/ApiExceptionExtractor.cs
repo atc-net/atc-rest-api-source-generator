@@ -134,8 +134,10 @@ public static class ApiExceptionExtractor
              }
              """;
 
-    // A schema whose model is generated as ApiException: the name as it is, or as its casing and separators are
-    // normalised (api_exception, apiException)
+    /// <summary>
+    /// A schema whose model is generated as ApiException: the name as it is, or as its casing and separators are
+    /// normalised (api_exception, apiException)
+    /// </summary>
     private static bool IsNamedAsTheException(string schemaName)
     {
         var letters = new StringBuilder(schemaName.Length);

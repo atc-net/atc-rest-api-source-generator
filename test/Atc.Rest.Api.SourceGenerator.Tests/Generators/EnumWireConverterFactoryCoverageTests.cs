@@ -68,8 +68,10 @@ public sealed class EnumWireConverterFactoryCoverageTests
               enum: [1, 2]
         """;
 
-    // Both client modes with C# enums for strings (extensibleEnums off): a PascalCase string enum carries no
-    // converter of its own, so the factory is all that keeps it a string on the wire
+    /// <summary>
+    /// Both client modes with C# enums for strings (extensibleEnums off): a PascalCase string enum carries no
+    /// converter of its own, so the factory is all that keeps it a string on the wire
+    /// </summary>
     [Theory]
     [InlineData("TypedClient")]
     [InlineData("EndpointPerOperation")]

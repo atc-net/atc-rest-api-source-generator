@@ -19,7 +19,9 @@ public static class ResponseHeaderFactoryHelper
     /// </summary>
     public const string WriterCall = "ResponseHeaders.Of(";
 
-    // The headers HTTP defines as an HTTP date (RFC 9110 §5.6.7); any other date-time is written as RFC 3339
+    /// <summary>
+    /// The headers HTTP defines as an HTTP date (RFC 9110 §5.6.7); any other date-time is written as RFC 3339
+    /// </summary>
     private static readonly HashSet<string> HttpDateHeaders = new(StringComparer.OrdinalIgnoreCase)
     {
         "Date",
@@ -607,7 +609,9 @@ public static class ResponseHeaderFactoryHelper
             ? $"global::System.Collections.Generic.IReadOnlyList<{type}>?"
             : type + "?";
 
-    // The expression that is the text as a value of the header's type, or null
+    /// <summary>
+    /// The expression that is the text as a value of the header's type, or null
+    /// </summary>
     private static string Parsed(
         string type,
         ResponseHeaderValueKind kind,
@@ -638,8 +642,10 @@ public static class ResponseHeaderFactoryHelper
         };
     }
 
-    // A client result's reader of an object header: each property from its field, the model built by name; null when
-    // the text is not the object - a required property missing, or a property that is not a value of its type
+    /// <summary>
+    /// A client result's reader of an object header: each property from its field, the model built by name; null when
+    /// the text is not the object - a required property missing, or a property that is not a value of its type
+    /// </summary>
     private static List<string> ObjectReader(
         DeclaredResponseHeader header,
         bool extensibleEnums)
@@ -679,7 +685,9 @@ public static class ResponseHeaderFactoryHelper
         return lines;
     }
 
-    // The server's text of an object header: its properties as fields, when the handler gave the object
+    /// <summary>
+    /// The server's text of an object header: its properties as fields, when the handler gave the object
+    /// </summary>
     private static string ObjectText(
         string parameterName,
         List<ResponseHeaderField> fields,
@@ -701,10 +709,12 @@ public static class ResponseHeaderFactoryHelper
         return $"{parameterName} is {{ }} {value} ? ResponseHeaders.Fields({(explode ? "true" : "false")}, {string.Join(", ", texts)}) : null";
     }
 
-    // The properties of an object a header carries, as its model declares them. Null when the header cannot carry it
-    // in the simple style: no plain object (a composition, a dictionary), a property that is not one value (a list, a
-    // model, an inline enum), one whose model type is not the header's (a widened number, a Uri), or one with a
-    // default (the model's parameter is then not nullable).
+    /// <summary>
+    /// The properties of an object a header carries, as its model declares them. Null when the header cannot carry it
+    /// in the simple style: no plain object (a composition, a dictionary), a property that is not one value (a list, a
+    /// model, an inline enum), one whose model type is not the header's (a widened number, a Uri), or one with a
+    /// default (the model's parameter is then not nullable).
+    /// </summary>
     private static List<ResponseHeaderField>? ObjectFieldsOf(
         IOpenApiSchema? schema,
         TypeConflictRegistry? registry,
@@ -770,7 +780,9 @@ public static class ResponseHeaderFactoryHelper
         return fields.Count > 0 ? fields : null;
     }
 
-    // A header scalar's type as a model's property names it
+    /// <summary>
+    /// A header scalar's type as a model's property names it
+    /// </summary>
     private static string ModelTypeOfScalar(string scalar)
         => scalar switch
         {
@@ -848,8 +860,10 @@ public static class ResponseHeaderFactoryHelper
         };
     }
 
-    // A factory's body is one of: new(<result>), a call of another factory of the response (which takes the headers
-    // itself), or - nothing generates it today - any other expression of the result class
+    /// <summary>
+    /// A factory's body is one of: new(&lt;result&gt;), a call of another factory of the response (which takes the headers
+    /// itself), or - nothing generates it today - any other expression of the result class
+    /// </summary>
     private static string WithHeadersWritten(
         string content,
         List<string> written,
@@ -939,7 +953,9 @@ public static class ResponseHeaderFactoryHelper
         => string.Equals(headerName, "Content-Type", StringComparison.OrdinalIgnoreCase) ||
            string.Equals(headerName, "Content-Length", StringComparison.OrdinalIgnoreCase);
 
-    // The enum a header's schema declares inline: the schema itself, or its array's items
+    /// <summary>
+    /// The enum a header's schema declares inline: the schema itself, or its array's items
+    /// </summary>
     private static OpenApiSchema? InlineEnumSchemaOf(IOpenApiSchema? schema)
     {
         if (schema.IsInlineEnum)
@@ -963,9 +979,11 @@ public static class ResponseHeaderFactoryHelper
         return InlineEnumExtractor.GenerateInlineEnumTypeName(operationName, pascal + "Header", componentTypeNames);
     }
 
-    // The C# type of one header value and how it is written and read: a scalar, or a generated enum - a component the
-    // header's schema refers to, or the enum the header declares inline (inlineEnumTypeName; text without it). Null for
-    // what is the text itself.
+    /// <summary>
+    /// The C# type of one header value and how it is written and read: a scalar, or a generated enum - a component the
+    /// header's schema refers to, or the enum the header declares inline (inlineEnumTypeName; text without it). Null for
+    /// what is the text itself.
+    /// </summary>
     private static (string Type, ResponseHeaderValueKind Kind)? ValueTypeOf(
         IOpenApiSchema? schema,
         TypeConflictRegistry? registry,
@@ -1018,7 +1036,9 @@ public static class ResponseHeaderFactoryHelper
             : null;
     }
 
-    // The C# type of a header value that is one value; null for what is written as the text the handler gives
+    /// <summary>
+    /// The C# type of a header value that is one value; null for what is written as the text the handler gives
+    /// </summary>
     private static string? ScalarOf(OpenApiSchema schema)
     {
         if (schema.IsOfType(JsonSchemaType.Boolean))

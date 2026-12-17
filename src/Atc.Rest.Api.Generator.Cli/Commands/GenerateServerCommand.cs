@@ -255,7 +255,9 @@ public sealed class GenerateServerCommand : AsyncCommand<GenerateServerCommandSe
         return 0;
     }
 
-    // What the command is about to do: the specification, the projects and the settings that shape them
+    /// <summary>
+    /// What the command is about to do: the specification, the projects and the settings that shape them
+    /// </summary>
     private static void WritePlan(
         ServerScaffoldPlan plan,
         string specPath,

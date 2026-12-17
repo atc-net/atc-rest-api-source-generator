@@ -14,7 +14,9 @@ public sealed class PackedGeneratorFixture : IAsyncLifetime
 
     public string RepositoryRoot { get; } = FindRepositoryRoot();
 
-    // A version of its own, so no cache serves an older package under it
+    /// <summary>
+    /// A version of its own, so no cache serves an older package under it
+    /// </summary>
     public string Version { get; } = $"0.0.0-local.{Guid.NewGuid():N}";
 
     public string Feed => Path.Combine(work.FullName, "feed");

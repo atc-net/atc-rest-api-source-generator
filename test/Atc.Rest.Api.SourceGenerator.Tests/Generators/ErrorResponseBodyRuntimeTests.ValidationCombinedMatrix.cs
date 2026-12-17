@@ -15,7 +15,9 @@ public partial class ErrorResponseBodyRuntimeTests
     internal const string CombinedTakenMessage = "That last name is taken.";
     internal const string CombinedFrozenMessage = "A member cannot be renamed Frozen.";
 
-    // A message from the specification's DataAnnotations: any text, but not one of the validators'
+    /// <summary>
+    /// A message from the specification's DataAnnotations: any text, but not one of the validators'
+    /// </summary>
     internal const string AnyDataAnnotationsMessage = "*";
 
     /// <summary>
@@ -43,7 +45,9 @@ public partial class ErrorResponseBodyRuntimeTests
         "A validator registered for the list itself (List<T>, with RuleForEach): Atc.Rest.MinimalApi's own tests cover it - the matrix registers what a domain writes, the model's validator.",
     ];
 
-    // The way a request arrives: the column id, its group and its label
+    /// <summary>
+    /// The way a request arrives: the column id, its group and its label
+    /// </summary>
     private static readonly (string Id, string Group, string Label)[] ValidationCombinedLocations =
     [
         ("json", "Body", "JSON"),
@@ -53,8 +57,10 @@ public partial class ErrorResponseBodyRuntimeTests
         ("parameters", "Route and body", "parameters record"),
     ];
 
-    // The rows: the group, the member sent, the columns it applies to (null: every column but the parameters record),
-    // and the answer expected - null for 204, else the keys and their messages in order
+    /// <summary>
+    /// The rows: the group, the member sent, the columns it applies to (null: every column but the parameters record),
+    /// and the answer expected - null for 204, else the keys and their messages in order
+    /// </summary>
     private static readonly (string Group, string Id, (string FirstName, string LastName, string Email) Member, string[]? Columns, (string Key, string[] Messages)[]? Errors)[] ValidationCombinedRows =
     [
         ("valid", "every rule passes", ("Ada", "Lovelace", "ada@contoso.com"), null, null),

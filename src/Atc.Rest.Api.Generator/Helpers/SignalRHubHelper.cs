@@ -292,7 +292,9 @@ public static class SignalRHubHelper
         return members;
     }
 
-    // `arguments`, else the one `payload`, else nothing
+    /// <summary>
+    /// `arguments`, else the one `payload`, else nothing
+    /// </summary>
     private static List<SignalRHubArgument> Arguments(
         OpenApiDocument openApiDoc,
         JsonObject member)
@@ -321,7 +323,9 @@ public static class SignalRHubHelper
             _ => null,
         };
 
-    // "Notice", "#/components/schemas/Notice", "string", "Notice[]"
+    /// <summary>
+    /// "Notice", "#/components/schemas/Notice", "string", "Notice[]"
+    /// </summary>
     private static SignalRHubPayload Short(string text)
     {
         if (text.EndsWith("[]", StringComparison.Ordinal) && text.Length > 2)
@@ -364,8 +368,10 @@ public static class SignalRHubHelper
             : null;
     }
 
-    // A component schema that is generated as no type - an array or primitive alias (Tasks: array of Task) - is the
-    // type it names, as everywhere else it is used
+    /// <summary>
+    /// A component schema that is generated as no type - an array or primitive alias (Tasks: array of Task) - is the
+    /// type it names, as everywhere else it is used
+    /// </summary>
     private static SignalRHubPayload? Resolve(
         OpenApiDocument openApiDoc,
         SignalRHubPayload? payload,

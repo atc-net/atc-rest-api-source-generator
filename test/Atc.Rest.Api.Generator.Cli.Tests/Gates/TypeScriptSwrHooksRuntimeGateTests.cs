@@ -201,7 +201,9 @@ public sealed class TypeScriptSwrHooksRuntimeGateTests
 
         """;
 
-    // Fetch: the ApiClient calls the global fetch with the full URL (query string included).
+    /// <summary>
+    /// Fetch: the ApiClient calls the global fetch with the full URL (query string included).
+    /// </summary>
     private const string FetchTransport = """
         (globalThis as any).fetch = async (url: string, init?: RequestInit) => {
           const headers: Record<string, string> = {};
@@ -213,7 +215,9 @@ public sealed class TypeScriptSwrHooksRuntimeGateTests
 
         """;
 
-    // Axios: the adapter gets the params separately; they are folded into the URL for the checks.
+    /// <summary>
+    /// Axios: the adapter gets the params separately; they are folded into the URL for the checks.
+    /// </summary>
     private const string AxiosTransport = """
         import axios from 'axios';
 

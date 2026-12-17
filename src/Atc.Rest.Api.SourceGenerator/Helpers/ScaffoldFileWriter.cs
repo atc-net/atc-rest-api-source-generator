@@ -101,7 +101,9 @@ internal static class ScaffoldFileWriter
         }
     }
 
-    // The new file opened for writing, or null when it is there already (created by another host meanwhile)
+    /// <summary>
+    /// The new file opened for writing, or null when it is there already (created by another host meanwhile)
+    /// </summary>
     private static FileStream? OpenNew(string filePath)
     {
         try
@@ -114,7 +116,9 @@ internal static class ScaffoldFileWriter
         }
     }
 
-    // Next to the file (one volume, so the move is a rename), under a name no other host uses
+    /// <summary>
+    /// Next to the file (one volume, so the move is a rename), under a name no other host uses
+    /// </summary>
     private static string WriteTemporary(
         string filePath,
         string content,

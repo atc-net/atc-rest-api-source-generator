@@ -12,8 +12,10 @@ namespace Atc.Rest.Api.Generator.Helpers;
 /// </summary>
 public sealed class SchemaUsageReachability
 {
-    // Keyed by document identity, like SchemaExtractor's allOf cache: a document is only changed before its first
-    // extraction (the generators normalize and flatten it first)
+    /// <summary>
+    /// Keyed by document identity, like SchemaExtractor's allOf cache: a document is only changed before its first
+    /// extraction (the generators normalize and flatten it first)
+    /// </summary>
     private static readonly ConditionalWeakTable<OpenApiDocument, SchemaUsageReachability> Cache = new();
 
     private readonly IDictionary<string, IOpenApiSchema>? components;

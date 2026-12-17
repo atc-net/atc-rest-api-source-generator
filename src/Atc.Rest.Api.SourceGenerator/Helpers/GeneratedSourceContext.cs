@@ -68,8 +68,10 @@ internal readonly struct GeneratedSourceContext(
         SourceText sourceText)
         => context.AddGeneratedSource(hintName, SourceText.From(Finish(sourceText.ToString()), sourceText.Encoding ?? Encoding.UTF8));
 
-    // The project's finishing: [ExcludeFromCodeCoverage] when configured, the obsolete warnings suppressed for a
-    // specification with deprecated members; the enums it declares are noted
+    /// <summary>
+    /// The project's finishing: [ExcludeFromCodeCoverage] when configured, the obsolete warnings suppressed for a
+    /// specification with deprecated members; the enums it declares are noted
+    /// </summary>
     private string Finish(string content)
     {
         content = GeneratedCodeAttributeHelper.ApplyExcludeFromCodeCoverage(content, excludeFromCodeCoverage);

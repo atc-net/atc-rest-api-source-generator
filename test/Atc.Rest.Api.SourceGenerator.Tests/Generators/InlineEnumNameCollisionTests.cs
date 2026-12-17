@@ -8,7 +8,9 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// </summary>
 public sealed class InlineEnumNameCollisionTests
 {
-    // In one segment: the component and the inline enum land in the same models namespace
+    /// <summary>
+    /// In one segment: the component and the inline enum land in the same models namespace
+    /// </summary>
     private const string SameSegmentYaml = """
         openapi: 3.0.3
         info:
@@ -46,7 +48,9 @@ public sealed class InlineEnumNameCollisionTests
                   enum: [red, green, blue]
         """;
 
-    // Across segments: the component is shared (two segments use it), the inline enum is the segment's
+    /// <summary>
+    /// Across segments: the component is shared (two segments use it), the inline enum is the segment's
+    /// </summary>
     private const string CrossSegmentYaml = """
         openapi: 3.0.3
         info:

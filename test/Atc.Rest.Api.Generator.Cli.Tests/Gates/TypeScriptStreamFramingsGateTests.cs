@@ -146,7 +146,9 @@ public sealed class TypeScriptStreamFramingsGateTests
         }
         """;
 
-    // The items every framing carries, and a server that writes each body in 5-byte chunks with a pause between them
+    /// <summary>
+    /// The items every framing carries, and a server that writes each body in 5-byte chunks with a pause between them
+    /// </summary>
     private const string Harness = """
         import { createServer } from 'node:http';
         import type { AddressInfo } from 'node:net';

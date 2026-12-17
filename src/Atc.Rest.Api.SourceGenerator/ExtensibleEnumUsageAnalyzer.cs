@@ -75,8 +75,10 @@ public sealed class ExtensibleEnumUsageAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.Syntax.GetLocation(), method.Name, type.Name, Advice(method.Name, type.Name)));
     }
 
-    // What to write instead. A parse leads with the fallback: the struct's own TryParse accepts every value (an unlisted
-    // one too), so the one-word swap Enum.TryParse -> T.TryParse would drop a fallback for an unknown value
+    /// <summary>
+    /// What to write instead. A parse leads with the fallback: the struct's own TryParse accepts every value (an unlisted
+    /// one too), so the one-word swap Enum.TryParse -&gt; T.TryParse would drop a fallback for an unknown value
+    /// </summary>
     private static string Advice(
         string methodName,
         string typeName)

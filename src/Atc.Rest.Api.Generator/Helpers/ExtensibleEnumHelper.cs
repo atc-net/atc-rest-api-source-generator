@@ -83,8 +83,10 @@ public static class ExtensibleEnumHelper
         return result;
     }
 
-    // The parameter's own default as its wire text: next to the reference (OpenAPI 3.1, or an allOf wrapper's), or the
-    // wrapper's - not the referenced enum's default
+    /// <summary>
+    /// The parameter's own default as its wire text: next to the reference (OpenAPI 3.1, or an allOf wrapper's), or the
+    /// wrapper's - not the referenced enum's default
+    /// </summary>
     private static string? DefaultTextOf(IOpenApiSchema? schema)
     {
         var value = schema switch
@@ -97,7 +99,9 @@ public static class ExtensibleEnumHelper
         return value is System.Text.Json.Nodes.JsonValue text && text.TryGetValue<string>(out var wire) ? wire : null;
     }
 
-    // A reference, or a reference wrapped in a single allOf, as its target
+    /// <summary>
+    /// A reference, or a reference wrapped in a single allOf, as its target
+    /// </summary>
     private static IOpenApiSchema? Resolve(IOpenApiSchema? schema)
     {
         var value = schema is OpenApiSchemaReference { Target: { } target } ? target : schema;

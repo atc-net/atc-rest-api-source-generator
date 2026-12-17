@@ -2,8 +2,10 @@ namespace Atc.Rest.Api.Generator.Tests.Helpers;
 
 public class XmlBodyReachabilityTests
 {
-    // The XML request body carries Pet (and through it Tag and Owner); the XML response carries Invoice (and through
-    // its oneOf and dictionary values Line and Note). Receipt is JSON only and must not get an XML mapping.
+    /// <summary>
+    /// The XML request body carries Pet (and through it Tag and Owner); the XML response carries Invoice (and through
+    /// its oneOf and dictionary values Line and Note). Receipt is JSON only and must not get an XML mapping.
+    /// </summary>
     private const string Yaml = """
         openapi: 3.0.0
         info: { title: T, version: 1.0.0 }

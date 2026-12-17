@@ -2,7 +2,9 @@ namespace Atc.Rest.Api.Generator.Tests.Extractors;
 
 public class OAuthConfigExtractorTests
 {
-    // An oauth2 scheme with both token-managed flows, required by an operation.
+    /// <summary>
+    /// An oauth2 scheme with both token-managed flows, required by an operation.
+    /// </summary>
     private const string ClientCredentialsAndAuthCodeYaml = """
                                                            openapi: 3.0.0
                                                            info:
@@ -35,7 +37,9 @@ public class OAuthConfigExtractorTests
                                                                        pets.write: Write pets
                                                            """;
 
-    // The same scheme, but no operation and no document-level requirement uses it.
+    /// <summary>
+    /// The same scheme, but no operation and no document-level requirement uses it.
+    /// </summary>
     private const string UnusedSchemeYaml = """
                                             openapi: 3.0.0
                                             info:

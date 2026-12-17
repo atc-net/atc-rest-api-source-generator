@@ -486,9 +486,11 @@ public static class TypeScriptReactQueryHookExtractor
         sb.AppendLine("  }),");
     }
 
-    // A specification that declares retry (x-retry-*) has the ApiClient retry per operation: React Query's own retry
-    // would multiply those attempts and re-send operations marked x-retry-enabled: false. One that declares none
-    // leaves retry to the app (its QueryClient defaults), as React Query does
+    /// <summary>
+    /// A specification that declares retry (x-retry-*) has the ApiClient retry per operation: React Query's own retry
+    /// would multiply those attempts and re-send operations marked x-retry-enabled: false. One that declares none
+    /// leaves retry to the app (its QueryClient defaults), as React Query does
+    /// </summary>
     private static void AppendNoRetry(
         StringBuilder sb,
         HookInfo info)

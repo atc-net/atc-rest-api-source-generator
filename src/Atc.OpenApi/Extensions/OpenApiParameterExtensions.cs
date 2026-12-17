@@ -353,8 +353,10 @@ public static class OpenApiParameterExtensions
         }
     }
 
-    // One value in a query: a primitive, an enum, a reference to either, or an enum wrapped in allOf - no object,
-    // no array, no composition
+    /// <summary>
+    /// One value in a query: a primitive, an enum, a reference to either, or an enum wrapped in allOf - no object,
+    /// no array, no composition
+    /// </summary>
     private static bool IsSingleValue(IOpenApiSchema? schema)
     {
         if (schema is null)
@@ -381,7 +383,9 @@ public static class OpenApiParameterExtensions
                schema.AnyOf is null or { Count: 0 };
     }
 
-    // An object, or a composition without a type, or an array of either
+    /// <summary>
+    /// An object, or a composition without a type, or an array of either
+    /// </summary>
     private static bool IsUnbindableValue(IOpenApiSchema? schema)
         => schema?.HasNoTextForm() == true;
 

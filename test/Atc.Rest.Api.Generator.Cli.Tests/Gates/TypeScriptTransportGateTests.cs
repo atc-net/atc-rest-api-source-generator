@@ -145,8 +145,10 @@ public sealed class TypeScriptTransportGateTests
         }
         """;
 
-    // The server answers /pets/1 with a pet, any other id with a 404, and /pets with a JSON array; it keeps the
-    // headers of the last request
+    /// <summary>
+    /// The server answers /pets/1 with a pet, any other id with a 404, and /pets with a JSON array; it keeps the
+    /// headers of the last request
+    /// </summary>
     private const string Harness = """
         import { createServer, type IncomingHttpHeaders } from 'node:http';
         import type { AddressInfo } from 'node:net';

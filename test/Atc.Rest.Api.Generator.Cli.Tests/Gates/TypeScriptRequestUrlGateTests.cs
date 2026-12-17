@@ -47,8 +47,10 @@ public sealed class TypeScriptRequestUrlGateTests
         }
         """;
 
-    // The Fetch client is called through its generated method against a mocked global fetch that records
-    // the URL. buildUrl is called directly.
+    /// <summary>
+    /// The Fetch client is called through its generated method against a mocked global fetch that records
+    /// the URL. buildUrl is called directly.
+    /// </summary>
     private const string Harness = """
         import { ApiClient as FetchApiClient } from './fetch/client/ApiClient';
         import { ItemsClient as FetchItemsClient } from './fetch/client/ItemsClient';

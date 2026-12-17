@@ -142,7 +142,9 @@ public sealed class TypeScriptSuccessBodyGateTests
         }
         """;
 
-    // A server whose answers bend the Content-Type: JSON without one, empty bodies, HTML on a JSON route.
+    /// <summary>
+    /// A server whose answers bend the Content-Type: JSON without one, empty bodies, HTML on a JSON route.
+    /// </summary>
     private const string Harness = """
         import { createServer } from 'node:http';
         import type { AddressInfo } from 'node:net';

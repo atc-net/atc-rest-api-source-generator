@@ -8,8 +8,10 @@ namespace Atc.Rest.Api.Generator.Helpers;
 /// </summary>
 public static class ResponseRangeNormalizer
 {
-    // The ranges that were rewritten, kept on the operation: the parsed document is cached and rewritten in place, so
-    // a later validation of the same specification sees no range - and must still warn
+    /// <summary>
+    /// The ranges that were rewritten, kept on the operation: the parsed document is cached and rewritten in place, so
+    /// a later validation of the same specification sees no range - and must still warn
+    /// </summary>
     private const string RewrittenKey = "atc:response-ranges-rewritten";
 
     /// <summary>

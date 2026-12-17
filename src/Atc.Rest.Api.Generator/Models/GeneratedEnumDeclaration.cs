@@ -14,7 +14,9 @@ public sealed record GeneratedEnumDeclaration(
 {
     private static readonly TimeSpan RegexTimeout = Regex.InfiniteMatchTimeout;
 
-    // A generated file has one file-scoped namespace and top-level enum declarations
+    /// <summary>
+    /// A generated file has one file-scoped namespace and top-level enum declarations
+    /// </summary>
     private static readonly Regex NamespaceRegex = new(
         @"^namespace\s+(?<name>[\w.]+)\s*;",
         RegexOptions.Multiline | RegexOptions.ExplicitCapture,
@@ -52,7 +54,9 @@ public sealed record GeneratedEnumDeclaration(
         ];
     }
 
-    // The enum's ToWireValue switch names the member of the empty string: `Mark.Empty => "",`
+    /// <summary>
+    /// The enum's ToWireValue switch names the member of the empty string: `Mark.Empty =&gt; "",`
+    /// </summary>
     private static string? EmptyMemberOf(
         string content,
         string name)

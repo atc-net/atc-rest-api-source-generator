@@ -20,8 +20,10 @@ public sealed class AccountInMemoryRepository
 
     private static readonly string[] Tags = ["enterprise", "startup", "small-business", "mid-market"];
 
-    // Requests run in parallel: every change happens under the gate, and every read works on a copy (a stream that
-    // reads for seconds must not see the list change under it)
+    /// <summary>
+    /// Requests run in parallel: every change happens under the gate, and every read works on a copy (a stream that
+    /// reads for seconds must not see the list change under it)
+    /// </summary>
     private readonly Lock gate = new();
     private readonly List<Account> accounts = [];
     private long nextId = 1;

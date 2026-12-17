@@ -44,7 +44,9 @@ public class GeneratorDiagnosticsTests
         paths:
         """;
 
-    // The OpenAPI parser reads it but its rules reject it: a response without the required description
+    /// <summary>
+    /// The OpenAPI parser reads it but its rules reject it: a response without the required description
+    /// </summary>
     private const string NotOpenApiYaml = """
         openapi: 3.0.3
         info:
@@ -631,7 +633,9 @@ public class GeneratorDiagnosticsTests
         return [.. diagnostics];
     }
 
-    // The build properties a generator reads: EnableRequestDelegateGenerator, as the SDK sets it for PublishAot
+    /// <summary>
+    /// The build properties a generator reads: EnableRequestDelegateGenerator, as the SDK sets it for PublishAot
+    /// </summary>
     private sealed class BuildProperties(bool requestDelegateGenerator) : Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptionsProvider
     {
         private readonly Properties options = new(requestDelegateGenerator);

@@ -64,8 +64,10 @@ internal static class SpecificationValidationHelper
         }
     }
 
-    // The specification with its parts ({Base}_{Part}.yaml, or an x-multipart list) merged and the overlays applied to
-    // the whole, as in the build; null after an error it printed
+    /// <summary>
+    /// The specification with its parts ({Base}_{Part}.yaml, or an x-multipart list) merged and the overlays applied to
+    /// the whole, as in the build; null after an error it printed
+    /// </summary>
     private static SpecificationPipelineResult? Read(
         string specPath,
         string yamlContent,
@@ -132,7 +134,9 @@ internal static class SpecificationValidationHelper
         }
     }
 
-    // The errors, or the warnings; true when there is no error
+    /// <summary>
+    /// The errors, or the warnings; true when there is no error
+    /// </summary>
     private static bool WriteResults(
         IReadOnlyList<DiagnosticMessage> diagnostics)
     {

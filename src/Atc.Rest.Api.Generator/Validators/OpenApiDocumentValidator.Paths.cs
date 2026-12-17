@@ -75,14 +75,18 @@ public static partial class OpenApiDocumentValidator
     /// </summary>
     private const int RequestLineBudgetInBytes = 8192;
 
-    // How deep a schema walk goes before it gives up: far beyond any real nesting, short of a stack overflow
+    /// <summary>
+    /// How deep a schema walk goes before it gives up: far beyond any real nesting, short of a stack overflow
+    /// </summary>
     private const int MaxSchemaDepth = 64;
 
     private static readonly string[] CollectionIntentPrefixes = ["list", "search", "find"];
 
     private static readonly string[] QueryVerbPrefixes = ["get", "list", "find", "search", "fetch", "retrieve"];
 
-    // Suffixes that end in 's' but describe single-item responses (properties of one entity).
+    /// <summary>
+    /// Suffixes that end in 's' but describe single-item responses (properties of one entity).
+    /// </summary>
     private static readonly string[] SingleItemSuffixes =
     [
         "Details",    // getDeviceDetails - details about ONE device
@@ -134,7 +138,9 @@ public static partial class OpenApiDocumentValidator
         return diagnostics;
     }
 
-    // The path the reader dropped, from its error "{name} is not a valid property at #/paths"; null for any other error
+    /// <summary>
+    /// The path the reader dropped, from its error "{name} is not a valid property at #/paths"; null for any other error
+    /// </summary>
     private static string? DroppedPath(OpenApiError error)
     {
         const string suffix = " is not a valid property at #/paths";

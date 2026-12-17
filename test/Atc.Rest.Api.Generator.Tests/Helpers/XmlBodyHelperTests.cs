@@ -2,9 +2,11 @@ namespace Atc.Rest.Api.Generator.Tests.Helpers;
 
 public class XmlBodyHelperTests
 {
-    // createPet: XML-only model body; listPets: XML-only list with a named root; createOwner: a model offered as
-    // JSON and XML (two XML media types); createTags: a list offered as JSON and XML; createNote: XML text (no
-    // model); createMixed: JSON and XML carry different models (no alternative).
+    /// <summary>
+    /// createPet: XML-only model body; listPets: XML-only list with a named root; createOwner: a model offered as
+    /// JSON and XML (two XML media types); createTags: a list offered as JSON and XML; createNote: XML text (no
+    /// model); createMixed: JSON and XML carry different models (no alternative).
+    /// </summary>
     private const string Yaml = """
         openapi: 3.0.0
         info: { title: T, version: 1.0.0 }

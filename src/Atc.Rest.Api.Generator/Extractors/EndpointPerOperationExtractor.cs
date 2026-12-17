@@ -620,7 +620,9 @@ public static class EndpointPerOperationExtractor
             _ => "ProblemDetails",
         };
 
-    // The property of the Last-Event-ID header parameter (a string), or null when the operation declares none
+    /// <summary>
+    /// The property of the Last-Event-ID header parameter (a string), or null when the operation declares none
+    /// </summary>
     private static string? LastEventIdPropertyOf(
         OpenApiOperation operation,
         IList<IOpenApiParameter>? pathLevelParameters)
@@ -641,7 +643,9 @@ public static class EndpointPerOperationExtractor
         return null;
     }
 
-    // ReadResumingAsync: the operation's items across reconnects, each call sending the last event id read
+    /// <summary>
+    /// ReadResumingAsync: the operation's items across reconnects, each call sending the last event id read
+    /// </summary>
     private static string ResumeExtensions(
         string projectName,
         string pathSegment,
@@ -1154,8 +1158,10 @@ public static class EndpointPerOperationExtractor
         return sb.ToString();
     }
 
-    // The request builder statement: the path template (the server's base path first when used), and an OAS 3.2 query
-    // string as given (an operation that has one has no query parameters, so the builder adds none after it)
+    /// <summary>
+    /// The request builder statement: the path template (the server's base path first when used), and an OAS 3.2 query
+    /// string as given (an operation that has one has no query parameters, so the builder adds none after it)
+    /// </summary>
     private static void AppendRequestBuilder(
         StringBuilder sb,
         string path,
@@ -1187,7 +1193,9 @@ public static class EndpointPerOperationExtractor
         }
     }
 
-    // The path, query, header and cookie parameters on the request builder; a value the client cannot send is left out
+    /// <summary>
+    /// The path, query, header and cookie parameters on the request builder; a value the client cannot send is left out
+    /// </summary>
     private static void AppendParameters(
         StringBuilder sb,
         OpenApiOperation operation,
@@ -1239,7 +1247,9 @@ public static class EndpointPerOperationExtractor
         AppendCookieParameters(sb, allParams, propertyNames);
     }
 
-    // The query parameters: an object by each set property's key, a value by its name - an optional one when it is set
+    /// <summary>
+    /// The query parameters: an object by each set property's key, a value by its name - an optional one when it is set
+    /// </summary>
     private static void AppendQueryParameters(
         StringBuilder sb,
         List<(OpenApiParameter Param, string? ReferenceId)> allParams,
@@ -1296,7 +1306,9 @@ public static class EndpointPerOperationExtractor
         }
     }
 
-    // The cookie parameters: one RFC 6265 Cookie header, each value percent-encoded (the server decodes it)
+    /// <summary>
+    /// The cookie parameters: one RFC 6265 Cookie header, each value percent-encoded (the server decodes it)
+    /// </summary>
     private static void AppendCookieParameters(
         StringBuilder sb,
         List<(OpenApiParameter Param, string? ReferenceId)> allParams,
@@ -1339,8 +1351,10 @@ public static class EndpointPerOperationExtractor
         }
     }
 
-    // The request body on the request builder: a stream of records, a raw file, a multipart form (its files or a model's
-    // fields), a URL-encoded form, XML, or JSON (under its declared JSON media type)
+    /// <summary>
+    /// The request body on the request builder: a stream of records, a raw file, a multipart form (its files or a model's
+    /// fields), a URL-encoded form, XML, or JSON (under its declared JSON media type)
+    /// </summary>
     private static void AppendRequestBody(
         StringBuilder sb,
         OpenApiOperation operation,
@@ -1443,8 +1457,10 @@ public static class EndpointPerOperationExtractor
         }
     }
 
-    // The response: a streamed download (the open content stream), a stream of items in the operation's framing, or the
-    // bodies registered by status
+    /// <summary>
+    /// The response: a streamed download (the open content stream), a stream of items in the operation's framing, or the
+    /// bodies registered by status
+    /// </summary>
     private static void AppendResponseBuild(
         StringBuilder sb,
         OpenApiOperation operation,
@@ -1945,7 +1961,9 @@ public static class EndpointPerOperationExtractor
         AppendTransportFailureMembers(sb, operationName);
     }
 
-    // A request that got no answer: a 503 with a problem that says so, and the exception
+    /// <summary>
+    /// A request that got no answer: a 503 with a problem that says so, and the exception
+    /// </summary>
     private static void AppendTransportFailureMembers(
         StringBuilder sb,
         string operationName)

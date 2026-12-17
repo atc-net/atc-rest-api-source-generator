@@ -122,7 +122,9 @@ public sealed class LengthLimitAotTests
             _ => ErrorResponseBodyRuntimeTests.Generate(new ApiClientGenerator(), ".atc-rest-api-client", ErrorResponseBodyRuntimeTests.ClientOperationMarker("ProblemDetails"), includeMinimalApi: false, Yaml),
         });
 
-    // The messages DataAnnotations gives for the instance, in the order of the properties
+    /// <summary>
+    /// The messages DataAnnotations gives for the instance, in the order of the properties
+    /// </summary>
     private static List<string> Validate(
         object instance,
         Type type)

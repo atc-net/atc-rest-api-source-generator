@@ -45,7 +45,9 @@ public sealed class TextRequestBodyRuntimeTests
                   description: Not a note
         """;
 
-    // The handler answers the text it was given, so a test sees what the server read
+    /// <summary>
+    /// The handler answers the text it was given, so a test sees what the server read
+    /// </summary>
     private const string DomainSource = """
         using Notes.Generated.Handlers;
         using Notes.Generated.Parameters;

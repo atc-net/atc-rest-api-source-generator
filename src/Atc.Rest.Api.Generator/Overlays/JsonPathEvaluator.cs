@@ -124,7 +124,9 @@ internal static class JsonPathEvaluator
             _ => JsonValueKind.Undefined,
         };
 
-    // The input node, then each of its descendants (an array's elements in order), each before its own descendants
+    /// <summary>
+    /// The input node, then each of its descendants (an array's elements in order), each before its own descendants
+    /// </summary>
     private static void VisitDescendants(
         JsonPathMatch input,
         IReadOnlyList<JsonPathSelector> selectors,
@@ -215,7 +217,9 @@ internal static class JsonPathEvaluator
         }
     }
 
-    // RFC 9535 section 2.3.4.2.2
+    /// <summary>
+    /// RFC 9535 section 2.3.4.2.2
+    /// </summary>
     private static IEnumerable<int> SliceIndexes(
         SliceSelector slice,
         int length)
@@ -270,7 +274,9 @@ internal static class JsonPathEvaluator
         JsonNode? root)
         => Select(query.Segments, new JsonPathMatch(query.IsRelative ? current : root, parent: null, memberName: null, arrayIndex: -1), root);
 
-    // A value, or nothing (no node)
+    /// <summary>
+    /// A value, or nothing (no node)
+    /// </summary>
     private static (bool IsNothing, JsonNode? Value) Value(
         JsonPathExpression expression,
         JsonNode? current,
@@ -330,7 +336,9 @@ internal static class JsonPathEvaluator
         }
     }
 
-    // match() and search() (I-Regexp, RFC 9485): a full match, or a match anywhere
+    /// <summary>
+    /// match() and search() (I-Regexp, RFC 9485): a full match, or a match anywhere
+    /// </summary>
     private static bool FunctionIsTrue(
         FunctionExpression function,
         JsonNode? current,
@@ -400,8 +408,10 @@ internal static class JsonPathEvaluator
         }
     }
 
-    // I-Regexp to .NET: '.' is any character but a line break (a surrogate pair is one character), and '^' / '$'
-    // anchor at the start and end of the whole string. Constructs I-Regexp does not have make the regex invalid.
+    /// <summary>
+    /// I-Regexp to .NET: '.' is any character but a line break (a surrogate pair is one character), and '^' / '$'
+    /// anchor at the start and end of the whole string. Constructs I-Regexp does not have make the regex invalid.
+    /// </summary>
     private static string? TranslateIRegexp(string pattern)
     {
         const string AnyCharacter = @"(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\n\r])";
@@ -577,7 +587,9 @@ internal static class JsonPathEvaluator
         return count;
     }
 
-    // Strings compare by their Unicode scalar values (UTF-16 ordinal order differs above U+FFFF)
+    /// <summary>
+    /// Strings compare by their Unicode scalar values (UTF-16 ordinal order differs above U+FFFF)
+    /// </summary>
     private static int CompareCodePoints(
         string a,
         string b)

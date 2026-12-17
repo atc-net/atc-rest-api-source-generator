@@ -231,7 +231,9 @@ public sealed class TypeScriptResponseHeadersGateTests
         }
         """;
 
-    // Each variant: its client, whether its enums keep a value they do not list (open), and whether a date-time is a Date
+    /// <summary>
+    /// Each variant: its client, whether its enums keep a value they do not list (open), and whether a date-time is a Date
+    /// </summary>
     private const string Harness = """
         import { createServer } from 'node:http';
         import type { AddressInfo } from 'node:net';

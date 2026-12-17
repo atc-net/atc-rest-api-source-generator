@@ -242,7 +242,9 @@ internal static class ProjectFileModifier
         return string.Compare(current, minimum, StringComparison.OrdinalIgnoreCase) < 0;
     }
 
-    // A null version: the solution manages versions centrally, the reference carries none
+    /// <summary>
+    /// A null version: the solution manages versions centrally, the reference carries none
+    /// </summary>
     private static string GenerateSourceGeneratorPackageReference(
         string? version)
         => version is null

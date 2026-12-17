@@ -39,7 +39,9 @@ public sealed class PathFilteredGeneratorDiagnosticsTests
                 name: { type: string }
         """;
 
-    // A parameter no server can bind (ATC_API_OPR037, an error to a server)
+    /// <summary>
+    /// A parameter no server can bind (ATC_API_OPR037, an error to a server)
+    /// </summary>
     private const string UnbindableAdminPath = """
           /admin/things:
             get:

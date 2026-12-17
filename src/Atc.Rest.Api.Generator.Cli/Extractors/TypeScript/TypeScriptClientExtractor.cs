@@ -1316,15 +1316,19 @@ public static class TypeScriptClientExtractor
         parts.Add("data: FormData");
     }
 
-    // The model an XML part carries (the items' of a list, a part each), by its schema name
+    /// <summary>
+    /// The model an XML part carries (the items' of a list, a part each), by its schema name
+    /// </summary>
     private static string? PartModelKey(IOpenApiSchema field)
     {
         var value = field.IsOfType(JsonSchemaType.Array) && field.Items is { } items ? items : field;
         return value is OpenApiSchemaReference reference ? reference.Reference?.Id ?? reference.Id : null;
     }
 
-    // A flat model's fields as a URL-encoded text (name=value&...): by the API's property names, each one value - a Date
-    // as ISO 8601 (a format: date as the calendar day) - and a field without a value left out
+    /// <summary>
+    /// A flat model's fields as a URL-encoded text (name=value&amp;...): by the API's property names, each one value - a Date
+    /// as ISO 8601 (a format: date as the calendar day) - and a field without a value left out
+    /// </summary>
     private static string UrlEncodedPart(
         string fieldName,
         IOpenApiSchema field,

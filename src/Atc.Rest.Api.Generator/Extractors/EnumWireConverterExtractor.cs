@@ -115,10 +115,12 @@ public static class EnumWireConverterExtractor
             schema => schema.Enum is { Count: > 0 } values &&
                       values.Any(v => v is not null && !JsonNullSentinel.IsJsonNullSentinel(v)));
 
-    // Reads the specification's value as written first, then (readEnumMemberNames) the member name; then either in
-    // another casing when only one member has it; writes the value. Its tables come from the enum's own values and from
-    // writing each value once, so nothing is found through reflection and a number, a number as text or a list of names
-    // is never read.
+    /// <summary>
+    /// Reads the specification's value as written first, then (readEnumMemberNames) the member name; then either in
+    /// another casing when only one member has it; writes the value. Its tables come from the enum's own values and from
+    /// writing each value once, so nothing is found through reflection and a number, a number as text or a list of names
+    /// is never read.
+    /// </summary>
     private static string ReadingConverter()
         => $$"""
              /// <summary>

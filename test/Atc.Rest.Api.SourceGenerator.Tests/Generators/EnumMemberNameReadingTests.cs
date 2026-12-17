@@ -178,8 +178,10 @@ public sealed class EnumMemberNameReadingTests
         Assert.ThrowsAny<JsonException>(() => JsonSerializer.Deserialize("\"InProgress\"", jobState, options));
     }
 
-    // An extensible enum already takes a listed value in any casing; the key adds the member name of a value that
-    // differs from it by more than casing (InProgress for in-progress)
+    /// <summary>
+    /// An extensible enum already takes a listed value in any casing; the key adds the member name of a value that
+    /// differs from it by more than casing (InProgress for in-progress)
+    /// </summary>
     [Theory]
     [InlineData(true, true, "in-progress")]
     [InlineData(false, false, "InProgress")]
@@ -203,8 +205,10 @@ public sealed class EnumMemberNameReadingTests
         Assert.Equal($"\"{value}\"", JsonSerializer.Serialize(read, jobState, OptionsFor(assembly, "Options")));
     }
 
-    // Every enum whose [JsonConverter] names the factory must be one the factory converts - inline property enums,
-    // inline parameter enums and enums of a path segment included - or System.Text.Json refuses every model holding it
+    /// <summary>
+    /// Every enum whose [JsonConverter] names the factory must be one the factory converts - inline property enums,
+    /// inline parameter enums and enums of a path segment included - or System.Text.Json refuses every model holding it
+    /// </summary>
     [Theory]
     [InlineData("Server")]
     [InlineData("TypedClient")]
@@ -251,8 +255,10 @@ public sealed class EnumMemberNameReadingTests
         Assert.Equal("high", (string?)written["priority"]);
     }
 
-    // A v2 client against a v3 server: its JSON body carries member names. Parameters bind the member name with or
-    // without the key (what Upgrading to v3 tells the consumer); the body only with it.
+    /// <summary>
+    /// A v2 client against a v3 server: its JSON body carries member names. Parameters bind the member name with or
+    /// without the key (what Upgrading to v3 tells the consumer); the body only with it.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -314,8 +320,10 @@ public sealed class EnumMemberNameReadingTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    // The key is for a rollout: once every peer is on v3 it should go. Each build says it is on (Info, so warnings as
-    // errors are not broken), so a project does not keep reading member names forever without knowing
+    /// <summary>
+    /// The key is for a rollout: once every peer is on v3 it should go. Each build says it is on (Info, so warnings as
+    /// errors are not broken), so a project does not keep reading member names forever without knowing
+    /// </summary>
     [Theory]
     [InlineData(".atc-rest-api-server", """{ "readEnumMemberNames": true }""", true)]
     [InlineData(".atc-rest-api-client", """{ "generationMode": "TypedClient", "readEnumMemberNames": true }""", true)]
@@ -475,8 +483,10 @@ public sealed class EnumMemberNameReadingTests
                     Yaml));
     }
 
-    // "Options": as the generated Add…ApiServices() / client options are - the factory first, then a host-wide string converter.
-    // "Attribute": options of the host's own, where the enum's [JsonConverter] decides.
+    /// <summary>
+    /// "Options": as the generated Add…ApiServices() / client options are - the factory first, then a host-wide string converter.
+    /// "Attribute": options of the host's own, where the enum's [JsonConverter] decides.
+    /// </summary>
     private static JsonSerializerOptions OptionsFor(
         Assembly assembly,
         string wayIn)

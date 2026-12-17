@@ -180,7 +180,9 @@ public static class MarkerConfigInspector
             : string.Join(", ", names.Take(names.Count - 1)) + " or " + names[names.Count - 1];
     }
 
-    // The setting a JSON path ("healthChecks.enabled", "overlays[0]") names, through the sections
+    /// <summary>
+    /// The setting a JSON path ("healthChecks.enabled", "overlays[0]") names, through the sections
+    /// </summary>
     private static PropertyInfo? SettingAt(
         Type configType,
         string path)
@@ -203,12 +205,16 @@ public static class MarkerConfigInspector
         return setting;
     }
 
-    // A map of strings (ruleSeverities): its keys are rule ids, each value one of the setting's values
+    /// <summary>
+    /// A map of strings (ruleSeverities): its keys are rule ids, each value one of the setting's values
+    /// </summary>
     private static bool IsStringMap(PropertyInfo setting)
         => setting.PropertyType == typeof(Dictionary<string, string>);
 
-    // A rule the generator does not have, or a severity it does not know, is named and left out: the rule keeps its
-    // severity
+    /// <summary>
+    /// A rule the generator does not have, or a severity it does not know, is named and left out: the rule keeps its
+    /// severity
+    /// </summary>
     private static void InspectRuleSeverities(
         JsonElement value,
         PropertyInfo setting,

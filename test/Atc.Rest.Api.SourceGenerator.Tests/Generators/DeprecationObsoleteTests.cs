@@ -84,7 +84,9 @@ public sealed class DeprecationObsoleteTests
         Assert.Empty(warnings);
     }
 
-    // The obsolete members the consumer is warned about, in source order; any other warning fails the test.
+    /// <summary>
+    /// The obsolete members the consumer is warned about, in source order; any other warning fails the test.
+    /// </summary>
     private static List<string> ConsumerWarnings(
         string masterFolder,
         string consumer)

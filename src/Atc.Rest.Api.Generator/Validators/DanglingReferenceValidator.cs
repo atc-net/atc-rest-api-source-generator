@@ -87,7 +87,9 @@ internal static class DanglingReferenceValidator
 
     private sealed class Walk(string sourceFilePath)
     {
-        // A component schema is walked once, from components; a schema tree that refers to itself is a tree
+        /// <summary>
+        /// A component schema is walked once, from components; a schema tree that refers to itself is a tree
+        /// </summary>
         private readonly HashSet<OpenApiSchema> visited = new(ByReference.Instance);
 
         public List<DiagnosticMessage> Diagnostics { get; } = [];

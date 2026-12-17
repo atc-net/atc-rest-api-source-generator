@@ -204,7 +204,9 @@ public class ScenarioTests
         }
     }
 
-    // A content difference: Verify's first line (the whole diff is in the .received file); anything else: all of it
+    /// <summary>
+    /// A content difference: Verify's first line (the whole diff is in the .received file); anything else: all of it
+    /// </summary>
     private static string MismatchReason(
         string file,
         Exception exception)

@@ -1397,8 +1397,10 @@ public class HttpClientExtractorTests
         Assert.Equal(["Available", "Sold"], inlineEnum.EnumParameters.Values.Select(v => v.Name), StringComparer.Ordinal);
     }
 
-    // The generated EnumWireConverterFactory serves every generated enum; the non-generic JsonStringEnumConverter
-    // needs runtime code generation and has no enum of its own left to serve
+    /// <summary>
+    /// The generated EnumWireConverterFactory serves every generated enum; the non-generic JsonStringEnumConverter
+    /// needs runtime code generation and has no enum of its own left to serve
+    /// </summary>
     [Theory]
     [InlineData("[Red, Green]")]
     [InlineData(null)]
@@ -1431,7 +1433,9 @@ public class HttpClientExtractorTests
         Assert.DoesNotContain(initializers, i => i.Contains("new JsonStringEnumConverter()", StringComparison.Ordinal));
     }
 
-    // A polymorphic response's discriminator may stand anywhere in the object - only where the specification has one
+    /// <summary>
+    /// A polymorphic response's discriminator may stand anywhere in the object - only where the specification has one
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -156,8 +156,10 @@ public sealed class EmptyEnumValueTests
                     includeMinimalApi: false,
                     Yaml));
 
-    // "Options": as the generated Add…ApiServices() / client options are - the factory first, then a host-wide string converter.
-    // "Attribute": options of the host's own, where the enum's [JsonConverter] decides.
+    /// <summary>
+    /// "Options": as the generated Add…ApiServices() / client options are - the factory first, then a host-wide string converter.
+    /// "Attribute": options of the host's own, where the enum's [JsonConverter] decides.
+    /// </summary>
     private static JsonSerializerOptions OptionsFor(
         Assembly assembly,
         string wayIn)

@@ -10,7 +10,9 @@ public class ImplicitUsingsHelperTests
     private const string AllSeven =
         "using System;\nusing System.Collections.Generic;\nusing System.IO;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading;\nusing System.Threading.Tasks;\n";
 
-    // Code that uses a type of every implicit namespace
+    /// <summary>
+    /// Code that uses a type of every implicit namespace
+    /// </summary>
     private const string UsesAll =
         "public static class C { public static Task<List<int>> M(Stream s, HttpClient c, CancellationToken t) => Task.FromResult(new[] { 1 }.Select(x => x).ToList()); }\n";
 

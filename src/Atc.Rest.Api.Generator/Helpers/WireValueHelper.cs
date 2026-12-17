@@ -9,7 +9,9 @@ public static class WireValueHelper
 {
     private const string Invariant = "global::System.Globalization.CultureInfo.InvariantCulture";
 
-    // How deep a schema walk goes before it gives up: far beyond any real nesting, short of a stack overflow
+    /// <summary>
+    /// How deep a schema walk goes before it gives up: far beyond any real nesting, short of a stack overflow
+    /// </summary>
     private const int MaxDepth = 64;
 
     /// <summary>
@@ -162,8 +164,10 @@ public static class WireValueHelper
             : $"((global::System.IFormattable?){accessExpression})?.ToString({arguments})";
     }
 
-    // An array of arrays ... of a string enum; the depth bounds a cycle the validator did not catch (an array alias
-    // whose items are itself)
+    /// <summary>
+    /// An array of arrays ... of a string enum; the depth bounds a cycle the validator did not catch (an array alias
+    /// whose items are itself)
+    /// </summary>
     private static bool IsStringEnum(
         IOpenApiSchema? schema,
         int depth)

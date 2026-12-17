@@ -9,7 +9,9 @@ public sealed class ConfigurationSchemaTests
 {
     private static readonly string Root = FindRepositoryRoot();
 
-    // JsonSchema.Net registers a schema by its $id once per process
+    /// <summary>
+    /// JsonSchema.Net registers a schema by its $id once per process
+    /// </summary>
     private static readonly ConcurrentDictionary<string, Lazy<JsonSchema>> BuiltSchemas = new(StringComparer.Ordinal);
 
     public static TheoryData<string> SchemaFiles()

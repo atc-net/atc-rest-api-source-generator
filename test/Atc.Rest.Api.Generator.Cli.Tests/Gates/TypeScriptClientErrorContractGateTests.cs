@@ -160,7 +160,9 @@ public sealed class TypeScriptClientErrorContractGateTests
         }
         """;
 
-    // Mocked global fetch: `respond` installs the next Response the client receives.
+    /// <summary>
+    /// Mocked global fetch: `respond` installs the next Response the client receives.
+    /// </summary>
     private const string FetchHarness = """
         import { ApiClient } from './generated/client/ApiClient';
         import { ItemsClient } from './generated/client/ItemsClient';
@@ -186,8 +188,10 @@ public sealed class TypeScriptClientErrorContractGateTests
 
         """;
 
-    // Mocked Axios adapter: the raw wire body goes through the instance's transformResponse, exactly
-    // as for a real call. The adapter is set before the ApiClient creates its instance.
+    /// <summary>
+    /// Mocked Axios adapter: the raw wire body goes through the instance's transformResponse, exactly
+    /// as for a real call. The adapter is set before the ApiClient creates its instance.
+    /// </summary>
     private const string AxiosHarness = """
         import axios from 'axios';
         import { ApiClient } from './generated/client/ApiClient';
@@ -217,7 +221,9 @@ public sealed class TypeScriptClientErrorContractGateTests
 
         """;
 
-    // The error cases, shared by both clients.
+    /// <summary>
+    /// The error cases, shared by both clients.
+    /// </summary>
     private const string Cases = """
         const failures: string[] = [];
         function check(name: string, cond: boolean, detail: string): void {

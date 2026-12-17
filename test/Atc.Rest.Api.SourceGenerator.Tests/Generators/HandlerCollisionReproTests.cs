@@ -54,8 +54,10 @@ public class HandlerCollisionReproTests
         public sealed class GetContributorActivityByRepositoryByNameHandler { }
         """;
 
-    // Same collision, but both handler and stub implement the generated interface so the
-    // interface-based discovery path (Method 1) is exercised, not only the classname path.
+    /// <summary>
+    /// Same collision, but both handler and stub implement the generated interface so the
+    /// interface-based discovery path (Method 1) is exercised, not only the classname path.
+    /// </summary>
     private const string UserHandlersWithInterfaces = """
         namespace TestAssembly.Handlers;
 
@@ -171,9 +173,11 @@ public class HandlerCollisionReproTests
         }
     }
 
-    // The domain generator gates on a referenced assembly whose name starts with
-    // "Microsoft.AspNetCore". Compile a trivial assembly with that name in memory to
-    // satisfy the gate without dragging the full ASP.NET runtime into the unit test.
+    /// <summary>
+    /// The domain generator gates on a referenced assembly whose name starts with
+    /// "Microsoft.AspNetCore". Compile a trivial assembly with that name in memory to
+    /// satisfy the gate without dragging the full ASP.NET runtime into the unit test.
+    /// </summary>
     private static MetadataReference CreateAspNetCoreStubReference()
     {
         var stub = CSharpCompilation.Create(

@@ -65,8 +65,10 @@ public sealed class RepositoryProjectReferencesTests
             .ToList();
     }
 
-    // The projects CI checks out: those git tracks (a project in an untracked or ignored folder of a working copy is
-    // none of them) - every project file outside the build output where there is no git
+    /// <summary>
+    /// The projects CI checks out: those git tracks (a project in an untracked or ignored folder of a working copy is
+    /// none of them) - every project file outside the build output where there is no git
+    /// </summary>
     private static List<string> TrackedProjects(string root)
     {
         try

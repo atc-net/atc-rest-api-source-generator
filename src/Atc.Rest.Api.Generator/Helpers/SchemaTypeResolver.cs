@@ -151,7 +151,9 @@ public static class SchemaTypeResolver
         return $"{thisCollection}<{itemType}>";
     }
 
-    // A component's type name; a name the registry qualifies stays as it is
+    /// <summary>
+    /// A component's type name; a name the registry qualifies stays as it is
+    /// </summary>
     private static string ModelName(
         string componentName,
         TypeConflictRegistry? registry,

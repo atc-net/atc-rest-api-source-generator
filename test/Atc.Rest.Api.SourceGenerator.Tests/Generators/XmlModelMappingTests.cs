@@ -308,7 +308,9 @@ public sealed class XmlModelMappingTests
         }
         """";
 
-    // An enum value the specification does not list: the server refuses it, a client (an extensible enum) keeps it
+    /// <summary>
+    /// An enum value the specification does not list: the server refuses it, a client (an extensible enum) keeps it
+    /// </summary>
     private const string UnknownLevel = "{unknown level}";
 
     private static readonly string[] Expected =

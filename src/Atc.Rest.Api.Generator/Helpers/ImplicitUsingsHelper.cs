@@ -23,7 +23,9 @@ public static class ImplicitUsingsHelper
         "System.Threading.Tasks",
     ];
 
-    // The names that use a namespace: its types, or (System.Linq) its extension methods and query syntax
+    /// <summary>
+    /// The names that use a namespace: its types, or (System.Linq) its extension methods and query syntax
+    /// </summary>
     private static readonly Dictionary<string, Regex> UsedBy = new(StringComparer.Ordinal)
     {
         ["System.Collections.Generic"] = Words(
@@ -126,22 +128,28 @@ public static class ImplicitUsingsHelper
         return string.Join("\n", lines.Take(insertAt).Concat(block).Concat(lines.Skip(insertAt)));
     }
 
-    // A namespace the file names a type of (or, for System.Linq, calls an extension method of). Naming one in a comment
-    // or a string counts too: an unused using is harmless, a missing one does not compile. System is always used.
+    /// <summary>
+    /// A namespace the file names a type of (or, for System.Linq, calls an extension method of). Naming one in a comment
+    /// or a string counts too: an unused using is harmless, a missing one does not compile. System is always used.
+    /// </summary>
     private static bool IsUsed(
         string ns,
         string content)
         => !UsedBy.TryGetValue(ns, out var pattern) || pattern.IsMatch(content);
 
-    // No time limit: these scan every generated file, and on a busy machine a limit can pass on a large one - the
-    // timeout would end the generation part way. The patterns have no nested repetition, so their time grows with the text
+    /// <summary>
+    /// No time limit: these scan every generated file, and on a busy machine a limit can pass on a large one - the
+    /// timeout would end the generation part way. The patterns have no nested repetition, so their time grows with the text
+    /// </summary>
     private static Regex Words(string[] names)
         => new(
             @"\b(" + string.Join("|", names) + @")\b",
             RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
             Regex.InfiniteMatchTimeout);
 
-    // Comments, preprocessor directives, blank lines and global usings come before the usings
+    /// <summary>
+    /// Comments, preprocessor directives, blank lines and global usings come before the usings
+    /// </summary>
     private static bool IsHeader(string line)
         => line.Length == 0 ||
            line.StartsWith("//", StringComparison.Ordinal) ||

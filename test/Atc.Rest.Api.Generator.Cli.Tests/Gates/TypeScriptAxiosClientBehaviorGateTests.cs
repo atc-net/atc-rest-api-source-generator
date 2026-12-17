@@ -138,14 +138,16 @@ public sealed class TypeScriptAxiosClientBehaviorGateTests
         }
         """;
 
-    // Runs the generated client against a mocked Axios adapter. tsx strips types and runs
-    // directly — the point is runtime behaviour, not type-checking (the tsc gate covers types).
-    //
-    // The mocked adapter returns the raw wire body as `response.data`; Axios then applies the
-    // instance's configured transformResponse to it, exactly as it would for a real HTTP call.
-    // Setting axios.defaults.adapter to a wrapper BEFORE constructing ApiClient ensures the
-    // instance (which inherits axios.defaults at create time) picks up the mock. A call counter
-    // guards against a false green where the mock is never actually invoked.
+    /// <summary>
+    /// Runs the generated client against a mocked Axios adapter. tsx strips types and runs
+    /// directly — the point is runtime behaviour, not type-checking (the tsc gate covers types).
+    ///
+    /// The mocked adapter returns the raw wire body as `response.data`; Axios then applies the
+    /// instance's configured transformResponse to it, exactly as it would for a real HTTP call.
+    /// Setting axios.defaults.adapter to a wrapper BEFORE constructing ApiClient ensures the
+    /// instance (which inherits axios.defaults at create time) picks up the mock. A call counter
+    /// guards against a false green where the mock is never actually invoked.
+    /// </summary>
     private const string Harness = """
         import axios from 'axios';
         import { ApiClient as ApiClientOff } from './convertDatesOff/client/ApiClient';

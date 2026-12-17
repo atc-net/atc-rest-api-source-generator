@@ -208,9 +208,11 @@ public class MeterDataGetTimeSeriesPayloadTests
         }
     }
 
-    // The record definitions below mirror the shape emitted by the source generator for
-    // the Eloverblik specification - see the generated *.g.cs output of the sample project
-    // sample/ThirdParty-Typed-Clients/Eloverblik.ThirdPartyApi.Client.
+    /// <summary>
+    /// The record definitions below mirror the shape emitted by the source generator for
+    /// the Eloverblik specification - see the generated *.g.cs output of the sample project
+    /// sample/ThirdParty-Typed-Clients/Eloverblik.ThirdPartyApi.Client.
+    /// </summary>
     private sealed record MyEnergyDataMarketDocumentResponseListApiResponse(
         List<MyEnergyDataMarketDocumentResponse>? Result);
 

@@ -482,7 +482,9 @@ public static partial class OpenApiDocumentValidator
         ValidateParameterSerialization(context);
     }
 
-    // ATC_API_OPR002: an operationId neither camelCase nor kebab-case
+    /// <summary>
+    /// ATC_API_OPR002: an operationId neither camelCase nor kebab-case
+    /// </summary>
     private static void ValidateOperationIdCasing(OperationContext context)
     {
         var (diagnostics, sourceFilePath, httpMethodUpper, pathKey, operationId) = (context.Diagnostics, context.SourceFilePath, context.HttpMethodUpper, context.PathKey, context.OperationId);
@@ -504,7 +506,9 @@ public static partial class OpenApiDocumentValidator
         }
     }
 
-    // ATC_API_OPR013: an operation's path parameter the route does not have
+    /// <summary>
+    /// ATC_API_OPR013: an operation's path parameter the route does not have
+    /// </summary>
     private static void ValidateOperationPathParametersInRoute(
         OperationContext context)
     {
@@ -527,7 +531,9 @@ public static partial class OpenApiDocumentValidator
         }
     }
 
-    // ATC_API_OPR014: a GET by a path parameter without a 404 response
+    /// <summary>
+    /// ATC_API_OPR014: a GET by a path parameter without a 404 response
+    /// </summary>
     private static void ValidateGetWithPathParameterNotFound(
         OperationContext context)
     {
@@ -549,8 +555,10 @@ public static partial class OpenApiDocumentValidator
         }
     }
 
-    // ATC_API_OPR026: a parameter serialization the generated code does not support (one that cannot be bound at all
-    // is ATC_API_OPR037, under every strategy)
+    /// <summary>
+    /// ATC_API_OPR026: a parameter serialization the generated code does not support (one that cannot be bound at all
+    /// is ATC_API_OPR037, under every strategy)
+    /// </summary>
     private static void ValidateParameterSerialization(OperationContext context)
     {
         var (diagnostics, sourceFilePath, operation) = (context.Diagnostics, context.SourceFilePath, context.Operation);

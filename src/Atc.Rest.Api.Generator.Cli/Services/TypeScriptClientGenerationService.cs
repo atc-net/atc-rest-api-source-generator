@@ -5,7 +5,9 @@ namespace Atc.Rest.Api.Generator.Cli.Services;
 /// </summary>
 public static class TypeScriptClientGenerationService
 {
-    // The folders the root barrel re-exports, in order, each when the plan has its index.ts
+    /// <summary>
+    /// The folders the root barrel re-exports, in order, each when the plan has its index.ts
+    /// </summary>
     private static readonly string[] RootBarrelFolders =
     [
         "models",

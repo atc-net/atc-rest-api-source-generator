@@ -8,8 +8,10 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// </content>
 public partial class ErrorResponseBodyRuntimeTests
 {
-    // Green: the best a client can do with that body. Blue: a trade-off chosen by configuration or by the
-    // specification. Yellow: acceptable, but worth another design iteration. Red: we think it has to change.
+    /// <summary>
+    /// Green: the best a client can do with that body. Blue: a trade-off chosen by configuration or by the
+    /// specification. Yellow: acceptable, but worth another design iteration. Red: we think it has to change.
+    /// </summary>
     private const string AssessLevelGood = "good";
     private const string AssessLevelDesign = "by-design";
     private const string AssessLevelImprove = "improve";

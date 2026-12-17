@@ -8,11 +8,15 @@ namespace Atc.Rest.Api.Generator.Cli.Extractors.TypeScript;
 /// </summary>
 public static class TypeScriptOperationHelper
 {
-    // Whether string enums are closed (extensibleEnums off) for the generation running on this flow. The parameter
-    // types are built deep inside every client and hook extractor, so the setting travels with the run, not the calls.
+    /// <summary>
+    /// Whether string enums are closed (extensibleEnums off) for the generation running on this flow. The parameter
+    /// types are built deep inside every client and hook extractor, so the setting travels with the run, not the calls.
+    /// </summary>
     private static readonly AsyncLocal<bool> EnumsAreClosed = new();
 
-    // Whether the generated enum types are closed: extensibleEnums off, or the Enum style, which cannot be opened
+    /// <summary>
+    /// Whether the generated enum types are closed: extensibleEnums off, or the Enum style, which cannot be opened
+    /// </summary>
     private static readonly AsyncLocal<bool> EnumTypesAreClosed = new();
 
     /// <summary>

@@ -226,7 +226,9 @@ public sealed class HandlerScaffoldWriteTests
             CompilationVerificationHarness.GetFullFrameworkReferences(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
-    // The build's options: AtcRestApiScaffoldHandlers, and the AtcRestApiSiblingMarker metadata of one additional file
+    /// <summary>
+    /// The build's options: AtcRestApiScaffoldHandlers, and the AtcRestApiSiblingMarker metadata of one additional file
+    /// </summary>
     private sealed class Options(
         string? scaffoldHandlers,
         string? siblingMarkerPath) : Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptionsProvider
@@ -255,7 +257,9 @@ public sealed class HandlerScaffoldWriteTests
         }
     }
 
-    // A project folder of its own, removed afterwards
+    /// <summary>
+    /// A project folder of its own, removed afterwards
+    /// </summary>
     private sealed class TemporaryProject : IDisposable
     {
         public TemporaryProject()

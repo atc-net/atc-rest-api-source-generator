@@ -13,8 +13,10 @@ public static class GeneratedCodeAttributeHelper
 
     private const string ObsoletePragma = "#pragma warning disable CS0618";
 
-    // [ExcludeFromCodeCoverage] is only valid on assembly/module/class/struct/constructor/method/
-    // property/event — NOT interface, enum, or delegate. Skip attaching it to those declarations.
+    /// <summary>
+    /// [ExcludeFromCodeCoverage] is only valid on assembly/module/class/struct/constructor/method/
+    /// property/event — NOT interface, enum, or delegate. Skip attaching it to those declarations.
+    /// </summary>
     private static readonly string[] UnsupportedDeclarationTokens = ["interface", "enum", "delegate"];
 
     private static readonly TimeSpan RegexTimeout = Regex.InfiniteMatchTimeout;

@@ -166,7 +166,9 @@ public sealed class TypeScriptMultipartPartsGateTests
         }
         """;
 
-    // The server keeps the parts of the form it receives: their names, media types and texts
+    /// <summary>
+    /// The server keeps the parts of the form it receives: their names, media types and texts
+    /// </summary>
     private const string Harness = """
         import { createServer } from 'node:http';
         import type { AddressInfo } from 'node:net';

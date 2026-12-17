@@ -92,7 +92,9 @@ public class JsonPropertyNameGenerationTests
         Assert.Contains("using System.Text.Json.Serialization;", document1.Header, StringComparison.Ordinal);
     }
 
-    // The models as the generators write them: the records SchemaExtractor extracts, one file each
+    /// <summary>
+    /// The models as the generators write them: the records SchemaExtractor extracts, one file each
+    /// </summary>
     private static List<(string TypeName, string Content, string Header)> Models(
         OpenApiDocument document)
     {

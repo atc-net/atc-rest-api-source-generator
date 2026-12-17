@@ -259,10 +259,12 @@ public sealed class TypeScriptClientRetryGateTests
         }
         """;
 
-    // The mocked wire, shared by both transports: answers by the last path segment (a status code, "429-short" /
-    // "503-short" with Retry-After: 0, "429-long" / "503-long" / "500-long" with Retry-After: 120, "slow" after ten
-    // seconds unless aborted: a response no timeout case waits for, so a bound well below it still proves the cut). An aborted
-    // "slow" rejects as the transport does (abortedBy): fetch with the signal's reason, axios with its CanceledError.
+    /// <summary>
+    /// The mocked wire, shared by both transports: answers by the last path segment (a status code, "429-short" /
+    /// "503-short" with Retry-After: 0, "429-long" / "503-long" / "500-long" with Retry-After: 120, "slow" after ten
+    /// seconds unless aborted: a response no timeout case waits for, so a bound well below it still proves the cut). An aborted
+    /// "slow" rejects as the transport does (abortedBy): fetch with the signal's reason, axios with its CanceledError.
+    /// </summary>
     private const string Wire = """
         let calls = 0;
 
@@ -319,7 +321,9 @@ public sealed class TypeScriptClientRetryGateTests
 
         """;
 
-    // The adapter is installed before the ApiClient creates its axios instance.
+    /// <summary>
+    /// The adapter is installed before the ApiClient creates its axios instance.
+    /// </summary>
     private const string AxiosHarness = """
         import axios from 'axios';
         import { ApiClient } from './generated/client/ApiClient';
@@ -345,8 +349,10 @@ public sealed class TypeScriptClientRetryGateTests
 
         """;
 
-    // A retried attempt's body is never read: it must be cancelled, or Undici keeps the connection busy until it is
-    // garbage-collected. Each 503 body is a stream that never ends on its own and records its cancellation.
+    /// <summary>
+    /// A retried attempt's body is never read: it must be cancelled, or Undici keeps the connection busy until it is
+    /// garbage-collected. Each 503 body is a stream that never ends on its own and records its cancellation.
+    /// </summary>
     private const string BodyReleaseHarness = """
         import { ApiClient } from './generated/client/ApiClient';
         import { ItemsClient } from './generated/client/ItemsClient';

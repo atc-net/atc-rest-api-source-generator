@@ -39,7 +39,9 @@ public partial class ErrorResponseBodyRuntimeTests
         "The C# member name of a value whose wire form is no C# name (OutOfStock for out-of-stock): that is the marker's readEnumMemberNames, not casing.",
     ];
 
-    // The places a value arrives: the column id, its group and its label
+    /// <summary>
+    /// The places a value arrives: the column id, its group and its label
+    /// </summary>
     private static readonly (string Id, string Group, string Label)[] EnumCasingLocations =
     [
         ("path", "Parameter", "path"),
@@ -54,7 +56,9 @@ public partial class ErrorResponseBodyRuntimeTests
         ("xml", "Body", "XML"),
     ];
 
-    // The enum shapes: the property (and parameter) name, the schema, how it reads, its values, the values to send
+    /// <summary>
+    /// The enum shapes: the property (and parameter) name, the schema, how it reads, its values, the values to send
+    /// </summary>
     private static readonly (string Key, string Schema, string Title, string[] Values, string[] Targets)[] EnumCasingShapes =
     [
         ("camel", "Camel", "camelCase", ["available", "outOfStock"], ["outOfStock"]),

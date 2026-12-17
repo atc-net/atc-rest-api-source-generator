@@ -8,7 +8,9 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Helpers;
 /// </summary>
 public sealed class GeneratorRegexTimeoutTests
 {
-    // Patterns that keep a limit, and why: each one's timeout is caught and answered without ending the generation
+    /// <summary>
+    /// Patterns that keep a limit, and why: each one's timeout is caught and answered without ending the generation
+    /// </summary>
     private static readonly HashSet<string> KeepTheirLimit = new(StringComparer.Ordinal)
     {
         // Runs over a handler file the user wrote; a timeout leaves that file as it is

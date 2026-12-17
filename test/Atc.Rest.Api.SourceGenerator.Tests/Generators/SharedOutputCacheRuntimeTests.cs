@@ -7,7 +7,9 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// </summary>
 public class SharedOutputCacheRuntimeTests
 {
-    // Only the caching matters here: no 401 responses declared, so the specification is not validated
+    /// <summary>
+    /// Only the caching matters here: no 401 responses declared, so the specification is not validated
+    /// </summary>
     private const string Marker = """
         {
           "validateSpecificationStrategy": "None",

@@ -53,7 +53,9 @@ public class OpenApiVersionValidationTests
         Assert.DoesNotContain(diagnostics, d => d.RuleId == Generator.RuleIdentifiers.OpenApi20NotSupported);
     }
 
-    // Nothing is generated from a 2.0 document, so it is reported whatever the strategy, not only under Strict
+    /// <summary>
+    /// Nothing is generated from a 2.0 document, so it is reported whatever the strategy, not only under Strict
+    /// </summary>
     [Theory]
     [InlineData(ValidateSpecificationStrategy.None)]
     [InlineData(ValidateSpecificationStrategy.Standard)]

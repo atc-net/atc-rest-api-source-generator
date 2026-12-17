@@ -108,7 +108,9 @@ public static class DeprecationDetector
         => parameter is not OpenApiParameterReference &&
            (parameter.Deprecated || IsDeprecated(parameter.Schema) || HasDeprecatedSchema(parameter.Content));
 
-    // A reference is skipped: the schema it points to is a component schema, checked on its own (and a cycle ends).
+    /// <summary>
+    /// A reference is skipped: the schema it points to is a component schema, checked on its own (and a cycle ends).
+    /// </summary>
     private static bool IsDeprecated(IOpenApiSchema? schema)
         => schema is not null and not OpenApiSchemaReference &&
            (schema.Deprecated ||

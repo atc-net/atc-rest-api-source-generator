@@ -1985,7 +1985,9 @@ public static class OpenApiSchemaExtensions
                 _ => "object",
             };
 
-        // Range for a numeric type (HasFlag for a type that also allows null)
+        /// <summary>
+        /// Range for a numeric type (HasFlag for a type that also allows null)
+        /// </summary>
         private static IEnumerable<string> RangeAttributes(
             OpenApiSchema actualSchema,
             JsonSchemaType schemaType)
@@ -2029,7 +2031,9 @@ public static class OpenApiSchemaExtensions
             }
         }
 
-        // A Range with one bound says that bound: "at most 100", not the default "between -9.22E+18 and 100"
+        /// <summary>
+        /// A Range with one bound says that bound: "at most 100", not the default "between -9.22E+18 and 100"
+        /// </summary>
         private static string OneBoundMessage(
             string? minimum,
             bool minimumIsExclusive,
@@ -2042,10 +2046,12 @@ public static class OpenApiSchemaExtensions
                 _ => string.Empty,
             };
 
-        // String length validation: ApiMinLength/ApiMaxLength, the trim- and AOT-safe MinLength/MaxLength a generated
-        // project declares (LengthLimitAttributesExtractor)
-        // Skip for formats that convert to non-string C# types (Uri, Guid, DateTimeOffset, byte[], int, long) - a length
-        // attribute on one throws when it validates
+        /// <summary>
+        /// String length validation: ApiMinLength/ApiMaxLength, the trim- and AOT-safe MinLength/MaxLength a generated
+        /// project declares (LengthLimitAttributesExtractor)
+        /// Skip for formats that convert to non-string C# types (Uri, Guid, DateTimeOffset, byte[], int, long) - a length
+        /// attribute on one throws when it validates
+        /// </summary>
         private static IEnumerable<string> StringAttributes(
             OpenApiSchema actualSchema)
         {
@@ -2087,7 +2093,9 @@ public static class OpenApiSchemaExtensions
             }
         }
 
-        // Array length validation
+        /// <summary>
+        /// Array length validation
+        /// </summary>
         private static IEnumerable<string> ArrayAttributes(
             OpenApiSchema actualSchema)
         {
@@ -2169,7 +2177,9 @@ public static class OpenApiSchemaExtensions
             return withoutNull != default && withoutNull != JsonSchemaType.Object;
         }
 
-        // The pattern of an array's string items: declared in place, or on the string component they reference
+        /// <summary>
+        /// The pattern of an array's string items: declared in place, or on the string component they reference
+        /// </summary>
         private static string? ItemPattern(IOpenApiSchema? items)
         {
             var item = items switch
@@ -2302,12 +2312,16 @@ public static class OpenApiSchemaExtensions
         }
     }
 
-    // A type other than null ('nullable: true' alone says nothing about the value)
+    /// <summary>
+    /// A type other than null ('nullable: true' alone says nothing about the value)
+    /// </summary>
     private static bool HasValueType(JsonSchemaType? type)
         => type is { } value && (value | JsonSchemaType.Null) != JsonSchemaType.Null;
 
-    // The C# type of a dictionary's value: a referenced model by its name, a primitive by its type, an array as a
-    // List of its item type, a nested map as a Dictionary - anything else (untyped, an inline object) object
+    /// <summary>
+    /// The C# type of a dictionary's value: a referenced model by its name, a primitive by its type, an array as a
+    /// List of its item type, a nested map as a Dictionary - anything else (untyped, an inline object) object
+    /// </summary>
     private static string DictionaryValueType(
         IOpenApiSchema? value,
         TypeConflictRegistry? registry,
