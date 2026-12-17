@@ -55,7 +55,8 @@ try
     else
     {
         failures++;
-        Console.WriteLine($"   FAILED: {(int)result.StatusCode} {result.StatusCode}");
+        Console.WriteLine($"   FAILED: {(int)result.StatusCode} {result.StatusCode} (IsSuccess: {result.IsSuccess})");
+        WriteProblem(result.Problem);
     }
 }
 catch (Exception ex)
@@ -83,7 +84,8 @@ try
     else
     {
         failures++;
-        Console.WriteLine($"   FAILED: {(int)result.StatusCode} {result.StatusCode}");
+        Console.WriteLine($"   FAILED: {(int)result.StatusCode} {result.StatusCode} (IsSuccess: {result.IsSuccess})");
+        WriteProblem(result.Problem);
     }
 }
 catch (Exception ex)
@@ -110,7 +112,8 @@ try
     else
     {
         failures++;
-        Console.WriteLine($"   FAILED: {(int)result.StatusCode} {result.StatusCode}");
+        Console.WriteLine($"   FAILED: {(int)result.StatusCode} {result.StatusCode} (IsSuccess: {result.IsSuccess})");
+        WriteProblem(result.Problem);
     }
 }
 catch (Exception ex)
@@ -125,3 +128,12 @@ Console.WriteLine(failures == 0
     : $"{failures} of 3 calls failed.");
 
 return failures == 0 ? 0 : 1;
+
+// Why a call failed: the problem's text, when it has one (a refusal's detail, or why an answer was not the operation's)
+static void WriteProblem(ProblemDetails? problem)
+{
+    if (problem?.ToDisplayText() is { } text)
+    {
+        Console.WriteLine($"   {text}");
+    }
+}

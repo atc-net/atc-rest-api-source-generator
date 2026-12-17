@@ -12,9 +12,10 @@ builder.Services.AddHttpsRedirectDemoApiServices();
 // ============================================
 // AUTHENTICATION - JWT Bearer (Demo Mode)
 // ============================================
-// WARNING: This accepts ANY bearer token - for demo purposes only! A request without one is answered with a 401.
-// See ServiceCollectionExtensions.cs for implementation details.
-builder.Services.AddAuthenticationForHttpsRedirectDemo();
+// WARNING: This accepts ANY bearer token - for demo purposes only! A request without one is answered as the
+// "DemoAuthentication:UnauthenticatedAction" setting says: Return401 (the default) with a 401, or RedirectToLoginPage
+// with a 302 to a sign-in page that answers 200 with HTML. See ServiceCollectionExtensions.cs for the details.
+builder.Services.AddAuthenticationForHttpsRedirectDemo(builder.Configuration);
 
 // ============================================
 // HTTPS REDIRECTION
@@ -55,6 +56,15 @@ if (app.Environment.IsDevelopment())
 // Redirect root to Scalar UI
 app
     .MapGet("/", () => Results.Redirect("/scalar/v1"))
+    .ExcludeFromDescription();
+
+// The demo sign-in page an unauthenticated request is redirected to under RedirectToLoginPage: a 200 with HTML, as a
+// real sign-in page answers
+app
+    .MapGet(ServiceCollectionExtensions.LoginPath, () => Results.Content(
+        "<!DOCTYPE html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><p>A demo sign-in page.</p></body></html>",
+        "text/html"))
+    .AllowAnonymous()
     .ExcludeFromDescription();
 
 app.MapHttpsRedirectDemoApiEndpoints();
