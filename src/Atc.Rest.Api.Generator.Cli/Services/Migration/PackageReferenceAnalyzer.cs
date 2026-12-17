@@ -10,7 +10,9 @@ internal static class PackageReferenceAnalyzer
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture,
         TimeSpan.FromSeconds(1));
 
-    // The packages the generated code builds on: the version it needs, and the build error an older one gives
+    /// <summary>
+    /// The packages the generated code builds on: the version it needs, and the build error an older one gives
+    /// </summary>
     private static readonly (string Package, Version Minimum, string RuleId)[] MinimumVersions =
     [
         ("Atc.Rest.MinimalApi", PackageVersionDefaults.MinimalApiMin, "ATC_API_DEP013"),
@@ -136,8 +138,10 @@ internal static class PackageReferenceAnalyzer
         }
     }
 
-    // The packages the generated code builds on, in the version it needs: an older one stops the first build with the
-    // generator's error, so the migration names it beforehand
+    /// <summary>
+    /// The packages the generated code builds on, in the version it needs: an older one stops the first build with the
+    /// generator's error, so the migration names it beforehand
+    /// </summary>
     private static void IdentifyPackagesToUpgrade(PackageReferenceResult result)
     {
         foreach (var (package, minimum, ruleId) in MinimumVersions)
@@ -151,8 +155,10 @@ internal static class PackageReferenceAnalyzer
         }
     }
 
-    // A version as NuGet writes it, without its pre-release and build parts ("2.7.1-preview.3" is 2.7.1); null for a
-    // property or a range the project resolves at build time
+    /// <summary>
+    /// A version as NuGet writes it, without its pre-release and build parts ("2.7.1-preview.3" is 2.7.1); null for a
+    /// property or a range the project resolves at build time
+    /// </summary>
     private static Version? ReleaseVersionOf(string version)
     {
         var release = version.Split(VersionSuffixStart)[0];

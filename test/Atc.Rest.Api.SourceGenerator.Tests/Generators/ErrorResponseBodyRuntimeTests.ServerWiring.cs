@@ -229,7 +229,9 @@ public partial class ErrorResponseBodyRuntimeTests
                 .AddScheme<AuthenticationSchemeOptions, WhoCookieHandler>("Cookie", _ => { }),
             configureWithAssembly: MapWebhooks);
 
-    // The documented call: the receivers are not part of Map…ApiEndpoints() (webhooks are what the API sends)
+    /// <summary>
+    /// The documented call: the receivers are not part of Map…ApiEndpoints() (webhooks are what the API sends)
+    /// </summary>
     private static void MapWebhooks(
         WebApplication app,
         Assembly assembly)
@@ -238,7 +240,9 @@ public partial class ErrorResponseBodyRuntimeTests
             .GetMethod("MapErrorBodiesWebhooks")!
             .Invoke(null, [app]);
 
-    // Authenticates a request whose "who" cookie names the caller
+    /// <summary>
+    /// Authenticates a request whose "who" cookie names the caller
+    /// </summary>
     private sealed class WhoCookieHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,

@@ -1002,8 +1002,10 @@ public class OpenApiSchemaExtensionsTests
         Assert.Equal("int", schema.ToCSharpTypeForModel(isRequired: true));
     }
 
-    // An optional property is nullable: a property left out of the JSON is null - for a value type not a default (0,
-    // false) that looks like a sent value, for a reference type not a "never null" the compiler trusts.
+    /// <summary>
+    /// An optional property is nullable: a property left out of the JSON is null - for a value type not a default (0,
+    /// false) that looks like a sent value, for a reference type not a "never null" the compiler trusts.
+    /// </summary>
     [Theory]
     [InlineData(JsonSchemaType.Integer, null, "int?")]
     [InlineData(JsonSchemaType.Integer, "int64", "long?")]
@@ -1024,7 +1026,9 @@ public class OpenApiSchemaExtensionsTests
         Assert.Equal(expected.TrimEnd('?'), schema.ToCSharpTypeForModel(isRequired: true));
     }
 
-    // An optional property with a default is not nullable: a property left out of the JSON is the default.
+    /// <summary>
+    /// An optional property with a default is not nullable: a property left out of the JSON is the default.
+    /// </summary>
     [Fact]
     public void ToCSharpTypeForModel_OptionalPropertyWithDefault_IsNotNullable()
     {
@@ -2050,8 +2054,10 @@ public class OpenApiSchemaExtensionsTests
         Assert.Null(doc.Components!.Schemas!["Pet"].DetectDiscriminatorProperty(doc));
     }
 
-    // A common string property is no discriminator by itself: Circle, Square and Triangle all have a `color`, and
-    // dispatching on it read a red triangle as whatever variant came first
+    /// <summary>
+    /// A common string property is no discriminator by itself: Circle, Square and Triangle all have a `color`, and
+    /// dispatching on it read a red triangle as whatever variant came first
+    /// </summary>
     [Fact]
     public void DetectDiscriminatorProperty_CommonPropertyWithAnOrdinaryName_ReturnsNull()
     {
@@ -2060,7 +2066,9 @@ public class OpenApiSchemaExtensionsTests
         Assert.Null(doc.Components!.Schemas!["Shape"].DetectDiscriminatorProperty(doc));
     }
 
-    // Each variant pins the property to a value of its own (`enum: [circle]` / `const`): that is a discriminator
+    /// <summary>
+    /// Each variant pins the property to a value of its own (`enum: [circle]` / `const`): that is a discriminator
+    /// </summary>
     [Fact]
     public void DetectDiscriminatorProperty_PropertyEachVariantPinsToItsOwnValue_ReturnsIt()
     {
@@ -2072,7 +2080,9 @@ public class OpenApiSchemaExtensionsTests
         Assert.Null(doc.Components.Schemas["Circle"].GetPinnedStringValue("color"));
     }
 
-    // A discriminator block without propertyName (OpenAPI 3.2) says there is a discriminator: the common property is it
+    /// <summary>
+    /// A discriminator block without propertyName (OpenAPI 3.2) says there is a discriminator: the common property is it
+    /// </summary>
     [Fact]
     public void DetectDiscriminatorProperty_DiscriminatorBlockWithoutPropertyName_ReturnsTheCommonProperty()
     {

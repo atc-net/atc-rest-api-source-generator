@@ -21,7 +21,9 @@ public sealed class TaskInMemoryRepository
 
     private static readonly string[] Tags = ["high-priority", "low-priority", "in-progress", "blocked"];
 
-    // Requests run in parallel: every change happens under the gate, and every read works on a copy
+    /// <summary>
+    /// Requests run in parallel: every change happens under the gate, and every read works on a copy
+    /// </summary>
     private readonly Lock gate = new();
     private readonly List<Showcase.Generated.Tasks.Models.Task> tasks = [];
     private long nextId = 1;

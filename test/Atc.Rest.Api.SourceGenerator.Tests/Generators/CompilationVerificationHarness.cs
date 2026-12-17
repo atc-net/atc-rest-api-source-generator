@@ -291,8 +291,10 @@ internal static class CompilationVerificationHarness
 
     private const string MinimalApiAssemblyFileName = "Atc.Rest.MinimalApi.dll";
 
-    // One reference per assembly for the whole run: a reference carries its parsed metadata, so every compilation
-    // after the first reuses it instead of reading two hundred assemblies again
+    /// <summary>
+    /// One reference per assembly for the whole run: a reference carries its parsed metadata, so every compilation
+    /// after the first reuses it instead of reading two hundred assemblies again
+    /// </summary>
     private static readonly Lazy<List<MetadataReference>> FullFrameworkReferences = new(
         () => ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
             .Split(Path.PathSeparator)

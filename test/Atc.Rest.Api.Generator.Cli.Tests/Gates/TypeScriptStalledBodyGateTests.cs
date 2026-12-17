@@ -119,7 +119,9 @@ public sealed class TypeScriptStalledBodyGateTests
         }
         """;
 
-    // A server that answers every request with a 200, the start of a JSON body, and then nothing more.
+    /// <summary>
+    /// A server that answers every request with a 200, the start of a JSON body, and then nothing more.
+    /// </summary>
     private const string Harness = """
         import { createServer, type ServerResponse } from 'node:http';
         import type { AddressInfo } from 'node:net';

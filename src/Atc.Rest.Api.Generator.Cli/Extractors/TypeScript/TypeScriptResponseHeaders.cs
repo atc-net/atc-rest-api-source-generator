@@ -250,7 +250,9 @@ internal static class TypeScriptResponseHeaders
             ? "withResponseHeaders(" + result + ", options?.responseHeaders)"
             : result;
 
-    // The schema a header is declared with: the first response's that declares it
+    /// <summary>
+    /// The schema a header is declared with: the first response's that declares it
+    /// </summary>
     private static IOpenApiSchema? SchemaOf(
         IReadOnlyList<IOpenApiResponse> responses,
         string headerName)
@@ -296,7 +298,9 @@ internal static class TypeScriptResponseHeaders
             : (type, $"header.value({name}, {parser})");
     }
 
-    // The TypeScript type of one value, and the headerValue reader that reads it (null: the text itself)
+    /// <summary>
+    /// The TypeScript type of one value, and the headerValue reader that reads it (null: the text itself)
+    /// </summary>
     private static (string Type, string? Parser) ValueOf(
         ResponseHeaderValueKind kind,
         string csharpType,
@@ -321,8 +325,10 @@ internal static class TypeScriptResponseHeaders
         };
     }
 
-    // An enum: its type, read as one of its values - or as any text when the type is open (an extensible enum keeps a
-    // value the server adds later)
+    /// <summary>
+    /// An enum: its type, read as one of its values - or as any text when the type is open (an extensible enum keeps a
+    /// value the server adds later)
+    /// </summary>
     private static (string Type, string? Parser) EnumOf(
         ResponseHeaderValueKind kind,
         IOpenApiSchema? schema,
@@ -366,8 +372,10 @@ internal static class TypeScriptResponseHeaders
         return "[" + string.Join(", ", values) + "]";
     }
 
-    // An object in the simple style: its model, each field read as the model types it; a required field that is
-    // missing makes it undefined
+    /// <summary>
+    /// An object in the simple style: its model, each field read as the model types it; a required field that is
+    /// missing makes it undefined
+    /// </summary>
     private static (string Type, string Expression) ObjectRead(
         DeclaredResponseHeader header,
         IOpenApiSchema? schema,

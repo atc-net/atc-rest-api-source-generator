@@ -10,20 +10,28 @@ public partial class FilesUpload
 
     private bool isLoading;
 
-    // Single file
+    /// <summary>
+    /// Single file
+    /// </summary>
     private IBrowserFile? singleFile;
 
-    // Multiple files - store as tuples with pre-read data to avoid stale IBrowserFile references
+    /// <summary>
+    /// Multiple files - store as tuples with pre-read data to avoid stale IBrowserFile references
+    /// </summary>
     private IReadOnlyList<IBrowserFile>? multipleFiles;
     private List<(MemoryStream Stream, string Name, string ContentType, long Size)>? multipleFilesData;
 
-    // File with metadata
+    /// <summary>
+    /// File with metadata
+    /// </summary>
     private IBrowserFile? metadataFile;
     private string itemName = string.Empty;
     private string itemsText = string.Empty;
     private string author = string.Empty;
 
-    // Batch files with metadata
+    /// <summary>
+    /// Batch files with metadata
+    /// </summary>
     private IReadOnlyList<IBrowserFile>? batchFiles;
 
     private async Task OnMultipleFilesSelected()

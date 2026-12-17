@@ -265,7 +265,9 @@ public sealed class MultipartObjectPartRuntimeTests
         bool useRequestDelegateGenerator)
         => XmlTestHost.StartAsync(Yaml, HandlerSource, "ErrorBodies.RuntimeTest.ShipmentRegistration", useRequestDelegateGenerator: useRequestDelegateGenerator);
 
-    // A part of the media type: a form value, or - as a browser sends a Blob - a file part named "blob"
+    /// <summary>
+    /// A part of the media type: a form value, or - as a browser sends a Blob - a file part named "blob"
+    /// </summary>
     private static void AddPart(
         MultipartFormDataContent form,
         string name,

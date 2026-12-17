@@ -453,8 +453,10 @@ public static partial class HttpClientExtractor
         return CreateBuildResponseMethod("BuildBinaryResponseAsync", "EndpointResponse<DownloadedFile>", genericName: null, includeSerializerOptions: false, sb.ToString());
     }
 
-    // The open file on success - the envelope's content owns the response; on an error status the error body, as text,
-    // in Content, and the response disposed
+    /// <summary>
+    /// The open file on success - the envelope's content owns the response; on an error status the error body, as text,
+    /// in Content, and the response disposed
+    /// </summary>
     private static MethodParameters CreateBuildStreamedFileResponseMethod()
     {
         var sb = new StringBuilder();

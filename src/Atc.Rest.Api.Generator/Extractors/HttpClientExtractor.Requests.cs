@@ -106,7 +106,9 @@ public static partial class HttpClientExtractor
             .Trim();
     }
 
-    // The URL statement: the server's base path (when used) and the path, the path parameters written into it
+    /// <summary>
+    /// The URL statement: the server's base path (when used) and the path, the path parameters written into it
+    /// </summary>
     private static void AppendUrl(
         StringBuilder builder,
         string path,
@@ -155,8 +157,10 @@ public static partial class HttpClientExtractor
                 : $"var url = \"{urlBuilder}\";");
     }
 
-    // The operation's query, header, cookie and query-string parameters, in the specification's order; a value the
-    // client cannot send is left out
+    /// <summary>
+    /// The operation's query, header, cookie and query-string parameters, in the specification's order; a value the
+    /// client cannot send is left out
+    /// </summary>
     private static (List<(OpenApiParameter Param, string? ReferenceId)> Query, List<(OpenApiParameter Param, string? ReferenceId)> Header, List<(OpenApiParameter Param, string? ReferenceId)> Cookie, List<(OpenApiParameter Param, string? ReferenceId)> QueryString) ParametersByLocation(
         IReadOnlyList<IOpenApiParameter> effectiveParameters)
     {
@@ -196,7 +200,9 @@ public static partial class HttpClientExtractor
         return (queryParams, headerParams, cookieParams, querystringParams);
     }
 
-    // The query parameters into the URL: each by its serialization, then joined after a '?'
+    /// <summary>
+    /// The query parameters into the URL: each by its serialization, then joined after a '?'
+    /// </summary>
     private static void AppendQueryParameters(
         StringBuilder builder,
         List<(OpenApiParameter Param, string? ReferenceId)> queryParams,
@@ -342,8 +348,10 @@ public static partial class HttpClientExtractor
         }
     }
 
-    // OAS 3.2 in:querystring: the raw query string appended to the URL as it is (no key=value encoding); several on one
-    // operation are unusual but appended
+    /// <summary>
+    /// OAS 3.2 in:querystring: the raw query string appended to the URL as it is (no key=value encoding); several on one
+    /// operation are unusual but appended
+    /// </summary>
     private static void AppendQueryStrings(
         StringBuilder builder,
         List<(OpenApiParameter Param, string? ReferenceId)> querystringParams,
@@ -632,7 +640,9 @@ public static partial class HttpClientExtractor
                 $"No typed-client stream reader is defined for framing '{streamingFraming}'."),
         };
 
-    // The reader of an event stream: with the names of x-sse-item-events when the operation gives any
+    /// <summary>
+    /// The reader of an event stream: with the names of x-sse-item-events when the operation gives any
+    /// </summary>
     private static string ServerSentEventsReader(
         string streamingItemType,
         IReadOnlyList<string> sseItemEvents)

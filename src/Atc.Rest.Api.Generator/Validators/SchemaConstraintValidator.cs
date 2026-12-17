@@ -192,7 +192,9 @@ internal static class SchemaConstraintValidator
             .Where(group => group.Count() > 1)
             .Select(group => group.Key);
 
-    // Starts with ^ and ends with an unescaped $
+    /// <summary>
+    /// Starts with ^ and ends with an unescaped $
+    /// </summary>
     private static bool IsAnchored(string pattern)
         => pattern.StartsWith("^", StringComparison.Ordinal) &&
            pattern.EndsWith("$", StringComparison.Ordinal) &&

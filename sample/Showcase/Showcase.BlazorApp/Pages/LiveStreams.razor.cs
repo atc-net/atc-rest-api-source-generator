@@ -179,7 +179,9 @@ public partial class LiveStreams : IDisposable
         }
     }
 
-    // The resume loop a caller writes: read until the stream ends; when it drops, open it again after the last event
+    /// <summary>
+    /// The resume loop a caller writes: read until the stream ends; when it drops, open it again after the last event
+    /// </summary>
     private async Task StreamWithADropAsync()
     {
         const int total = 12;
@@ -247,7 +249,9 @@ public partial class LiveStreams : IDisposable
         }
     }
 
-    // The prices an import sends: made one at a time, as a source that is still producing them would
+    /// <summary>
+    /// The prices an import sends: made one at a time, as a source that is still producing them would
+    /// </summary>
     private static async IAsyncEnumerable<PriceTick> PricesToImport(
         bool withAnInvalidPrice,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)

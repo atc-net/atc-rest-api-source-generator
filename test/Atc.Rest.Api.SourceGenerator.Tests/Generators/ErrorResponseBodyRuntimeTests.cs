@@ -432,7 +432,9 @@ public partial class ErrorResponseBodyRuntimeTests
         "throw-not-implemented",
     ];
 
-    // d{code}: the handler returns the spec's `default` body with that status (every error status code).
+    /// <summary>
+    /// d{code}: the handler returns the spec's `default` body with that status (every error status code).
+    /// </summary>
     private static readonly string[] DefaultErrorModes =
     [
         "ok",
@@ -1853,8 +1855,10 @@ public partial class ErrorResponseBodyRuntimeTests
         return false;
     }
 
-    // Set by a matrix that runs from an OpenAPI 3.1 document: every specification it generates from is then the
-    // same document as 3.1 (the generated server, each C# client, and the file the TypeScript CLI reads)
+    /// <summary>
+    /// Set by a matrix that runs from an OpenAPI 3.1 document: every specification it generates from is then the
+    /// same document as 3.1 (the generated server, each C# client, and the file the TypeScript CLI reads)
+    /// </summary>
     private static readonly AsyncLocal<bool> OpenApi31Run = new();
 
     /// <summary>
@@ -1864,7 +1868,9 @@ public partial class ErrorResponseBodyRuntimeTests
     private static string Spec(string yaml)
         => OpenApi31Run.Value ? AsOpenApi31(yaml) : yaml;
 
-    // The version a specification says it is written in ("openapi: 3.1.0"): what a matrix records of its run
+    /// <summary>
+    /// The version a specification says it is written in ("openapi: 3.1.0"): what a matrix records of its run
+    /// </summary>
     private static string? OpenApiVersionOf(string yaml)
         => Regex.Match(yaml, @"^openapi: (?<version>\S+)", RegexOptions.Multiline | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1)) is { Success: true } match
             ? match.Groups["version"].Value

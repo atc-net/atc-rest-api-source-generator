@@ -10,8 +10,10 @@ namespace Atc.Rest.Api.Generator.Helpers;
 /// </summary>
 public static class HeadResponseNormalizer
 {
-    // What was removed, kept on the operation: the parsed document is cached and rewritten in place, so a later
-    // validation of the same specification sees no content - and must still warn
+    /// <summary>
+    /// What was removed, kept on the operation: the parsed document is cached and rewritten in place, so a later
+    /// validation of the same specification sees no content - and must still warn
+    /// </summary>
     private const string RemovedKey = "atc:head-response-content-removed";
 
     /// <summary>

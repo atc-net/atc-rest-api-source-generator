@@ -10,7 +10,9 @@ public static class SpecificationService
 {
     private const string MultiPartExtensionKey = "x-multipart";
 
-    // The owner of a schema the base file keeps: a split group name is never empty.
+    /// <summary>
+    /// The owner of a schema the base file keeps: a split group name is never empty.
+    /// </summary>
     private const string SplitBaseOwner = "";
 
     /// <summary>
@@ -373,7 +375,9 @@ public static class SpecificationService
     /// </summary>
     private sealed class MergedDocumentReferenceSetter : OpenApiVisitorBase
     {
-        // HostDocument is public but init-only: the parser sets it once, to the document it read.
+        /// <summary>
+        /// HostDocument is public but init-only: the parser sets it once, to the document it read.
+        /// </summary>
         private static readonly System.Reflection.PropertyInfo HostDocumentProperty =
             typeof(BaseOpenApiReference).GetProperty(nameof(BaseOpenApiReference.HostDocument))!;
 
@@ -1444,8 +1448,10 @@ public static class SpecificationService
         }
     }
 
-    // The segment the generated namespaces are named after (an /api prefix, a version and a date skipped), so a
-    // split part or an analysis group is the namespace its operations generate into
+    /// <summary>
+    /// The segment the generated namespaces are named after (an /api prefix, a version and a date skipped), so a
+    /// split part or an analysis group is the namespace its operations generate into
+    /// </summary>
     private static string GetFirstPathSegment(string path)
         => PathSegmentHelper.GetFirstPathSegment(path);
 

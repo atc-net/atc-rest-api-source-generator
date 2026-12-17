@@ -87,7 +87,9 @@ public class UnifiedServiceCollectionExtractorTests
         Assert.Equal(polymorphic || enums, result.Contains("<para>• JSON options", StringComparison.Ordinal));
     }
 
-    // A polymorphic schema is generated whether an operation uses it or not, so the non-polymorphic spec has none
+    /// <summary>
+    /// A polymorphic schema is generated whether an operation uses it or not, so the non-polymorphic spec has none
+    /// </summary>
     private const string ShapeSchemas = """
             Circle:
               type: object
@@ -130,7 +132,9 @@ public class UnifiedServiceCollectionExtractorTests
         Assert.DoesNotContain("services.Any(d => d.ImplementationType", result, StringComparison.Ordinal);
     }
 
-    // A spec with or without a polymorphic schema (a oneOf with a discriminator) and with or without an enum
+    /// <summary>
+    /// A spec with or without a polymorphic schema (a oneOf with a discriminator) and with or without an enum
+    /// </summary>
     private static string JsonOptionsYaml(
         bool polymorphic,
         bool enums)

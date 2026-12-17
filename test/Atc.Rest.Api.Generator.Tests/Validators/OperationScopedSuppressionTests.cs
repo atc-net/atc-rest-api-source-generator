@@ -9,8 +9,10 @@ public class OperationScopedSuppressionTests
 {
     private const string TestFilePath = "things.yaml";
 
-    // Every problem is inside an operation: a status range, a HEAD response with content, one media type declared
-    // twice with two schemas, and an operation without an operationId
+    /// <summary>
+    /// Every problem is inside an operation: a status range, a HEAD response with content, one media type declared
+    /// twice with two schemas, and an operation without an operationId
+    /// </summary>
     private const string Yaml = """
         openapi: 3.1.1
         info:

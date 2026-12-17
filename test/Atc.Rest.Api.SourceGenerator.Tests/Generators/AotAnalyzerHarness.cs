@@ -15,12 +15,16 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// </remarks>
 internal static class AotAnalyzerHarness
 {
-    // The namespaces the SDK allows interceptors from when it enables RDG and the configuration binder
+    /// <summary>
+    /// The namespaces the SDK allows interceptors from when it enables RDG and the configuration binder
+    /// </summary>
     private const string InterceptorsNamespaces =
         "Microsoft.AspNetCore.Http.Generated;Microsoft.Extensions.Configuration.Binder.SourceGeneration";
 
-    // The generators' types, loaded once - each compilation creates its own instances, so tests that run in parallel
-    // share no generator - and the analyzers, which are built to be shared
+    /// <summary>
+    /// The generators' types, loaded once - each compilation creates its own instances, so tests that run in parallel
+    /// share no generator - and the analyzers, which are built to be shared
+    /// </summary>
     private static readonly Lazy<(ImmutableArray<Type> GeneratorTypes, ImmutableArray<Microsoft.CodeAnalysis.Diagnostics.DiagnosticAnalyzer> Analyzers)> Tools = new(
         LoadTools,
         LazyThreadSafetyMode.ExecutionAndPublication);
@@ -160,7 +164,9 @@ internal static class AotAnalyzerHarness
         return ([.. generatorTypes], [.. analyzers]);
     }
 
-    // packs/Microsoft.AspNetCore.App.Ref/<the running framework's version>/analyzers/dotnet/cs of this dotnet
+    /// <summary>
+    /// packs/Microsoft.AspNetCore.App.Ref/&lt;the running framework's version&gt;/analyzers/dotnet/cs of this dotnet
+    /// </summary>
     private static string AspNetCoreAnalyzersDirectory()
     {
         var aspNetCoreShared = Path.GetDirectoryName(typeof(Microsoft.AspNetCore.Http.HttpContext).Assembly.Location)!;
@@ -173,7 +179,9 @@ internal static class AotAnalyzerHarness
             : throw new DirectoryNotFoundException($"The ASP.NET Core targeting pack {version} was not found at {directory}.");
     }
 
-    // The MSBuild properties an AOT project makes visible to the compiler
+    /// <summary>
+    /// The MSBuild properties an AOT project makes visible to the compiler
+    /// </summary>
     private sealed class AotOptionsProvider : Microsoft.CodeAnalysis.Diagnostics.AnalyzerConfigOptionsProvider
     {
         private static readonly AotOptions Options = new();

@@ -304,7 +304,9 @@ public static class SignalRHubExtractor
         return sb;
     }
 
-    // The hub's path and its names on the wire, the same constants on both sides
+    /// <summary>
+    /// The hub's path and its names on the wire, the same constants on both sides
+    /// </summary>
     private static void AppendNames(
         StringBuilder sb,
         SignalRHub hub,
@@ -357,9 +359,11 @@ public static class SignalRHubExtractor
         }
     }
 
-    // A member's arguments as C# parameters, in their order on the wire: the specification's names in camel case (a
-    // keyword with @), numbered where a generated member takes the name itself (cancellationToken, clients) or two
-    // names give one
+    /// <summary>
+    /// A member's arguments as C# parameters, in their order on the wire: the specification's names in camel case (a
+    /// keyword with @), numbered where a generated member takes the name itself (cancellationToken, clients) or two
+    /// names give one
+    /// </summary>
     private static List<(string Type, string Name)> Arguments(
         SignalRHubMember member,
         Dictionary<string, string> models,

@@ -197,7 +197,9 @@ internal static class VisibleTypeIndex
             ? name.Substring("global::".Length)
             : name;
 
-    // Contoso and Contoso.Api for Contoso.Api: the namespaces that enclose Contoso.Api.Generated.*
+    /// <summary>
+    /// Contoso and Contoso.Api for Contoso.Api: the namespaces that enclose Contoso.Api.Generated.*
+    /// </summary>
     private static IEnumerable<string> EnclosingNamespaces(string rootNamespace)
     {
         var parts = rootNamespace.Split('.');
@@ -229,9 +231,11 @@ internal static class VisibleTypeIndex
         }
     }
 
-    // Every "title: X" (YAML) or "title": "X" (JSON, one line or many) value: the document's and the schemas' - any
-    // extra one only widens the index. The value ends at its quote, the line's end or the next JSON member; a title that
-    // is no namespace ("Swagger Petstore") is left out by NamespaceResolver.TryGetNamespaceFromTitle
+    /// <summary>
+    /// Every "title: X" (YAML) or "title": "X" (JSON, one line or many) value: the document's and the schemas' - any
+    /// extra one only widens the index. The value ends at its quote, the line's end or the next JSON member; a title that
+    /// is no namespace ("Swagger Petstore") is left out by NamespaceResolver.TryGetNamespaceFromTitle
+    /// </summary>
     private static IEnumerable<string> TitlesOf(string content)
     {
         const string Key = "title";

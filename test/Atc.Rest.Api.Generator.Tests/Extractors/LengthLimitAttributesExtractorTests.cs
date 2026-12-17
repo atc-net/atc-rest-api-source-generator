@@ -36,7 +36,9 @@ public sealed class LengthLimitAttributesExtractorTests
         Assert.DoesNotContain("ApiItemsRegularExpressionAttribute", source, StringComparison.Ordinal);
     }
 
-    // A model whose only property has the given schema; ProductCode is a string component with a pattern and a length
+    /// <summary>
+    /// A model whose only property has the given schema; ProductCode is a string component with a pattern and a length
+    /// </summary>
     private static OpenApiDocument Document(string propertySchema)
         => OpenApiDocumentHelper.ParseYaml(
             $$"""

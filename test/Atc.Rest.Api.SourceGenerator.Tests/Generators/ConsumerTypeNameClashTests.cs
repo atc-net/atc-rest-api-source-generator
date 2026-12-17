@@ -8,8 +8,10 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// </summary>
 public sealed class ConsumerTypeNameClashTests
 {
-    // SearchFilter is a request body and a response, Period an enum query parameter: the parameters, results and
-    // client code name both from outside the models namespace
+    /// <summary>
+    /// SearchFilter is a request body and a response, Period an enum query parameter: the parameters, results and
+    /// client code name both from outside the models namespace
+    /// </summary>
     private const string Yaml = """
         openapi: 3.0.3
         info:
@@ -49,7 +51,9 @@ public sealed class ConsumerTypeNameClashTests
               enum: [day, week]
         """;
 
-    // A library namespace the project imports globally, with types named like the schemas
+    /// <summary>
+    /// A library namespace the project imports globally, with types named like the schemas
+    /// </summary>
     private const string GlobalUsingOfALibrary = """
         global using Lib.Search;
 
@@ -66,7 +70,9 @@ public sealed class ConsumerTypeNameClashTests
         }
         """;
 
-    // A global alias: it is looked up before the types of any using directive, so it would win silently
+    /// <summary>
+    /// A global alias: it is looked up before the types of any using directive, so it would win silently
+    /// </summary>
     private const string GlobalUsingAlias = """
         global using SearchFilter = Lib.Other.Thing;
         global using Period = Lib.Other.Kind;
@@ -84,7 +90,9 @@ public sealed class ConsumerTypeNameClashTests
         }
         """;
 
-    // Types in a namespace that encloses the generated code (root namespace Contoso.Api): found before any using
+    /// <summary>
+    /// Types in a namespace that encloses the generated code (root namespace Contoso.Api): found before any using
+    /// </summary>
     private const string EnclosingNamespaceTypes = """
         namespace Contoso
         {
@@ -119,8 +127,10 @@ public sealed class ConsumerTypeNameClashTests
         return data;
     }
 
-    // Nothing here is named like a schema as the generated code sees it: a generic library type, an unrelated type,
-    // the project's own usings of the generated models and the alias workaround for an earlier clash
+    /// <summary>
+    /// Nothing here is named like a schema as the generated code sees it: a generic library type, an unrelated type,
+    /// the project's own usings of the generated models and the alias workaround for an earlier clash
+    /// </summary>
     private const string NothingClashes = """
         global using Lib.Paging;
         global using Contoso.Generated.Models;

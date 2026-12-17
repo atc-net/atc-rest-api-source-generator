@@ -59,7 +59,9 @@ public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, comparison.Syntax.GetLocation(), comparison.Syntax.ToString(), type.Name, outcome));
     }
 
-    // The extensible enum compared with one of its listed values, or null (two values, two listed values, no such type)
+    /// <summary>
+    /// The extensible enum compared with one of its listed values, or null (two values, two listed values, no such type)
+    /// </summary>
     private static ITypeSymbol? ComparedType(
         IOperation left,
         IOperation right)
@@ -77,7 +79,9 @@ public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
         return null;
     }
 
-    // The extensible enum whose listed value the operand is (DeviceStatus.Online), or null
+    /// <summary>
+    /// The extensible enum whose listed value the operand is (DeviceStatus.Online), or null
+    /// </summary>
     private static ITypeSymbol? KnownValueType(IOperation operand)
         => operand is IMemberReferenceOperation { Member: { IsStatic: true } member } &&
            member.ContainingType is { } type &&
@@ -100,15 +104,19 @@ public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
             _ => null,
         };
 
-    // A comparison of a nullable value (status == DeviceStatus.Online with a DeviceStatus?) is lifted: look through
-    // the conversion
+    /// <summary>
+    /// A comparison of a nullable value (status == DeviceStatus.Online with a DeviceStatus?) is lifted: look through
+    /// the conversion
+    /// </summary>
     private static IOperation Unwrap(IOperation operand)
         => operand is IConversionOperation { IsImplicit: true } conversion
             ? Unwrap(conversion.Operand)
             : operand;
 
-    // status.KnownOr(fallback), on the struct or on a nullable one (the generated extension): always a listed value, so
-    // what an unknown value means is decided by the fallback
+    /// <summary>
+    /// status.KnownOr(fallback), on the struct or on a nullable one (the generated extension): always a listed value, so
+    /// what an unknown value means is decided by the fallback
+    /// </summary>
     private static bool IsKnownOr(
         IOperation operand,
         ITypeSymbol type)
@@ -118,7 +126,9 @@ public sealed class ExtensibleEnumComparisonAnalyzer : DiagnosticAnalyzer
             (method.IsExtensionMethod && method.ContainingType.Name == type.Name + "Extensions" &&
              SymbolEqualityComparer.Default.Equals(method.ContainingType.ContainingNamespace, type.ContainingNamespace)));
 
-    // In a condition of && and || that reads IsKnown of the type, what an unknown value means is decided
+    /// <summary>
+    /// In a condition of &amp;&amp; and || that reads IsKnown of the type, what an unknown value means is decided
+    /// </summary>
     private static bool IsDecided(
         IOperation comparison,
         ITypeSymbol type)

@@ -36,8 +36,10 @@ public class ProblemDetailsDuplicationTests
         Assert.Equal(["InlineSchemas.Generated"], namespaces);
     }
 
-    // The scenario's ProblemDetails is RFC 9457's shape - what Upgrading to v3 recommends declaring so a server keeps
-    // NotFound(string? message). The built-in type is the same thing, so nothing is lost and nothing is reported.
+    /// <summary>
+    /// The scenario's ProblemDetails is RFC 9457's shape - what Upgrading to v3 recommends declaring so a server keeps
+    /// NotFound(string? message). The built-in type is the same thing, so nothing is lost and nothing is reported.
+    /// </summary>
     [Theory]
     [InlineData("      description: A problem\n")]
     [InlineData("      additionalProperties: true\n")]
@@ -61,7 +63,9 @@ public class ProblemDetailsDuplicationTests
             StringComparer.Ordinal);
     }
 
-    // A property the built-in type does not have (`code`), or an RFC field of another type, is dropped: say so.
+    /// <summary>
+    /// A property the built-in type does not have (`code`), or an RFC field of another type, is dropped: say so.
+    /// </summary>
     [Theory]
     [InlineData("        code:\n          type: string\n")]
     [InlineData("        traceId:\n          type: string\n")]

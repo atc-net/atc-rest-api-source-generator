@@ -167,7 +167,9 @@ public static class LengthLimitAttributesExtractor
     private static string GeneratedCodeAttribute
         => $"[GeneratedCode(\"{GeneratorInfo.Name}\", \"{GeneratorInfo.Version}\")]";
 
-    // A length attribute on the server's text request body counts its text
+    /// <summary>
+    /// A length attribute on the server's text request body counts its text
+    /// </summary>
     private static string TextOverride(bool readsTextBody)
         => readsTextBody
             ? $$"""
@@ -333,7 +335,9 @@ public static class LengthLimitAttributesExtractor
             (o.Operation.RequestBody?.Content?.Values ?? Enumerable.Empty<IOpenApiMediaType>()).Any(m => predicate(m?.Schema) || predicate(m?.ItemSchema)));
     }
 
-    // As OpenApiSchemaExtensions.GetValidationAttributes writes them: the name alone, or with its arguments
+    /// <summary>
+    /// As OpenApiSchemaExtensions.GetValidationAttributes writes them: the name alone, or with its arguments
+    /// </summary>
     private static bool Writes(
         IOpenApiSchema? schema,
         string attributeName)

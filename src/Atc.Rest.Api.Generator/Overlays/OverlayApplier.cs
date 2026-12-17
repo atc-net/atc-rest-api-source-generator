@@ -439,7 +439,9 @@ public static class OverlayApplier
         return document;
     }
 
-    // Overlay 1.2 section 4.5.3: insert what is new, replace a primitive, concatenate arrays, merge objects
+    /// <summary>
+    /// Overlay 1.2 section 4.5.3: insert what is new, replace a primitive, concatenate arrays, merge objects
+    /// </summary>
     private static string? Merge(
         JsonObject target,
         JsonObject update,
@@ -496,7 +498,9 @@ public static class OverlayApplier
         }
     }
 
-    // A node selected twice (a[0,0], overlapping wildcards) is changed once
+    /// <summary>
+    /// A node selected twice (a[0,0], overlapping wildcards) is changed once
+    /// </summary>
     private static List<JsonPathMatch> Distinct(
         IReadOnlyList<JsonPathMatch> matches)
     {

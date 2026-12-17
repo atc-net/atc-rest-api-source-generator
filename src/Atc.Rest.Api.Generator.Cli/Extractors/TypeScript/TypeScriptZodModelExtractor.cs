@@ -467,7 +467,9 @@ public static class TypeScriptZodModelExtractor
         return visited;
     }
 
-    // The property keys a variant declares - its own and its inline allOf members' - as the model extractor names them
+    /// <summary>
+    /// The property keys a variant declares - its own and its inline allOf members' - as the model extractor names them
+    /// </summary>
     private static IEnumerable<string> VariantPropertyKeys(
         OpenApiDocument openApiDoc,
         string variantName)
@@ -1327,8 +1329,10 @@ public static class TypeScriptZodModelExtractor
         }
     }
 
-    // The TypeScript literal of a default: by the kind of the JSON value, whatever .NET type the reader keeps it in
-    // (a number is not always a long), and a string escaped so that it stays one
+    /// <summary>
+    /// The TypeScript literal of a default: by the kind of the JSON value, whatever .NET type the reader keeps it in
+    /// (a number is not always a long), and a string escaped so that it stays one
+    /// </summary>
     private static string? FormatDefaultValue(JsonNode defaultValue)
         => defaultValue is not JsonValue jsonValue
             ? null

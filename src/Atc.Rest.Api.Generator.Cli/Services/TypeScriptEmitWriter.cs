@@ -62,8 +62,10 @@ public static class TypeScriptEmitWriter
         return kept;
     }
 
-    // The TypeScript files with the generated header that this run did not write, in the folders it wrote to (never a
-    // file without the header - a hand-written file stays)
+    /// <summary>
+    /// The TypeScript files with the generated header that this run did not write, in the folders it wrote to (never a
+    /// file without the header - a hand-written file stays)
+    /// </summary>
     private static void RemoveStaleGeneratedFiles(HashSet<string> written)
     {
         var folders = written

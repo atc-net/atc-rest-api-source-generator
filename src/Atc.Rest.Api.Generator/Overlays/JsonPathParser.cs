@@ -6,7 +6,9 @@ namespace Atc.Rest.Api.Generator.Overlays;
 /// </summary>
 internal sealed class JsonPathParser
 {
-    // I-JSON integer range (RFC 9535 section 2.1)
+    /// <summary>
+    /// I-JSON integer range (RFC 9535 section 2.1)
+    /// </summary>
     private const long MaxSafeInteger = 9007199254740991;
 
     private const int MaxNesting = 32;
@@ -126,7 +128,9 @@ internal sealed class JsonPathParser
         return text.Substring(start, position - start);
     }
 
-    // name-first = ALPHA / "_" / %x80-D7FF / %xE000-10FFFF (a surrogate pair is one character)
+    /// <summary>
+    /// name-first = ALPHA / "_" / %x80-D7FF / %xE000-10FFFF (a surrogate pair is one character)
+    /// </summary>
     private bool IsNameFirst(
         int index,
         out int width)
@@ -255,7 +259,9 @@ internal sealed class JsonPathParser
         return new SliceSelector(start, end, step);
     }
 
-    // int = "0" / (["-"] DIGIT1 *DIGIT), within the I-JSON range
+    /// <summary>
+    /// int = "0" / (["-"] DIGIT1 *DIGIT), within the I-JSON range
+    /// </summary>
     private long ParseInteger()
     {
         var start = position;
@@ -342,7 +348,9 @@ internal sealed class JsonPathParser
         return false;
     }
 
-    // basic-expr = paren-expr / comparison-expr / test-expr
+    /// <summary>
+    /// basic-expr = paren-expr / comparison-expr / test-expr
+    /// </summary>
     private JsonPathExpression ParseBasic(bool allowBare)
     {
         if (AtEnd)
@@ -410,8 +418,10 @@ internal sealed class JsonPathParser
         return inner;
     }
 
-    // A recursive-descent parser has the call stack for a stack: a query nested past any reason (two thousand
-    // parentheses) is refused before it overflows it
+    /// <summary>
+    /// A recursive-descent parser has the call stack for a stack: a query nested past any reason (two thousand
+    /// parentheses) is refused before it overflows it
+    /// </summary>
     private void Nest()
     {
         if (++depth > MaxNesting)
@@ -434,7 +444,9 @@ internal sealed class JsonPathParser
         return null;
     }
 
-    // A comparable is a literal, a singular query or a function of value type
+    /// <summary>
+    /// A comparable is a literal, a singular query or a function of value type
+    /// </summary>
     private void RequireComparable(JsonPathExpression expression)
     {
         switch (expression)
@@ -454,7 +466,9 @@ internal sealed class JsonPathParser
         }
     }
 
-    // A query or a function used where a logical value is expected (a test expression)
+    /// <summary>
+    /// A query or a function used where a logical value is expected (a test expression)
+    /// </summary>
     private JsonPathExpression ToLogical(JsonPathExpression expression)
         => expression switch
         {
@@ -597,7 +611,9 @@ internal sealed class JsonPathParser
     private static bool IsFunctionNameChar(char c)
         => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_';
 
-    // number = (int / "-0") [ frac ] [ exp ]
+    /// <summary>
+    /// number = (int / "-0") [ frac ] [ exp ]
+    /// </summary>
     private JsonNode ParseNumberLiteral()
     {
         var start = position;
@@ -807,7 +823,9 @@ internal sealed class JsonPathParser
         return value;
     }
 
-    // S = *B, B = space / tab / LF / CR
+    /// <summary>
+    /// S = *B, B = space / tab / LF / CR
+    /// </summary>
     private void SkipBlanks()
     {
         while (!AtEnd && Current is ' ' or '\t' or '\n' or '\r')

@@ -58,8 +58,10 @@ public static class TypeScriptSignalRHubExtractor
         return results;
     }
 
-    // Each event with its callback and each method with its function name: an identifier from the name, numbered when
-    // two names give one
+    /// <summary>
+    /// Each event with its callback and each method with its function name: an identifier from the name, numbered when
+    /// two names give one
+    /// </summary>
     private static List<HubDefinition> ParseHubs(OpenApiDocument openApiDoc)
         => SignalRHubHelper.Parse(openApiDoc)
             .Select(hub => new HubDefinition(
@@ -84,13 +86,17 @@ public static class TypeScriptSignalRHubExtractor
         return named;
     }
 
-    // The short form's one argument keeps the names it always had (`event` in a callback, `payload` in a method)
+    /// <summary>
+    /// The short form's one argument keeps the names it always had (`event` in a callback, `payload` in a method)
+    /// </summary>
     private static bool IsShortForm(HubMember member)
         => member.Arguments.Count == 1 && member.Arguments[0].Name == "payload";
 
-    // A member's arguments as TypeScript parameters: the specification's names in camel case, numbered where the
-    // generated code uses the name itself (connection, callbacks, event), where it is a reserved word, or where two
-    // names give one
+    /// <summary>
+    /// A member's arguments as TypeScript parameters: the specification's names in camel case, numbered where the
+    /// generated code uses the name itself (connection, callbacks, event), where it is a reserved word, or where two
+    /// names give one
+    /// </summary>
     private static List<HubArgument> ArgumentsOf(SignalRHubMember member)
     {
         var taken = new HashSet<string>(["connection", "callbacks", "event", "answer"], StringComparer.Ordinal);
@@ -279,7 +285,9 @@ public static class TypeScriptSignalRHubExtractor
     private static string ParameterList(HubMember member)
         => string.Join(", ", member.Arguments.Select(a => a.Identifier + ": " + TypeOf(a.Payload)));
 
-    // The TypeScript type of a payload: the model, a primitive, or an array of one; null for none
+    /// <summary>
+    /// The TypeScript type of a payload: the model, a primitive, or an array of one; null for none
+    /// </summary>
     private static string? TypeOf(SignalRHubPayload? payload)
         => payload switch
         {
@@ -291,7 +299,9 @@ public static class TypeScriptSignalRHubExtractor
             _ => "string",
         };
 
-    // The schema of a payload, for the wire shape of what it carries
+    /// <summary>
+    /// The schema of a payload, for the wire shape of what it carries
+    /// </summary>
     private static IOpenApiSchema SchemaOf(
         OpenApiDocument openApiDoc,
         SignalRHubPayload payload)
@@ -443,7 +453,9 @@ public static class TypeScriptSignalRHubExtractor
         return sb.ToString();
     }
 
-    // An event name as a PascalCase identifier part: "device-updated" is "DeviceUpdated", "2fa" is "_2fa"
+    /// <summary>
+    /// An event name as a PascalCase identifier part: "device-updated" is "DeviceUpdated", "2fa" is "_2fa"
+    /// </summary>
     private static string ToIdentifier(string name)
     {
         var sb = new StringBuilder();

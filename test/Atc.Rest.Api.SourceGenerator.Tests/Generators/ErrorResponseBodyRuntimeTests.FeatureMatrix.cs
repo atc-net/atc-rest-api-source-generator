@@ -1647,8 +1647,10 @@ public partial class ErrorResponseBodyRuntimeTests
         }
         """";
 
-    // The React Query and SWR hooks render with React on jsdom; Node's own fetch, streams and AbortController are
-    // kept, since undici refuses jsdom's. Every case gets a fresh client/cache so nothing is served from memory.
+    /// <summary>
+    /// The React Query and SWR hooks render with React on jsdom; Node's own fetch, streams and AbortController are
+    /// kept, since undici refuses jsdom's. Every case gets a fresh client/cache so nothing is served from memory.
+    /// </summary>
     private const string FeatureHarness = """
         import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -2441,11 +2443,15 @@ public partial class ErrorResponseBodyRuntimeTests
         return cases;
     }
 
-    // What the feature hub sends: the moment the given number of days after 2026-03-04, as JSON
+    /// <summary>
+    /// What the feature hub sends: the moment the given number of days after 2026-03-04, as JSON
+    /// </summary>
     private static string HubMoments(int days)
         => $"{{\"day\":\"{new DateOnly(2026, 3, 4).AddDays(days):yyyy-MM-dd}\",\"at\":\"2026-03-04T05:06:07+02:00\"}}";
 
-    // Two values the same as a hub carries them: the same JSON, a date or date-time the same instant however written
+    /// <summary>
+    /// Two values the same as a hub carries them: the same JSON, a date or date-time the same instant however written
+    /// </summary>
     private static bool SameHubValue(
         JsonNode? expected,
         JsonNode? actual)
@@ -3104,9 +3110,11 @@ public partial class ErrorResponseBodyRuntimeTests
         ]);
     }
 
-    // A loopback address no server listens on: a port held by a socket that is bound and never listens, for as long as
-    // the tests run - a connection to it is refused, and no server another test starts can be given it (a listener
-    // started and stopped again frees its port for the next one)
+    /// <summary>
+    /// A loopback address no server listens on: a port held by a socket that is bound and never listens, for as long as
+    /// the tests run - a connection to it is refused, and no server another test starts can be given it (a listener
+    /// started and stopped again frees its port for the next one)
+    /// </summary>
     private static string ClosedLoopbackAddress()
         => $"http://127.0.0.1:{((System.Net.IPEndPoint)ReservedLoopbackPort.Value.LocalEndPoint!).Port}";
 

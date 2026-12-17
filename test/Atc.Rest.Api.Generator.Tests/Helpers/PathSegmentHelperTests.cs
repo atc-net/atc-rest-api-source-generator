@@ -2,7 +2,9 @@ namespace Atc.Rest.Api.Generator.Tests.Helpers;
 
 public class PathSegmentHelperTests
 {
-    // Address is used by three segments (shared); Pet and User by one each (segment-specific).
+    /// <summary>
+    /// Address is used by three segments (shared); Pet and User by one each (segment-specific).
+    /// </summary>
     private const string TwoSegmentYaml = """
         openapi: 3.1.1
         info:
@@ -959,8 +961,10 @@ paths:
         Assert.Equal("Pets", result, StringComparer.Ordinal);
     }
 
-    // A2: when the segment merely echoes the last dot-part of the configured root
-    // namespace it adds no value and is dropped — but only when dropping stays collision-free.
+    /// <summary>
+    /// A2: when the segment merely echoes the last dot-part of the configured root
+    /// namespace it adds no value and is dropped — but only when dropping stays collision-free.
+    /// </summary>
     [Fact]
     public void ResolveEffectivePathSegment_SegmentDuplicatesRootNamespaceTail_ReturnsNull()
     {

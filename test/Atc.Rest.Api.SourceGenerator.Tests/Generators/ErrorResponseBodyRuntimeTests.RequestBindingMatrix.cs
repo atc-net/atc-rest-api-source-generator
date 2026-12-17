@@ -1533,8 +1533,10 @@ public partial class ErrorResponseBodyRuntimeTests
 
     private const string BindVendorMediaType = "application/vnd.contoso.thing+json";
 
-    // Calls every case through the generated ApiService against the live host: the positional arguments of the case
-    // (a file as a File of its bytes), and the outcome is the server's echo, an error arm or an exception.
+    /// <summary>
+    /// Calls every case through the generated ApiService against the live host: the positional arguments of the case
+    /// (a file as a File of its bytes), and the outcome is the server's echo, an error arm or an exception.
+    /// </summary>
     private const string RequestBindingHarness = """
         import { readFileSync, writeFileSync } from 'node:fs';
         import axios from 'axios';

@@ -369,7 +369,9 @@ public class TypeScriptPackageScaffoldExtractorTests
         Assert.True(shutOut.Count == 0, string.Join(Environment.NewLine, shutOut));
     }
 
-    // The ranges the scaffold writes: caret ranges, alternatives joined by ||
+    /// <summary>
+    /// The ranges the scaffold writes: caret ranges, alternatives joined by ||
+    /// </summary>
     private static bool Satisfies(
         string range,
         string version)

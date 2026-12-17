@@ -73,7 +73,9 @@ public sealed class StreamFirstItemRuntimeTests
 
     private static readonly string[] Operations = ["Array", "Lines", "Seq", "Mixed", "Sse"];
 
-    // One handler per operation: the stream fails before its first item, is empty, or has two items
+    /// <summary>
+    /// One handler per operation: the stream fails before its first item, is empty, or has two items
+    /// </summary>
     private static readonly string DomainSource = """
             using System.Runtime.CompilerServices;
             using Streams.Generated.Handlers;

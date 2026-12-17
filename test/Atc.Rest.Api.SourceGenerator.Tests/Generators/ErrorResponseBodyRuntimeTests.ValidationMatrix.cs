@@ -41,7 +41,9 @@ public partial class ErrorResponseBodyRuntimeTests
         "A request body that is a bare primitive, a dictionary or untyped JSON: it stays [FromBody], so a value that does not convert is the framework's 400 that names nothing (a model, a oneOf, a list and a webhook payload are read by the generated reader).",
     ];
 
-    // The places a value arrives: the column id, its group and its label
+    /// <summary>
+    /// The places a value arrives: the column id, its group and its label
+    /// </summary>
     private static readonly (string Id, string Group, string Label)[] ValidationLocations =
     [
         ("path", "Parameter", "path"),
@@ -57,7 +59,9 @@ public partial class ErrorResponseBodyRuntimeTests
         ("xml", "Body", "XML"),
     ];
 
-    // The fields: the wire name, its schema, whether it is an array, a valid value for the requests that test another field
+    /// <summary>
+    /// The fields: the wire name, its schema, whether it is an array, a valid value for the requests that test another field
+    /// </summary>
     private static readonly (string Key, string Schema, bool IsArray, string[] Default)[] ValidationFields =
     [
         ("code", "{ type: string, pattern: '^[A-Z]{2}\\d{4}$' }", false, ["DK9876"]),
@@ -88,7 +92,9 @@ public partial class ErrorResponseBodyRuntimeTests
         ("website", "{ type: string, format: uri }", false, ["https://contoso.com/shop"]),
     ];
 
-    // The rows: the group (the constraint), the field, the values sent (null: the field is left out), valid or not
+    /// <summary>
+    /// The rows: the group (the constraint), the field, the values sent (null: the field is left out), valid or not
+    /// </summary>
     private static readonly (string Group, string Key, string[]? Sent, bool Valid)[] ValidationRows =
     [
         ("pattern", "code", ["DK9876"], true),
@@ -164,8 +170,10 @@ public partial class ErrorResponseBodyRuntimeTests
         ("format: uri", "website", ["contoso.com/shop"], false),
     ];
 
-    // Every scalar is a path parameter too, but a URI: a route value keeps its %2F encoded, so a URL in one path segment
-    // does not arrive as it was sent
+    /// <summary>
+    /// Every scalar is a path parameter too, but a URI: a route value keeps its %2F encoded, so a URL in one path segment
+    /// does not arrive as it was sent
+    /// </summary>
     private static readonly string[] ValidationPathFields = [.. ValidationFields.Where(f => !f.IsArray && f.Key != "website").Select(f => f.Key)];
 
     [Theory]

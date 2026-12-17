@@ -44,7 +44,9 @@ public sealed class ResponseHeaderRequiredPathFilterTests
                 name: { type: string }
         """;
 
-    // Thing is carried by a response header of /pets only; Other by the /others body
+    /// <summary>
+    /// Thing is carried by a response header of /pets only; Other by the /others body
+    /// </summary>
     private const string HeaderOnlyYaml = """
         openapi: 3.1.1
         info:

@@ -10,7 +10,9 @@ public class PathFilteredValidationTests
 {
     private const string FilePath = "things.yaml";
 
-    // A parameter whose value no server can bind (ATC_API_OPR037: an error to a server)
+    /// <summary>
+    /// A parameter whose value no server can bind (ATC_API_OPR037: an error to a server)
+    /// </summary>
     private const string UnbindableAdminPath = """
           /admin/things:
             get:

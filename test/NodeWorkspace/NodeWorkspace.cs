@@ -145,7 +145,9 @@ internal static class NodeWorkspace
         return nodeModules;
     }
 
-    // What npm prints when the registry could not be reached or failed, not when the workspace itself is wrong
+    /// <summary>
+    /// What npm prints when the registry could not be reached or failed, not when the workspace itself is wrong
+    /// </summary>
     private static bool IsTransportFailure(string output)
         => new[] { "fetch failed", "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND", "ECONNREFUSED", "socket hang up", "network", " 500 ", " 502 ", " 503 ", " 504 " }
             .Any(marker => output.Contains(marker, StringComparison.OrdinalIgnoreCase));

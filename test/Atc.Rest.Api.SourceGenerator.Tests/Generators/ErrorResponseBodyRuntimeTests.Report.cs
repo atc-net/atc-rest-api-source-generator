@@ -768,7 +768,9 @@ public partial class ErrorResponseBodyRuntimeTests
         return entries;
     }
 
-    // git's standard output as UTF-8 text (case names are not all ASCII), or null when git fails or is not there
+    /// <summary>
+    /// git's standard output as UTF-8 text (case names are not all ASCII), or null when git fails or is not there
+    /// </summary>
     private static string? GitText(
         string root,
         string arguments)
@@ -1088,8 +1090,10 @@ public partial class ErrorResponseBodyRuntimeTests
         return File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) : null;
     }
 
-    // The page's data: gzip, then base64 - the page unpacks it with the browser's DecompressionStream. The three
-    // error-body datasets are each about 1.3 MB of JSON and mostly the same text, which gzip stores once.
+    /// <summary>
+    /// The page's data: gzip, then base64 - the page unpacks it with the browser's DecompressionStream. The three
+    /// error-body datasets are each about 1.3 MB of JSON and mostly the same text, which gzip stores once.
+    /// </summary>
     private static string PackReportData(string json)
     {
         using var packed = new MemoryStream();

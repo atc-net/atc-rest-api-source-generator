@@ -13,7 +13,9 @@ public sealed class EscaperPropertyTests
 
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    // Any UTF-16 code unit (lone surrogates included) and CsCheck's own string generator, which leans towards edges
+    /// <summary>
+    /// Any UTF-16 code unit (lone surrogates included) and CsCheck's own string generator, which leans towards edges
+    /// </summary>
     private static readonly Gen<string> AnyText = Gen.OneOf(
         Gen.Char[char.MinValue, char.MaxValue].Array[0, 40].Select(chars => new string(chars)),
         Gen.String);
@@ -70,7 +72,9 @@ public sealed class EscaperPropertyTests
             },
             iter: Iterations);
 
-    // A member name is a property name, where a reserved word is allowed - the sample once drew "do"
+    /// <summary>
+    /// A member name is a property name, where a reserved word is allowed - the sample once drew "do"
+    /// </summary>
     [Theory]
     [InlineData("do")]
     [InlineData("delete")]
@@ -78,8 +82,10 @@ public sealed class EscaperPropertyTests
     public void TypeScriptEnumMemberName_KeepsAReservedWord(string name)
         => Assert.Equal(name, TypeScriptLiteralHelper.ToEnumMemberName(name));
 
-    // U+A7D5 and U+A7D3 (small double thorn, small double wynn): the ICU of a newer Linux upper-cases them to letters
-    // this runtime does not know yet, which the property tests drew on CI. Every name keeps a letter it can read
+    /// <summary>
+    /// U+A7D5 and U+A7D3 (small double thorn, small double wynn): the ICU of a newer Linux upper-cases them to letters
+    /// this runtime does not know yet, which the property tests drew on CI. Every name keeps a letter it can read
+    /// </summary>
     [Theory]
     [InlineData("ꟕ")]
     [InlineData("x-ꟕ")]
@@ -170,14 +176,18 @@ public sealed class EscaperPropertyTests
         StrictUtf8.GetBytes(identifier);
     }
 
-    // An ECMAScript identifier name: a letter, $ or _ first, then letters, digits, $ or _. A reserved word is one too:
-    // an enum member is a property name (enum E { do = 'do' } compiles), so TypeScriptEnumMemberName_KeepsAReservedWord
+    /// <summary>
+    /// An ECMAScript identifier name: a letter, $ or _ first, then letters, digits, $ or _. A reserved word is one too:
+    /// an enum member is a property name (enum E { do = 'do' } compiles), so TypeScriptEnumMemberName_KeepsAReservedWord
+    /// </summary>
     private static bool IsTypeScriptIdentifier(string name)
         => name.Length > 0
            && (char.IsLetter(name[0]) || name[0] is '$' or '_')
            && name.All(c => char.IsLetterOrDigit(c) || c is '$' or '_');
 
-    // What a JavaScript engine reads from a single-quoted literal, for the escapes the helper may write
+    /// <summary>
+    /// What a JavaScript engine reads from a single-quoted literal, for the escapes the helper may write
+    /// </summary>
     private static string DecodeJavaScriptSingleQuoted(string literal)
     {
         Assert.True(literal.Length >= 2 && literal[0] == '\'' && literal[^1] == '\'', $"not a single-quoted literal: {Show(literal)}");

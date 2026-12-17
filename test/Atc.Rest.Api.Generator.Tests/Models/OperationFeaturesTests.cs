@@ -32,8 +32,10 @@ public class OperationFeaturesTests
         Assert.DoesNotContain("404", features.ImplicitErrorStatuses(["404"], hasDefaultResponse), StringComparer.Ordinal);
     }
 
-    // Only a status something answers by itself is implicit: a 409 is the handler's, which declares it - nothing in
-    // the host answers one, so a client given an IsConflict for it would test for a status that never comes
+    /// <summary>
+    /// Only a status something answers by itself is implicit: a 409 is the handler's, which declares it - nothing in
+    /// the host answers one, so a client given an IsConflict for it would test for a status that never comes
+    /// </summary>
     [Theory]
     [InlineData("GET")]
     [InlineData("POST")]

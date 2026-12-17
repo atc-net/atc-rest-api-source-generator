@@ -259,7 +259,9 @@ public static class EndpointDefinitionExtractor
             return field.ParamName;
         }
 
-    // The body of an endpoint with a stream of records: the rules the specification declares for it before the handler
+    /// <summary>
+    /// The body of an endpoint with a stream of records: the rules the specification declares for it before the handler
+    /// </summary>
     private static string StreamedBody(
         StreamedRequestBody streamed,
         bool useValidationFilter)
@@ -1201,7 +1203,9 @@ using Microsoft.AspNetCore.Builder;
         TypeConflictRegistry? registry)
         => streamedBody.ItemSchema.ToCSharpType(isRequired: true, registry).TrimEnd('?');
 
-    // Whether a field of the operation's form body is an object part - JSON, XML or URL-encoded (read by the form step)
+    /// <summary>
+    /// Whether a field of the operation's form body is an object part - JSON, XML or URL-encoded (read by the form step)
+    /// </summary>
     private static bool HasJsonParts(OpenApiOperation operation)
         => operation.GetFormBodySchemaInfo().Properties is { } properties &&
            properties.Any(p => IsObjectPart(operation, p.Key, p.Value));
@@ -1730,7 +1734,9 @@ using Microsoft.AspNetCore.Builder;
         }
     }
 
-    // The StatusCodes / result names of the statuses the server adds by itself
+    /// <summary>
+    /// The StatusCodes / result names of the statuses the server adds by itself
+    /// </summary>
     private static string ImplicitStatusName(string statusCode)
         => statusCode switch
         {
@@ -1849,7 +1855,9 @@ using Microsoft.AspNetCore.Builder;
         return EndpointMethod(methodName, methodParameters, content, expressionBody: true, systemTypeResolver);
     }
 
-    // An endpoint's method: internal async, an IResult, its parameters each on a line
+    /// <summary>
+    /// An endpoint's method: internal async, an IResult, its parameters each on a line
+    /// </summary>
     private static MethodParameters EndpointMethod(
         string methodName,
         List<ParameterBaseParameters> methodParameters,
@@ -1868,8 +1876,10 @@ using Microsoft.AspNetCore.Builder;
             UseExpressionBody: expressionBody,
             Content: content);
 
-    // The handler parameters of a flattened form: [FromForm] fields (a field sent as an object part is read from the
-    // HttpContext), then the path, query and header parameters
+    /// <summary>
+    /// The handler parameters of a flattened form: [FromForm] fields (a field sent as an object part is read from the
+    /// HttpContext), then the path, query and header parameters
+    /// </summary>
     private static (List<FormField> Fields, List<(string ParamName, string PropName)> RouteParameters) AddFlattenedFormParameters(
         List<ParameterBaseParameters> methodParameters,
         OpenApiOperation operation,
@@ -2049,8 +2059,10 @@ using Microsoft.AspNetCore.Builder;
         return (formParameterNames, routeParameterNames);
     }
 
-    // The body of a flattened form's endpoint: the request built from the fields, the parameters from the request and
-    // the path and query parameters
+    /// <summary>
+    /// The body of a flattened form's endpoint: the request built from the fields, the parameters from the request and
+    /// the path and query parameters
+    /// </summary>
     private static string FlattenedFormBody(
         OpenApiOperation operation,
         string methodName,

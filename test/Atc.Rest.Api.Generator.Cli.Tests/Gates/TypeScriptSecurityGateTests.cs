@@ -220,8 +220,10 @@ public sealed class TypeScriptSecurityGateTests
         }
         """;
 
-    // Both transports record what was sent: the Fetch client (and the Axios client's streams) through a mocked global
-    // fetch, the Axios client through a mocked adapter.
+    /// <summary>
+    /// Both transports record what was sent: the Fetch client (and the Axios client's streams) through a mocked global
+    /// fetch, the Axios client through a mocked adapter.
+    /// </summary>
     private const string Harness = """
         import axios from 'axios';
         import { ApiService as SecuredFetchService } from './secured-fetch/client/ApiService';

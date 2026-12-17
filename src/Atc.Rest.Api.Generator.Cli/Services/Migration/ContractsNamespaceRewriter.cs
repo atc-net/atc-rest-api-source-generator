@@ -13,13 +13,17 @@ internal static class ContractsNamespaceRewriter
 
     private static readonly string[] Kinds = ["Models", "Handlers", "Parameters", "Results"];
 
-    // A using or global using directive of the old contracts root, a segment, or a segment and a kind
+    /// <summary>
+    /// A using or global using directive of the old contracts root, a segment, or a segment and a kind
+    /// </summary>
     private static readonly Regex UsingPattern = new(
         @"^(?<lead>[ \t]*(?:global[ \t]+)?using[ \t]+)(?<prefix>(?:global::)?(?:[A-Za-z_]\w*\.)*?)Api\.Generated\.Contracts(?:\.(?<segment>[A-Za-z_]\w*)(?:\.(?<kind>Models|Handlers|Parameters|Results))?)?[ \t]*;[ \t]*(?<eol>\r?\n)?",
         RegexOptions.Multiline | RegexOptions.ExplicitCapture,
         TimeSpan.FromSeconds(1));
 
-    // A qualified reference: [prefix.]Api.Generated.Contracts.A.B.C...
+    /// <summary>
+    /// A qualified reference: [prefix.]Api.Generated.Contracts.A.B.C...
+    /// </summary>
     private static readonly Regex QualifiedPattern = new(
         @"(?<![\w.])(?<prefix>(?:global::)?(?:[A-Za-z_]\w*\.)*?)Api\.Generated\.Contracts\.(?<chain>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)",
         RegexOptions.ExplicitCapture,

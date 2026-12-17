@@ -111,7 +111,9 @@ public sealed class TypeScriptStreamCancelGateTests
         }
         """;
 
-    // A server that sends one item every 50 ms until the connection closes, and reports when it saw the close.
+    /// <summary>
+    /// A server that sends one item every 50 ms until the connection closes, and reports when it saw the close.
+    /// </summary>
     private const string Harness = """
         import { createServer } from 'node:http';
         import type { AddressInfo } from 'node:net';

@@ -100,7 +100,9 @@ public sealed class UserInMemoryRepository
         "HR professional building great company cultures.",
     ];
 
-    // Requests run in parallel: every change happens under the gate, and every read works on a copy
+    /// <summary>
+    /// Requests run in parallel: every change happens under the gate, and every read works on a copy
+    /// </summary>
     private readonly Lock gate = new();
     private readonly List<UserEntity> users = [];
 

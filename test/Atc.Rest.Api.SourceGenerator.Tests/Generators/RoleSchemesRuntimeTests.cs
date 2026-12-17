@@ -11,7 +11,9 @@ public class RoleSchemesRuntimeTests
     private const string OperatorKey = "operator-key";
     private const string ViewerKey = "viewer-key";
 
-    // Only the security matters here: no 401 / 403 responses declared, so the specification is not validated
+    /// <summary>
+    /// Only the security matters here: no 401 / 403 responses declared, so the specification is not validated
+    /// </summary>
     private const string Marker = """
         {
           "validateSpecificationStrategy": "None",

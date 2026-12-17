@@ -103,7 +103,9 @@ public sealed class DeclaredErrorModelFactoryTests
         Assert.True(compiles == (errors.Count == 0), $"{call}: {string.Join(Environment.NewLine, errors)}");
     }
 
-    // The arguments of a model's positional constructor, each the default of its type
+    /// <summary>
+    /// The arguments of a model's positional constructor, each the default of its type
+    /// </summary>
     private static string ModelConstructorDefaults(
         List<(string HintName, string Source)> sources,
         string model)

@@ -137,7 +137,9 @@ public class FormValidationRuntimeTests
         }
     }
 
-    // The problem's errors, keys and messages in a stable order ("" when there are none)
+    /// <summary>
+    /// The problem's errors, keys and messages in a stable order ("" when there are none)
+    /// </summary>
     private static async Task<string> ErrorsAsync(HttpResponseMessage response)
     {
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);

@@ -15,7 +15,9 @@ public static class OperationExtensionMetadataExtractor
     /// </summary>
     public const string ClassName = "ApiOperationExtension";
 
-    // The extension families the generator reads, and the single extensions it reads
+    /// <summary>
+    /// The extension families the generator reads, and the single extensions it reads
+    /// </summary>
     private static readonly string[] ReadPrefixes =
     [
         "x-atc-",

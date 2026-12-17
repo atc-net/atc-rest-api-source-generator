@@ -441,11 +441,15 @@ public static class FormBodyHelper
             ? content[mediaType]
             : null;
 
-    // application/xml, text/xml and a structured syntax suffix (application/atom+xml)
+    /// <summary>
+    /// application/xml, text/xml and a structured syntax suffix (application/atom+xml)
+    /// </summary>
     private static bool IsXmlMediaType(string mediaType)
         => mediaType.IsXml;
 
-    // A model whose properties are each one value: the object a query sends as form with explode, by the same rule
+    /// <summary>
+    /// A model whose properties are each one value: the object a query sends as form with explode, by the same rule
+    /// </summary>
     private static bool IsFlatModel(
         string fieldName,
         IOpenApiSchema value)
@@ -466,7 +470,9 @@ public static class FormBodyHelper
     private static bool IsMultipartFormData(string mediaType)
         => mediaType.BaseType.Equals("multipart/form-data", StringComparison.OrdinalIgnoreCase);
 
-    // An application/json part of the value, or one per item of a list
+    /// <summary>
+    /// An application/json part of the value, or one per item of a list
+    /// </summary>
     private static void AppendObjectParts(
         StringBuilder builder,
         string fieldName,
@@ -498,7 +504,9 @@ public static class FormBodyHelper
         builder.AppendLine();
     }
 
-    // One part: the value as JSON, as XML (as an XML body of the model is written), or its fields URL-encoded
+    /// <summary>
+    /// One part: the value as JSON, as XML (as an XML body of the model is written), or its fields URL-encoded
+    /// </summary>
     private static void AppendObjectPart(
         StringBuilder builder,
         int indent,

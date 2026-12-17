@@ -83,7 +83,9 @@ public sealed class TypeScriptMswBasePathGateTests
         }
         """;
 
-    // The generated handlers intercept the generated client's requests (base URL with the spec's /api/v1 path).
+    /// <summary>
+    /// The generated handlers intercept the generated client's requests (base URL with the spec's /api/v1 path).
+    /// </summary>
     private const string Harness = """
         import { setupServer } from 'msw/node';
         import { handlers } from './generated/mocks';

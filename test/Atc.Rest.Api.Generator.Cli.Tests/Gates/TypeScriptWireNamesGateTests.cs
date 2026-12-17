@@ -319,7 +319,9 @@ public sealed class TypeScriptWireNamesGateTests
         }
         """;
 
-    // Mocked global fetch: `respond` installs the next response; `sent` holds the last request body.
+    /// <summary>
+    /// Mocked global fetch: `respond` installs the next response; `sent` holds the last request body.
+    /// </summary>
     private const string FetchHarness = """
         import { ApiClient } from './generated/client/ApiClient';
         import { PeopleClient } from './generated/client/PeopleClient';
@@ -342,7 +344,9 @@ public sealed class TypeScriptWireNamesGateTests
 
         """;
 
-    // Mocked Axios adapter: the raw wire body goes through the instance's transformResponse, as for a real call.
+    /// <summary>
+    /// Mocked Axios adapter: the raw wire body goes through the instance's transformResponse, as for a real call.
+    /// </summary>
     private const string AxiosHarness = """
         import axios from 'axios';
         import { ApiClient } from './generated/client/ApiClient';

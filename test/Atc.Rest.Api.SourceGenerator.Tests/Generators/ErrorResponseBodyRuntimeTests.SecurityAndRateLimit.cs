@@ -29,8 +29,10 @@ public partial class ErrorResponseBodyRuntimeTests
         ("ts-axios", "TypeScript", "Axios client", string.Empty, false),
     ];
 
-    // A bearer token spells out who the caller is: "sub=alice;scopes=things:read,admin;scope=things:read admin;roles=admin".
-    // "scopes" become one scope claim each, "scope" one space-separated claim (as a JWT handler maps the claim).
+    /// <summary>
+    /// A bearer token spells out who the caller is: "sub=alice;scopes=things:read,admin;scope=things:read admin;roles=admin".
+    /// "scopes" become one scope claim each, "scope" one space-separated claim (as a JWT handler maps the claim).
+    /// </summary>
     private const string GuardTokenAlice = "sub=alice";
 
     private const string GuardTokenReader = "sub=reader;scopes=things:read";
@@ -549,8 +551,10 @@ public partial class ErrorResponseBodyRuntimeTests
         }
         """";
 
-    // Calls every case through the generated ApiService against the live host, with the case's credentials as the
-    // service's default headers; each call's outcome is the arm, the status, the error body's status and Retry-After.
+    /// <summary>
+    /// Calls every case through the generated ApiService against the live host, with the case's credentials as the
+    /// service's default headers; each call's outcome is the arm, the status, the error body's status and Retry-After.
+    /// </summary>
     private const string GuardHarness = """
         import { readFileSync, writeFileSync } from 'node:fs';
 

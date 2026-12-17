@@ -288,7 +288,9 @@ public sealed class MultipartJsonPartRuntimeTests
         bool useRequestDelegateGenerator)
         => XmlTestHost.StartAsync(Yaml, HandlerSource, "ErrorBodies.RuntimeTest.ShipmentRegistration", useRequestDelegateGenerator: useRequestDelegateGenerator);
 
-    // An application/json part: a form value, or - as a browser sends a Blob - a file part named "blob"
+    /// <summary>
+    /// An application/json part: a form value, or - as a browser sends a Blob - a file part named "blob"
+    /// </summary>
     private static void AddJson(
         MultipartFormDataContent form,
         string name,

@@ -8,7 +8,9 @@ namespace Atc.Rest.Api.SourceGenerator.Helpers;
 /// </summary>
 internal static class WireDisplayNameHelper
 {
-    // Written in full: Microsoft.OpenApi, which a host often imports globally, has a DisplayAttribute too
+    /// <summary>
+    /// Written in full: Microsoft.OpenApi, which a host often imports globally, has a DisplayAttribute too
+    /// </summary>
     private const string DisplayAttributeName = "global::System.ComponentModel.DataAnnotations.Display";
 
     private static readonly HashSet<string> ValidationAttributes = new(StringComparer.Ordinal)
@@ -106,7 +108,9 @@ internal static class WireDisplayNameHelper
         return parameter with { Attributes = [.. parameter.Attributes, new AttributeParameters(DisplayAttributeName, $"Name = {literal}")] };
     }
 
-    // An attribute's name without the arguments the schema extractor writes into it ("ApiMaxLength(5)")
+    /// <summary>
+    /// An attribute's name without the arguments the schema extractor writes into it ("ApiMaxLength(5)")
+    /// </summary>
     private static string NameOf(AttributeParameters attribute)
         => attribute.Name.TruncateAt("(");
 }

@@ -161,7 +161,9 @@ public class PolymorphicTypeExtractorTests
         Assert.Equal("SmsNotification", sms.DiscriminatorValue);
     }
 
-    // An auto-detected discriminator has no fallback: an unknown value is a JsonException, as with a declared one
+    /// <summary>
+    /// An auto-detected discriminator has no fallback: an unknown value is a JsonException, as with a declared one
+    /// </summary>
     [Fact]
     public void ExtractPolymorphicConfigs_AutoDetectedDiscriminator_HasNoFallbackVariant()
     {
@@ -199,7 +201,9 @@ public class PolymorphicTypeExtractorTests
         Assert.Contains("_ => throw new JsonException(", PolymorphicTypeExtractor.GenerateDiscriminatorFallbackConverter(config, "Test"), StringComparison.Ordinal);
     }
 
-    // A variant that pins the property to a value of its own is read by that value, not by its schema name
+    /// <summary>
+    /// A variant that pins the property to a value of its own is read by that value, not by its schema name
+    /// </summary>
     [Fact]
     public void ExtractPolymorphicConfigs_AutoDetectedPinnedDiscriminator_UsesThePinnedValues()
     {

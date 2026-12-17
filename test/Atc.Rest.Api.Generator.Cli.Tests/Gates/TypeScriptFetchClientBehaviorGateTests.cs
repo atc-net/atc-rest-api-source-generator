@@ -134,9 +134,11 @@ public sealed class TypeScriptFetchClientBehaviorGateTests
         }
         """;
 
-    // Runs the generated Fetch client against a mocked global fetch. Each case installs the next
-    // Response the client will receive; a call counter guards against a false green where fetch
-    // is never actually invoked. tsx strips types and runs directly (types are the tsc gate's job).
+    /// <summary>
+    /// Runs the generated Fetch client against a mocked global fetch. Each case installs the next
+    /// Response the client will receive; a call counter guards against a false green where fetch
+    /// is never actually invoked. tsx strips types and runs directly (types are the tsc gate's job).
+    /// </summary>
     private const string Harness = """
         import { ApiClient as ApiClientOff } from './convertDatesOff/client/ApiClient';
         import { ApiClient as ApiClientOn } from './convertDatesOn/client/ApiClient';

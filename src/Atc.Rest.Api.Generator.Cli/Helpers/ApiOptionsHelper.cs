@@ -313,8 +313,10 @@ public static class ApiOptionsHelper
         }
     }
 
-    // The overlays the options file lists, as full paths: they are written relative to the file, not to where the
-    // command happens to run
+    /// <summary>
+    /// The overlays the options file lists, as full paths: they are written relative to the file, not to where the
+    /// command happens to run
+    /// </summary>
     private static List<string> OverlaysOf(
         ApiGeneratorOptions options,
         string optionsFilePath)

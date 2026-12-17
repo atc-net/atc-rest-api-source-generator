@@ -1015,9 +1015,11 @@ public partial class ErrorResponseBodyRuntimeTests
         }
         """;
 
-    // Calls every case through the generated ApiService against the live host and describes what the client exposes -
-    // the Blob's own type, the error's own status: no fallback to the response headers. Axios runs on Node's default
-    // http adapter ('axios') and on its fetch adapter ('axios-fetch'); a browser's default XHR adapter is not run.
+    /// <summary>
+    /// Calls every case through the generated ApiService against the live host and describes what the client exposes -
+    /// the Blob's own type, the error's own status: no fallback to the response headers. Axios runs on Node's default
+    /// http adapter ('axios') and on its fetch adapter ('axios-fetch'); a browser's default XHR adapter is not run.
+    /// </summary>
     private const string BodyMediaHarness = """
         import { readFileSync, writeFileSync } from 'node:fs';
         import { createHash } from 'node:crypto';

@@ -466,8 +466,10 @@ public static class OperationParameterExtractor
             });
     }
 
-    // The property of one parameter: its type (an inline enum named, a list parsable on the server), its binding and
-    // validation attributes and its default
+    /// <summary>
+    /// The property of one parameter: its type (an inline enum named, a list parsable on the server), its binding and
+    /// validation attributes and its default
+    /// </summary>
     private static ParameterBaseParameters BuildParameterProperty(
         OpenApiParameter parameter,
         string propName,
@@ -584,8 +586,10 @@ public static class OperationParameterExtractor
             DefaultValue: defaultValue);
     }
 
-    // The request body's properties: a stream of records, a file (IFormFile, Stream or IFileContent) or the model, with
-    // its binding and validation attributes
+    /// <summary>
+    /// The request body's properties: a stream of records, a file (IFormFile, Stream or IFileContent) or the model, with
+    /// its binding and validation attributes
+    /// </summary>
     private static IEnumerable<ParameterBaseParameters> BuildRequestBodyProperties(
         OpenApiOperation operation,
         TypeConflictRegistry? registry,

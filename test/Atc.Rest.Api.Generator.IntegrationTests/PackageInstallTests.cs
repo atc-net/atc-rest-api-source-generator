@@ -364,7 +364,9 @@ public sealed class PackageInstallTests(PackedGeneratorFixture package) : IClass
         package.WriteNuGetConfig(server);
     }
 
-    // The plain server whose NewPet.name has a maxLength, with AddValidation() and a create whose name is too long
+    /// <summary>
+    /// The plain server whose NewPet.name has a maxLength, with AddValidation() and a create whose name is too long
+    /// </summary>
     private void WritePlainServerWithAddValidation(string server)
     {
         WriteServer(server, withMinimalApi: false);
@@ -529,8 +531,10 @@ public sealed class PackageInstallTests(PackedGeneratorFixture package) : IClass
         package.WriteNuGetConfig(app);
     }
 
-    // PublishAot in the app's project, not on the command line: a global property reaches every referenced project,
-    // and a netstandard2.0 build of one cannot be compiled ahead of time (NETSDK1207)
+    /// <summary>
+    /// PublishAot in the app's project, not on the command line: a global property reaches every referenced project,
+    /// and a netstandard2.0 build of one cannot be compiled ahead of time (NETSDK1207)
+    /// </summary>
     private static void WriteReflectionFreeAppProject(
         string app,
         string library,

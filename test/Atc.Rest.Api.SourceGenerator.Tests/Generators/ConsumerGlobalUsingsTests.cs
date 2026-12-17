@@ -7,8 +7,10 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// </summary>
 public sealed class ConsumerGlobalUsingsTests
 {
-    // Every validation attribute the server writes, on members whose wire name differs from the C# name (so each gets
-    // its [Display(Name)] too): a model's properties and an operation's query and header parameters
+    /// <summary>
+    /// Every validation attribute the server writes, on members whose wire name differs from the C# name (so each gets
+    /// its [Display(Name)] too): a model's properties and an operation's query and header parameters
+    /// </summary>
     private const string Yaml = """
         openapi: 3.0.3
         info:

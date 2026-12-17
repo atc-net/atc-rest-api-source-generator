@@ -10,8 +10,10 @@ namespace Atc.Rest.Api.Generator.Helpers;
 /// </summary>
 public static class MediaTypeNormalizer
 {
-    // The declarations that were dropped, kept on the document: the parsed document is cached and rewritten in place,
-    // so a later validation of the same specification sees one declaration - and must still warn
+    /// <summary>
+    /// The declarations that were dropped, kept on the document: the parsed document is cached and rewritten in place,
+    /// so a later validation of the same specification sees one declaration - and must still warn
+    /// </summary>
     private const string DroppedKey = "atc:media-types-dropped";
 
     /// <summary>
@@ -112,7 +114,9 @@ public static class MediaTypeNormalizer
              own.IsOfType(JsonSchemaType.Object) ||
              own.IsOfType(JsonSchemaType.Array)));
 
-    // Nothing twice, the same component twice, or two schemas that are written out the same
+    /// <summary>
+    /// Nothing twice, the same component twice, or two schemas that are written out the same
+    /// </summary>
     private static bool IsSameSchema(
         IOpenApiSchema? first,
         IOpenApiSchema? second)
@@ -139,7 +143,9 @@ public static class MediaTypeNormalizer
         return writer.ToString();
     }
 
-    // Every content map of the document that is its owner's (a reference's is its component's), with what it belongs to
+    /// <summary>
+    /// Every content map of the document that is its owner's (a reference's is its component's), with what it belongs to
+    /// </summary>
     private static IEnumerable<(string Where, IDictionary<string, IOpenApiMediaType> Content, string? Scope)> ContentOf(
         OpenApiDocument document)
     {

@@ -636,8 +636,10 @@ public class StreamingWireFramingTests
         "event: Update\ndata: {\"id\":\"no item\"}\n\n" +
         "id: 4\nretry: 100\ndata: {\"id\":\r\ndata: \"d\"}\r\n\r\n";
 
-    // A reader of the typed client, with the options it deserializes through. (The EndpointPerOperation client has no
-    // readers of its own: Atc.Rest.Client reads its streamed responses.)
+    /// <summary>
+    /// A reader of the typed client, with the options it deserializes through. (The EndpointPerOperation client has no
+    /// readers of its own: Atc.Rest.Client reads its streamed responses.)
+    /// </summary>
     private static (MethodInfo Read, JsonSerializerOptions Serializer) Reader(
         string name,
         int maxRecordLength = 16 * 1024 * 1024)

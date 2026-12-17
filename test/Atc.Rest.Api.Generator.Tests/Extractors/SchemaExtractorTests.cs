@@ -419,8 +419,10 @@ public class SchemaExtractorTests
         }
     }
 
-    // required + nullable: the property must be in the JSON, and null is a value. [Required] would answer an explicit
-    // null with a 400, so the property gets [JsonRequired] (presence) instead
+    /// <summary>
+    /// required + nullable: the property must be in the JSON, and null is a value. [Required] would answer an explicit
+    /// null with a 400, so the property gets [JsonRequired] (presence) instead
+    /// </summary>
     [Theory]
     [InlineData("3.0.3", "{ type: string, nullable: true }")]
     [InlineData("3.1.0", "{ type: [string, 'null'] }")]

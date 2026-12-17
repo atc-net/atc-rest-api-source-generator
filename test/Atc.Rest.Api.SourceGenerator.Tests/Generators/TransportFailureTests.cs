@@ -174,7 +174,9 @@ public sealed class TransportFailureTests
         return CompilationVerificationHarness.EmitAndLoad(sources).GetType("ErrorBodies.RuntimeTest.TransportProbe", throwOnError: true)!;
     }
 
-    // The probe sees every generated namespace
+    /// <summary>
+    /// The probe sees every generated namespace
+    /// </summary>
     private static string WithUsings(
         List<(string HintName, string Source)> sources,
         string probe)

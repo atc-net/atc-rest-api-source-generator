@@ -8,7 +8,9 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 [RuleTest("ATC_API_SCH029")]
 public class ReadOrWriteOnlyRequiredPathFilterTests
 {
-    // Thing is a request on /admin/things (excluded below) and a response on /things
+    /// <summary>
+    /// Thing is a request on /admin/things (excluded below) and a response on /things
+    /// </summary>
     private const string Yaml = """
         openapi: 3.1.1
         info:

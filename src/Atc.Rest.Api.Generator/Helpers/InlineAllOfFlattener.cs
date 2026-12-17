@@ -75,9 +75,11 @@ public static class InlineAllOfFlattener
         }
     }
 
-    // A parameter whose schema wraps one reference in an allOf - the OpenAPI 3.0 way to give a referenced enum a
-    // description or 'nullable' (allOf: [$ref, {}], what springdoc writes) - is the reference: every generator then
-    // types, binds and sends it as the referenced type, not as an object
+    /// <summary>
+    /// A parameter whose schema wraps one reference in an allOf - the OpenAPI 3.0 way to give a referenced enum a
+    /// description or 'nullable' (allOf: [$ref, {}], what springdoc writes) - is the reference: every generator then
+    /// types, binds and sends it as the referenced type, not as an object
+    /// </summary>
     private static void UnwrapParameters(IList<IOpenApiParameter>? parameters)
     {
         foreach (var parameter in parameters ?? [])

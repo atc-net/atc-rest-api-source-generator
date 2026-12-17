@@ -49,8 +49,10 @@ public sealed class V2EnumInteropTests
                   $ref: '#/components/schemas/JobState'
         """;
 
-    // What v2.1.1 generated for these enums, server and client alike: JsonStringEnumConverter on the type, and
-    // [EnumMember], which System.Text.Json does not read
+    /// <summary>
+    /// What v2.1.1 generated for these enums, server and client alike: JsonStringEnumConverter on the type, and
+    /// [EnumMember], which System.Text.Json does not read
+    /// </summary>
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum V2Protocol
     {
@@ -183,8 +185,10 @@ public sealed class V2EnumInteropTests
         Assert.Equal("InProgress", (string?)jobState.GetProperty("Value")!.GetValue(inProgress));
     }
 
-    // The v2 TypedClient's options; a v2 server and the v2 EndpointPerOperation client read the same way (the enum's
-    // own JsonStringEnumConverter)
+    /// <summary>
+    /// The v2 TypedClient's options; a v2 server and the v2 EndpointPerOperation client read the same way (the enum's
+    /// own JsonStringEnumConverter)
+    /// </summary>
     private static JsonSerializerOptions V2Options()
         => new()
         {
@@ -206,8 +210,10 @@ public sealed class V2EnumInteropTests
                     includeMinimalApi: false,
                     Yaml));
 
-    // "Options": as the generated Add…ApiServices() / client options are - the factory first, then a host-wide string converter.
-    // "Attribute": options of the host's own, where the enum's [JsonConverter] decides.
+    /// <summary>
+    /// "Options": as the generated Add…ApiServices() / client options are - the factory first, then a host-wide string converter.
+    /// "Attribute": options of the host's own, where the enum's [JsonConverter] decides.
+    /// </summary>
     private static JsonSerializerOptions OptionsFor(
         Assembly assembly,
         string wayIn)

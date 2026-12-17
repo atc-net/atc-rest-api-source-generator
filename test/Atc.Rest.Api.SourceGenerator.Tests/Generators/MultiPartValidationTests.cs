@@ -14,8 +14,10 @@ public sealed class MultiPartValidationTests : IDisposable
           version: 1.0.0
         """;
 
-    // An operationId that is not camelCase and an operation without a description/summary:
-    // the strict rules report it for a single file.
+    /// <summary>
+    /// An operationId that is not camelCase and an operation without a description/summary:
+    /// the strict rules report it for a single file.
+    /// </summary>
     private const string Paths =
         """
         paths:

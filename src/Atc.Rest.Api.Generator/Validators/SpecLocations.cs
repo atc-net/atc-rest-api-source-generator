@@ -87,7 +87,9 @@ public static class SpecLocations
         return null;
     }
 
-    // The keys of a YAML or JSON text, with their lines (1-based) and columns
+    /// <summary>
+    /// The keys of a YAML or JSON text, with their lines (1-based) and columns
+    /// </summary>
     private sealed class KeyIndex
     {
         private readonly string[] lines;
@@ -102,7 +104,9 @@ public static class SpecLocations
         public (int Line, int Column)? Find(string[] keys)
             => isJson ? FindJson(keys) : FindYaml(keys);
 
-        // YAML: each key is a child of the one before it - more indented, before the parent's block ends
+        /// <summary>
+        /// YAML: each key is a child of the one before it - more indented, before the parent's block ends
+        /// </summary>
         private (int Line, int Column)? FindYaml(string[] keys)
         {
             var start = 0;
@@ -127,7 +131,9 @@ public static class SpecLocations
             return at;
         }
 
-        // The line of a key in a block: the first key more indented than its parent, before the block ends
+        /// <summary>
+        /// The line of a key in a block: the first key more indented than its parent, before the block ends
+        /// </summary>
         private int? FindChild(
             string key,
             int start,
@@ -156,7 +162,9 @@ public static class SpecLocations
             return null;
         }
 
-        // The line after the last one of the block a key at this indent opens
+        /// <summary>
+        /// The line after the last one of the block a key at this indent opens
+        /// </summary>
         private int BlockEnd(
             int keyLine,
             int indent)
@@ -178,7 +186,9 @@ public static class SpecLocations
             return lines.Length;
         }
 
-        // A mapping key: plain, or in single or double quotes
+        /// <summary>
+        /// A mapping key: plain, or in single or double quotes
+        /// </summary>
         private static string? KeyOf(string content)
         {
             if (content[0] is '"' or '\'')
@@ -198,7 +208,9 @@ public static class SpecLocations
             return colon > 0 ? content.Substring(0, colon) : null;
         }
 
-        // JSON: each key is the next "key": after the one before it
+        /// <summary>
+        /// JSON: each key is the next "key": after the one before it
+        /// </summary>
         private (int Line, int Column)? FindJson(string[] keys)
         {
             var line = 0;

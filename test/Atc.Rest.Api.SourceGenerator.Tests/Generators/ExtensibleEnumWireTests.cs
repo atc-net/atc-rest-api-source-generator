@@ -464,7 +464,9 @@ public sealed class ExtensibleEnumWireTests
             includeMinimalApi: false,
             Yaml);
 
-    // A global using for each namespace of the generated code, so consumer code names its types as an app does
+    /// <summary>
+    /// A global using for each namespace of the generated code, so consumer code names its types as an app does
+    /// </summary>
     private static string ConsumerUsings(
         List<(string HintName, string Source)> sources)
         => string.Join(

@@ -436,8 +436,10 @@ public class ApiClientGenerator : IIncrementalGenerator
             endpointCount: segmentEndpoints.Count);
     }
 
-    // The typed client's support types: a downloaded or streamed file, the content-or-file of a model or a file, the
-    // JSON options its DI registrations read, the exception of an error response and the JSON options it writes with
+    /// <summary>
+    /// The typed client's support types: a downloaded or streamed file, the content-or-file of a model or a file, the
+    /// JSON options its DI registrations read, the exception of an error response and the JSON options it writes with
+    /// </summary>
     private static void EmitTypedClientSupport(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -481,9 +483,11 @@ public class ApiClientGenerator : IIncrementalGenerator
             GeneratedJsonOptionsExtractor.Generate(NamespaceBuilder.BuildBase(projectName)));
     }
 
-    // The endpoint-per-operation client's support types: the ProblemDetails and its factory, the result interface, the
-    // constants, a downloaded file, the custom error model (in a namespace of its own when it would shadow a schema).
-    // Returns the custom error model's type name as the generated code refers to it
+    /// <summary>
+    /// The endpoint-per-operation client's support types: the ProblemDetails and its factory, the result interface, the
+    /// constants, a downloaded file, the custom error model (in a namespace of its own when it would shadow a schema).
+    /// Returns the custom error model's type name as the generated code refers to it
+    /// </summary>
     private static string? EmitEndpointPerOperationSupport(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -531,7 +535,9 @@ public class ApiClientGenerator : IIncrementalGenerator
         return config.CustomErrorResponseModel?.Name;
     }
 
-    // A set of schemas as the client's types: the models, the enums, the tuples and the polymorphic bases
+    /// <summary>
+    /// A set of schemas as the client's types: the models, the enums, the tuples and the polymorphic bases
+    /// </summary>
     private static void EmitClientSchemaTypes(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -549,7 +555,9 @@ public class ApiClientGenerator : IIncrementalGenerator
         PolymorphicTypeEmitter.Emit(generatedContext, openApiDoc, projectName, schemas, pathSegment);
     }
 
-    // A typed client per SignalR hub, where the project has the SignalR client to build it on (else a recommendation)
+    /// <summary>
+    /// A typed client per SignalR hub, where the project has the SignalR client to build it on (else a recommendation)
+    /// </summary>
     private static void EmitSignalRHubClients(
         SourceProductionContext context,
         GeneratedSourceContext generatedContext,
@@ -577,8 +585,10 @@ public class ApiClientGenerator : IIncrementalGenerator
         }
     }
 
-    // One path segment's client: its models, then its endpoints (endpoint per operation) or its typed client. Returns
-    // the segment as its namespace uses it when it has endpoints for the consolidated DI extension
+    /// <summary>
+    /// One path segment's client: its models, then its endpoints (endpoint per operation) or its typed client. Returns
+    /// the segment as its namespace uses it when it has endpoints for the consolidated DI extension
+    /// </summary>
     private static (string Segment, List<string> EndpointNames)? EmitSegmentClient(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -649,8 +659,10 @@ public class ApiClientGenerator : IIncrementalGenerator
         }
     }
 
-    // The typed client's stream readers (an operation reads a stream) and the writer of a request body sent as a stream
-    // of records, with the typed client's JSON options
+    /// <summary>
+    /// The typed client's stream readers (an operation reads a stream) and the writer of a request body sent as a stream
+    /// of records, with the typed client's JSON options
+    /// </summary>
     private static void EmitTypedClientStreaming(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -677,7 +689,9 @@ public class ApiClientGenerator : IIncrementalGenerator
         }
     }
 
-    // Resilience policies (x-retry-*) and OAuth token management, each where the specification declares it
+    /// <summary>
+    /// Resilience policies (x-retry-*) and OAuth token management, each where the specification declares it
+    /// </summary>
     private static void EmitClientFeatures(
         SourceProductionContext context,
         GeneratedSourceContext generatedContext,
@@ -734,8 +748,10 @@ public class ApiClientGenerator : IIncrementalGenerator
             handlersNoun: "client methods");
     }
 
-    // The converter both client modes put first in their JSON options, when there is an enum to write - written last,
-    // from the enums generated before it
+    /// <summary>
+    /// The converter both client modes put first in their JSON options, when there is an enum to write - written last,
+    /// from the enums generated before it
+    /// </summary>
     private static void GenerateEnumWireConverterFactory(
         GeneratedSourceContext generatedContext,
         OpenApiDocument openApiDoc,
@@ -1753,14 +1769,18 @@ public class ApiClientGenerator : IIncrementalGenerator
             .SelectMany(path => path.Operations?.Values ?? Enumerable.Empty<OpenApiOperation>())
             .Any(operation => (operation.HasFileDownload() && (streamedDownloadsAreBuffered || !operation.IsStreamedDownloadOperation())) || operation.GetModelOrFileMediaTypes().Count > 0);
 
-    // A TypedClient's buffered downloads: every file download but a streamed one (a model or a file is buffered)
+    /// <summary>
+    /// A TypedClient's buffered downloads: every file download but a streamed one (a model or a file is buffered)
+    /// </summary>
     private static bool HasTypedClientBufferedFileDownload(
         OpenApiDocument openApiDoc)
         => openApiDoc.Paths.Values
             .SelectMany(path => path.Operations?.Values ?? Enumerable.Empty<OpenApiOperation>())
             .Any(operation => (operation.HasFileDownload() && !HttpClientExtractor.IsStreamedFileDownload(operation)) || operation.GetModelOrFileMediaTypes().Count > 0);
 
-    // A TypedClient's streamed downloads (x-return-stream)
+    /// <summary>
+    /// A TypedClient's streamed downloads (x-return-stream)
+    /// </summary>
     private static bool HasStreamedFileDownload(OpenApiDocument openApiDoc)
         => openApiDoc.Paths.Values
             .SelectMany(path => path.Operations?.Values ?? Enumerable.Empty<OpenApiOperation>())

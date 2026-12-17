@@ -622,7 +622,9 @@ public sealed class JsonLinesRequestBodyTests
                 .Where(s => s.HintName.Contains(hintPart, StringComparison.Ordinal))
                 .Select(s => s.Source));
 
-    // A body sent in two parts with a pause between them, as a client that streams records as it produces them
+    /// <summary>
+    /// A body sent in two parts with a pause between them, as a client that streams records as it produces them
+    /// </summary>
     private sealed class PausingContent(
         string first,
         TimeSpan pause,

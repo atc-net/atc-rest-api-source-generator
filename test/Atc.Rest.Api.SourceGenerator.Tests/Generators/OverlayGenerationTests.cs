@@ -8,8 +8,10 @@ namespace Atc.Rest.Api.SourceGenerator.Tests.Generators;
 /// </summary>
 public sealed class OverlayGenerationTests
 {
-    // A third-party style specification: no operationIds, so Strict validation fails (ATC_API_OPR001) and the names
-    // would come from the paths
+    /// <summary>
+    /// A third-party style specification: no operationIds, so Strict validation fails (ATC_API_OPR001) and the names
+    /// would come from the paths
+    /// </summary>
     private const string Spec = """
         openapi: 3.0.4
         info:

@@ -157,12 +157,16 @@ public static class QueryObjectModelExtractor
         return sb.ToString();
     }
 
-    // The property's type without '?' (the local is its nullable type)
+    /// <summary>
+    /// The property's type without '?' (the local is its nullable type)
+    /// </summary>
     private static string Simple(ParameterBaseParameters parameter)
         => parameter.TypeName.TrimEnd('?');
 
-    // The call that parses 'text' into 'parsed', or null for a type the text is; an extensible enum has a TryParse of
-    // its own (it takes any text), a C# enum is read by its member name
+    /// <summary>
+    /// The call that parses 'text' into 'parsed', or null for a type the text is; an extensible enum has a TryParse of
+    /// its own (it takes any text), a C# enum is read by its member name
+    /// </summary>
     private static string? ParseExpression(
         string type,
         string parsed,
@@ -180,8 +184,10 @@ public static class QueryObjectModelExtractor
         };
     }
 
-    // The constructor argument: the value read, its default when absent, or the type's default (a required value the
-    // wire-binding step already answered as missing)
+    /// <summary>
+    /// The constructor argument: the value read, its default when absent, or the type's default (a required value the
+    /// wire-binding step already answered as missing)
+    /// </summary>
     private static string Argument(
         ParameterBaseParameters parameter,
         string local)
@@ -209,7 +215,9 @@ public static class QueryObjectModelExtractor
         return TextTypes.Contains(simple) || simple == "Uri";
     }
 
-    // "perPage", "PerPage", "per_page" alike
+    /// <summary>
+    /// "perPage", "PerPage", "per_page" alike
+    /// </summary>
     private static string Normalize(string name)
         => new(name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 }

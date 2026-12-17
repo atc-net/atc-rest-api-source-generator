@@ -240,8 +240,10 @@ public sealed class GenerateServerCommandTests : IDisposable
         Assert.Contains("\"namespace\": \"ContractsNs\"", markerContent, StringComparison.Ordinal);
     }
 
-    // dotnet run starts the host in Development with the API browser open, and outside Development the root does not
-    // redirect to a page that is not mapped there
+    /// <summary>
+    /// dotnet run starts the host in Development with the API browser open, and outside Development the root does not
+    /// redirect to a page that is not mapped there
+    /// </summary>
     [Theory]
     [InlineData("Scalar", "scalar/v1")]
     [InlineData("Swagger", "swagger")]
