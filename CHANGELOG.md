@@ -3,6 +3,13 @@
 > ⬆️ **Upgrading from 2.x?** The entries below list the commits of each release. What to change in a project, and
 > why, is in the wiki: [Upgrading to v3](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Upgrading-to-v3).
 
+## [3.7.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.6.0...v3.7.0) (2026-12-20)
+
+
+### New features
+
+* **client:** a page where a followed redirect landed, or a request a redirect sent on as another method, is no answer - the C# clients (EndpointPerOperation and TypedClient) and the TypeScript clients (Fetch and Axios) make it a failure that says why, not a success, the page as a downloaded file or an empty ok; a page is judged by the media types the operation answers its status with, the answer to a HEAD by the headers of its page whatever its length says, and ReadResumingAsync ends at a page; Atc.Rest.Client 2.8.1 is the minimum (DEP011) ([f94508f](https://github.com/atc-net/atc-rest-api-source-generator/commit/f94508f39fd12588f338c898b373815879331ea2))
+
 ## [3.6.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.5.0...v3.6.0) (2026-12-09)
 
 
