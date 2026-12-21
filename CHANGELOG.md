@@ -3,6 +3,13 @@
 > ⬆️ **Upgrading from 2.x?** The entries below list the commits of each release. What to change in a project, and
 > why, is in the wiki: [Upgrading to v3](https://github.com/atc-net/atc-rest-api-source-generator/wiki/Upgrading-to-v3).
 
+## [3.8.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.7.0...v3.8.0) (2026-12-21)
+
+
+### New features
+
+* **ts-client:** a tool upgrade alone changes one file - a generated file the new version writes the same keeps the version on its second line, and the root index.ts names the version of the last run ([8824de4](https://github.com/atc-net/atc-rest-api-source-generator/commit/8824de47d0b641c9022d84b68ffe94adf756c859))
+
 ## [3.7.0](https://github.com/atc-net/atc-rest-api-source-generator/compare/v3.6.0...v3.7.0) (2026-12-20)
 
 
