@@ -83,6 +83,178 @@ public class TypeScriptClientGenerationServiceTests
         }
     }
 
+    [Theory]
+    [InlineData(TypeScriptHttpClient.Fetch, TypeScriptHooksStyle.None, false)]
+    [InlineData(TypeScriptHttpClient.Fetch, TypeScriptHooksStyle.ReactQuery, true)]
+    [InlineData(TypeScriptHttpClient.Axios, TypeScriptHooksStyle.Swr, true)]
+    public void Generate_Again_AfterAToolBump_ChangesOnlyTheRootBarrel(
+        TypeScriptHttpClient httpClient,
+        TypeScriptHooksStyle hooksStyle,
+        bool everyOption)
+    {
+        // A consumer who commits the output and upgrades the tool sees one changed file: the root index.ts, which names
+        // the version of the last run. Every other file keeps the version that last changed it - whichever emitter wrote
+        // it: the clients, hooks, Zod schemas, MSW mocks, branded ids, servers, webhooks, hubs and the scaffold.
+        const string yaml = """
+                            openapi: 3.0.3
+                            info:
+                              title: Test API
+                              version: 1.0.0
+                            servers:
+                              - url: https://api.contoso.com
+                                description: Production
+                              - url: https://staging.contoso.com
+                                description: Staging
+                            x-signalr-hubs:
+                              notifications:
+                                url: /hubs/notifications
+                                events:
+                                  - name: PetAdopted
+                                    payload: '#/components/schemas/Pet'
+                            paths:
+                              /pets:
+                                get:
+                                  operationId: listPets
+                                  parameters:
+                                    - name: limit
+                                      in: query
+                                      schema: { type: integer }
+                                  responses:
+                                    '200':
+                                      description: OK
+                                      content:
+                                        application/json:
+                                          schema:
+                                            type: array
+                                            items: { $ref: '#/components/schemas/Pet' }
+                                post:
+                                  operationId: createPet
+                                  requestBody:
+                                    required: true
+                                    content:
+                                      application/json:
+                                        schema: { $ref: '#/components/schemas/Pet' }
+                                  responses:
+                                    '201':
+                                      description: Created
+                                      content:
+                                        application/json:
+                                          schema: { $ref: '#/components/schemas/Pet' }
+                                    '400':
+                                      description: Bad request
+                                      content:
+                                        application/problem+json:
+                                          schema: { $ref: '#/components/schemas/ProblemDetails' }
+                              /pets/{petId}:
+                                get:
+                                  operationId: getPet
+                                  parameters:
+                                    - name: petId
+                                      in: path
+                                      required: true
+                                      schema: { type: string, format: uuid }
+                                  responses:
+                                    '200':
+                                      description: OK
+                                      content:
+                                        application/json:
+                                          schema: { $ref: '#/components/schemas/Pet' }
+                                    '404':
+                                      description: Not found
+                              /subscriptions:
+                                post:
+                                  operationId: subscribe
+                                  requestBody:
+                                    required: true
+                                    content:
+                                      application/json:
+                                        schema: { $ref: '#/components/schemas/SubscriptionRequest' }
+                                  callbacks:
+                                    onAdopted:
+                                      '{$request.body#/callbackUrl}':
+                                        post:
+                                          requestBody:
+                                            required: true
+                                            content:
+                                              application/json:
+                                                schema: { $ref: '#/components/schemas/Pet' }
+                                          responses:
+                                            '200': { description: OK }
+                                  responses:
+                                    '201': { description: Created }
+                            components:
+                              schemas:
+                                Pet:
+                                  type: object
+                                  required: [id, name]
+                                  properties:
+                                    id: { type: string, format: uuid }
+                                    ownerId: { type: string, format: uuid }
+                                    name: { type: string }
+                                    born: { type: string, format: date }
+                                    status: { $ref: '#/components/schemas/PetStatus' }
+                                PetStatus:
+                                  type: string
+                                  enum: [available, sold]
+                                SubscriptionRequest:
+                                  type: object
+                                  properties:
+                                    callbackUrl: { type: string, format: uri }
+                                ProblemDetails:
+                                  type: object
+                                  properties:
+                                    title: { type: string }
+                                    status: { type: integer }
+                            """;
+        const string olderVersionLine = "// atc-rest-api-gen 0.0.1-older\n";
+        var past = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var output = Path.Combine(Path.GetTempPath(), "atc-ts-bump", Guid.NewGuid().ToString("N"));
+
+        try
+        {
+            var config = new TypeScriptClientConfig
+            {
+                GenerateFileHeaders = true,
+                HttpClient = httpClient,
+                HooksStyle = hooksStyle,
+                Scaffold = everyOption,
+                GenerateZodSchemas = everyOption,
+                ZodRuntimeValidate = everyOption,
+                GenerateMswHandlers = everyOption,
+                BrandedIds = everyOption,
+                ConvertDates = everyOption,
+                EnumRuntimeValues = everyOption,
+            };
+            TypeScriptClientGenerationService.Generate(ParseYaml(yaml)!, output, config);
+            var files = Directory.GetFiles(output, "*", SearchOption.AllDirectories);
+            var stamped = files.Count(file => File.ReadAllText(file).StartsWith(TypeScriptHeaderBuilder.FileHeader, StringComparison.Ordinal));
+            Assert.True(stamped > 10, $"the run writes models, enums, the clients and their runtime ({stamped} files with the version)");
+
+            foreach (var file in files)
+            {
+                File.WriteAllText(file, File.ReadAllText(file).Replace(TypeScriptHeaderBuilder.VersionLine, olderVersionLine, StringComparison.Ordinal));
+                File.SetLastWriteTimeUtc(file, past);
+            }
+
+            TypeScriptClientGenerationService.Generate(ParseYaml(yaml)!, output, config);
+
+            var changed = files
+                .Where(file => File.GetLastWriteTimeUtc(file) != past)
+                .Select(file => Path.GetRelativePath(output, file).Replace('\\', '/'))
+                .ToList();
+            Assert.Equal(["index.ts"], changed);
+            Assert.StartsWith(TypeScriptHeaderBuilder.FileHeader, File.ReadAllText(Path.Combine(output, "index.ts")), StringComparison.Ordinal);
+            Assert.Equal(files.Length, Directory.GetFiles(output, "*", SearchOption.AllDirectories).Length);
+        }
+        finally
+        {
+            if (Directory.Exists(output))
+            {
+                Directory.Delete(output, recursive: true);
+            }
+        }
+    }
+
     [Fact]
     public void Generate_OperationWithCookieParameter_EmitsWarningNamingParamAndOperation()
     {
