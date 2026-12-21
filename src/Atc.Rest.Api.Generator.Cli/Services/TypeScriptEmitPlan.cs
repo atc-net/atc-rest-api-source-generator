@@ -30,6 +30,23 @@ public sealed class TypeScriptEmitPlan
     }
 
     /// <summary>
+    /// Adds the generated file that records the tool version of the last run: like <see cref="Add"/>, but rewritten when
+    /// only the version on its second line differs. Every other generated file keeps the version that last changed it,
+    /// so a tool bump alone changes this one file.
+    /// </summary>
+    /// <param name="relativePath">The path in the output folder, with <c>/</c> between folders (<c>index.ts</c>).</param>
+    /// <param name="content">The content.</param>
+    public void AddVersionRecord(
+        string relativePath,
+        string content)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(relativePath);
+        ArgumentNullException.ThrowIfNull(content);
+
+        Put(new TypeScriptEmittedFile(relativePath, content, IsScaffold: false, IsVersionRecord: true));
+    }
+
+    /// <summary>
     /// Adds a scaffold file (<c>package.json</c>, a <c>tsconfig</c>, <c>README.md</c>): written once, then the user's.
     /// </summary>
     /// <param name="relativePath">The path in the output folder, with <c>/</c> between folders.</param>

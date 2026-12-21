@@ -138,4 +138,40 @@ public class FileHelperTests
     [Fact]
     public void WriteTsFile_EmptyPath_Throws()
         => Assert.Throws<ArgumentNullException>(() => FileHelper.WriteTsFile(string.Empty, "x"));
+
+    [Theory]
+    [InlineData("// a\nexport const x = 1;", "// a\nexport const x = 1;   \n\n", true)]
+    [InlineData("// a\r\nexport const x = 1;", "// a\nexport const x = 1;\n", true)]
+    [InlineData("// a\n// b\r\nexport const x = 1;", "// a\n// b\nexport const x = 1;\n", false)]
+    [InlineData("// a\nexport const x = 1;", "// a\nexport const x = 2;\n", false)]
+    public void HoldsTsContent_AnswersWhetherWriteTsFileWouldLeaveTheFileUntouched(
+        string onDisk,
+        string content,
+        bool expected)
+    {
+        // The same rules as WriteTsFile: trailing whitespace does not count, a checkout in CRLF throughout holds the
+        // content, a file with mixed line endings does not
+        var root = Path.Combine(Path.GetTempPath(), "atc-ts-" + Guid.NewGuid().ToString("N", System.Globalization.CultureInfo.InvariantCulture));
+        var filePath = Path.Combine(root, "pet.ts");
+
+        try
+        {
+            Directory.CreateDirectory(root);
+            File.WriteAllText(filePath, onDisk);
+
+            Assert.Equal(expected, FileHelper.HoldsTsContent(filePath, content));
+            Assert.Equal(!expected, FileHelper.WriteTsFile(filePath, content));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void HoldsTsContent_NoFile_ReturnsFalse()
+        => Assert.False(FileHelper.HoldsTsContent(Path.Combine(Path.GetTempPath(), "atc-ts-" + Guid.NewGuid().ToString("N", System.Globalization.CultureInfo.InvariantCulture), "pet.ts"), "x"));
 }

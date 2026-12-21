@@ -796,7 +796,8 @@ public static class TypeScriptClientGenerationService
     }
 
     /// <summary>
-    /// Adds the root barrel export (index.ts) that re-exports from subdirectories.
+    /// Adds the root barrel export (index.ts) that re-exports from subdirectories. It is the version record: the one
+    /// file whose header always names the tool version of the last run.
     /// </summary>
     private static void AddRootBarrelExport(
         TypeScriptEmitPlan plan,
@@ -804,7 +805,7 @@ public static class TypeScriptClientGenerationService
         List<string> subdirectories)
     {
         var barrelParams = TypeScriptBarrelExportExtractor.CreateForSubdirectories(headerContent, subdirectories);
-        plan.Add("index.ts", new GenerateContentForBarrelExport(barrelParams).Generate());
+        plan.AddVersionRecord("index.ts", new GenerateContentForBarrelExport(barrelParams).Generate());
     }
 
     /// <summary>
